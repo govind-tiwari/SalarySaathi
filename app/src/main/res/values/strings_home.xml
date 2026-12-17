@@ -242,4 +242,12 @@
     <string name="home_auth_signing_in">Signing in…</string>
     <string name="home_auth_continue_google">Continue with Google</string>
     <string name="home_auth_private_note">Your records are saved to your account</string>
+    <string name="home_auth_error_missing_client_id">Google Sign-In is not configured for this build.</string>
+    <string name="home_auth_error_no_activity">Unable to open Google Sign-In without an active screen.</string>
+    <string name="home_auth_error_unexpected_credential">Unexpected sign-in response received. Please try again.</string>
+    <string name="home_auth_error_no_account">No Google account is signed in on this device. Open Android Settings → Passwords &amp; accounts → Add Google account, then try again.</string>
+    <string name="home_auth_error_credential_lookup">Google Sign-In could not match an account on this device. Ensure a Google account is active in Android Settings, or verify the app\'s Play App Signing SHA-1 in Firebase.</string>
+    <string name="home_auth_error_provider_unavailable">Google Play Services Credential Manager is unavailable or outdated on this device. Update Google Play Services and try again.</string>
+    <string name="home_auth_error_unsupported">Google Sign-In requires Google Play Services on this device.</string>
+    <string name="home_auth_error_generic">Google Sign-In could not complete. Please check your connection and try again.</string>
 </resources>

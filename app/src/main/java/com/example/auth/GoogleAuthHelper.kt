@@ -29,6 +29,17 @@ import kotlinx.coroutines.withContext
 
 object GoogleAuthHelper {
   private const val TAG = "SalarySaathiAuth"
+  private val credentialErrorCodeRegex = Regex("\\b(10|16)\\b")
+
+  internal fun isCredentialLookupFailure(message: String?): Boolean {
+    val msg = message.orEmpty()
+    return msg.contains("cannot find", ignoreCase = true) ||
+      msg.contains("reauth", ignoreCase = true) ||
+      msg.contains("developer console", ignoreCase = true) ||
+      msg.contains("not configured", ignoreCase = true) ||
+      msg.contains("calling package", ignoreCase = true) ||
+      credentialErrorCodeRegex.containsMatchIn(msg)
+  }
 
   private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -94,12 +105,12 @@ object GoogleAuthHelper {
     val clientId = try {
       context.getString(R.string.default_web_client_id)
     } catch (_: Exception) {
-      onAuthError("Google Sign-In configuration missing: default_web_client_id not found.")
+      onAuthError(context.getString(R.string.home_auth_error_missing_client_id))
       return
     }
     val activity = context.findActivity()
     if (activity == null) {
-      onAuthError("Unable to launch Google Sign-In without an active screen.")
+      onAuthError(context.getString(R.string.home_auth_error_no_activity))
       return
     }
 
@@ -108,30 +119,36 @@ object GoogleAuthHelper {
       .addCredentialOption(signInOption)
       .build()
 
+    suspend fun requestWithGoogleIdFallback() = credentialManager.getCredential(
+      activity,
+      GetCredentialRequest.Builder()
+        .addCredentialOption(
+          GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setAutoSelectEnabled(false)
+            .setServerClientId(clientId)
+            .build()
+        )
+        .build(),
+    )
+
     scope.launch {
       try {
         val result = try {
           credentialManager.getCredential(activity, primaryRequest)
         } catch (primaryError: NoCredentialException) {
           Log.w(TAG, "Primary Sign-In with Google had no credential, trying GoogleId fallback", primaryError)
-          val fallbackOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(clientId)
-            .build()
-          val fallbackRequest = GetCredentialRequest.Builder()
-            .addCredentialOption(fallbackOption)
-            .build()
-          credentialManager.getCredential(activity, fallbackRequest)
+          requestWithGoogleIdFallback()
         } catch (primaryUnsupported: GetCredentialUnsupportedException) {
           Log.w(TAG, "Primary Sign-In option unsupported, trying GoogleId fallback", primaryUnsupported)
-          val fallbackOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(clientId)
-            .build()
-          val fallbackRequest = GetCredentialRequest.Builder()
-            .addCredentialOption(fallbackOption)
-            .build()
-          credentialManager.getCredential(activity, fallbackRequest)
+          requestWithGoogleIdFallback()
+        } catch (primaryCancelled: GetCredentialCancellationException) {
+          if (isCredentialLookupFailure(primaryCancelled.message)) {
+            Log.w(TAG, "Primary Sign-In hit credential lookup failure (${primaryCancelled.message}), trying GoogleId fallback", primaryCancelled)
+            requestWithGoogleIdFallback()
+          } else {
+            throw primaryCancelled
+          }
         }
 
         val credential = result.credential
@@ -141,39 +158,30 @@ object GoogleAuthHelper {
           Firebase.auth.signInWithCredential(authCredential).await()
           onAuthSuccess()
         } else {
-          onAuthError("Unexpected credential type received.")
+          onAuthError(context.getString(R.string.home_auth_error_unexpected_credential))
         }
       } catch (e: GetCredentialCancellationException) {
-        Log.w(TAG, "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-        val msg = e.message.orEmpty()
-        if (msg.contains("Cannot find", ignoreCase = true) || msg.contains("16")) {
-          onAuthError(
-            "Google Sign-In could not find a signed-in Google account on this emulator. Open Android Settings → Passwords & accounts → Add Google account, then try again."
-          )
+        Log.w(TAG, "Google Sign-In flow cancelled or failed lookup: ${e.message}", e)
+        if (isCredentialLookupFailure(e.message)) {
+          onAuthError(context.getString(R.string.home_auth_error_credential_lookup))
         } else {
           onAuthCancelled()
         }
       } catch (e: NoCredentialException) {
         Log.w(TAG, "No Google credentials on device", e)
-        onAuthError(
-          "No Google account is signed in on this emulator/device. Open Android Settings → Passwords & accounts → Add Google account, then tap Sign in with Google again."
-        )
+        onAuthError(context.getString(R.string.home_auth_error_no_account))
       } catch (e: GetCredentialProviderConfigurationException) {
         Log.e(TAG, "Credential provider missing or outdated Play Services", e)
-        onAuthError(
-          "Google Play Services Credential Manager is unavailable on this emulator image. Test on a Google Play-enabled device/emulator with a Google account signed in."
-        )
+        onAuthError(context.getString(R.string.home_auth_error_provider_unavailable))
       } catch (e: GetCredentialUnsupportedException) {
         Log.e(TAG, "Credential Manager unsupported on device", e)
-        onAuthError(
-          "Google Sign-In requires Google Play Services on the device/emulator."
-        )
+        onAuthError(context.getString(R.string.home_auth_error_unsupported))
       } catch (e: GetCredentialException) {
         Log.e(TAG, "Google Sign-In GetCredentialException", e)
-        onAuthError(e.localizedMessage ?: "Google Sign-In failed (${e::class.simpleName}).")
+        onAuthError(e.localizedMessage ?: context.getString(R.string.home_auth_error_generic))
       } catch (e: Exception) {
         Log.e(TAG, "Google Sign-In failed", e)
-        onAuthError(e.localizedMessage ?: "Sign in failed. Please try again.")
+        onAuthError(e.localizedMessage ?: context.getString(R.string.home_auth_error_generic))
       }
     }
   }
