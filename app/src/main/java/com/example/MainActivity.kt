@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import com.example.ads.AdsManager
 import com.example.payments.RazorpayPaymentCoordinator
 import com.example.ui.navigation.SalarySaathiApp
 import com.example.ui.theme.SalarySaathiTheme
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity(), PaymentResultWithDataListener {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    AdsManager.onAppStart()
     configureAppCheck(this, intent)
     NotificationNavigation.ensureChannel(this)
     NotificationNavigation.fromIntent(intent)
@@ -35,6 +37,16 @@ class MainActivity : ComponentActivity(), PaymentResultWithDataListener {
       markNotificationPermissionAsked()
       notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
+  }
+
+  override fun onStart() {
+    super.onStart()
+    AdsManager.onAppForeground(this)
+  }
+
+  override fun onStop() {
+    AdsManager.onAppBackground()
+    super.onStop()
   }
 
   override fun onNewIntent(intent: Intent) {

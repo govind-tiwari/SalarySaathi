@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.salarysaathi.kmpvqr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 7
-    versionName = "7.0"
+    versionCode = 8
+    versionName = "7.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -43,6 +43,7 @@ android {
 
   buildTypes {
     release {
+      manifestPlaceholders["admobAppId"] = "ca-app-pub-2978487741500764~5078708764"
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -51,6 +52,8 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      // Google sample App ID: debug builds never use the real AdMob App ID.
+      manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
@@ -124,6 +127,8 @@ dependencies {
   // implementation(libs.okhttp)
   implementation(libs.play.services.location)
   implementation(libs.razorpay.checkout)
+  implementation(libs.play.services.ads)
+  implementation(libs.user.messaging.platform)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)

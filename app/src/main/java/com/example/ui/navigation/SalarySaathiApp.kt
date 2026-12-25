@@ -102,6 +102,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.R
+import com.example.ads.AdsManager
+import com.example.ads.BannerAd
+import com.example.ads.isFreePlanForAds
 import com.example.auth.GoogleAuthHelper
 import com.example.data.model.Branch
 import com.example.data.model.Employee
@@ -601,6 +604,11 @@ private fun AuthenticatedWorkspace(
       val role = data.myRole
       val ledgerEmployee = data.employees.firstOrNull { it.id == ledgerEmployeeId }
       val selectCompanyFirst = stringResource(R.string.shell_select_company_first)
+      // Ads only when the loaded company's plan is known to be free.
+      val adsEligible = data.isFreePlanForAds()
+      LaunchedEffect(adsEligible) {
+        AdsManager.setEligible(context.findActivity(), adsEligible)
+      }
       val staffProfileMissing = stringResource(R.string.staff_profile_not_set_up)
 
       LaunchedEffect(company?.id, company?.joinCode, role) {
@@ -731,6 +739,18 @@ private fun AuthenticatedWorkspace(
       BackHandler(enabled = safeTab != 0) { selectedTab = 0 }
       // Settings replaces the content and hides the tab bar; its own BackHandler closes it.
       val showBars = !showSettings && activeDestinations.isNotEmpty()
+      // Main-section transitions are the interstitial logical break.
+      val selectTab: (Int) -> Unit = { index ->
+        if (index != safeTab) {
+          AdsManager.recordUserAction()
+          val activity = context.findActivity()
+          if (activity != null) {
+            AdsManager.maybeShowInterstitial(activity) { selectedTab = index }
+          } else {
+            selectedTab = index
+          }
+        }
+      }
 
       BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
@@ -747,14 +767,19 @@ private fun AuthenticatedWorkspace(
           contentWindowInsets = WindowInsets.safeDrawing,
           snackbarHost = { SnackbarHost(snackbarHostState) },
           bottomBar = {
-            if (!useRail && showBars) {
+            if (showBars) {
+              Column {
+                BannerAd()
+                if (!useRail) {
               AppBottomBar(
                 destinations = activeDestinations,
                 labels = destLabels,
                 barWidth = barWidth,
                 selectedIndex = safeTab,
-                onSelect = { selectedTab = it },
+                onSelect = selectTab,
               )
+                }
+              }
             }
           },
         ) { innerPadding ->
@@ -772,7 +797,7 @@ private fun AuthenticatedWorkspace(
                 activeDestinations.forEachIndexed { index, dest ->
                   NavigationRailItem(
                     selected = safeTab == index,
-                    onClick = { selectedTab = index },
+                    onClick = { selectTab(index) },
                     icon = {
                       Icon(
                         imageVector = if (safeTab == index) dest.selectedIcon else dest.unselectedIcon,
@@ -1032,11 +1057,19 @@ private fun AuthenticatedWorkspace(
                       4 -> PayrollScreen(
                         data = data,
                         onSelectMonth = viewModel::selectMonthKey,
-                        onGeneratePayroll = { viewModel.generatePayroll(data) },
+                        onGeneratePayroll = { AdsManager.recordUserAction(); viewModel.generatePayroll(data) },
                         onApplyAdjustment = { rec, adj, onResult -> viewModel.applyPayrollAdjustment(data, rec, adj, onResult) },
                         onOpenAttendance = { selectedTab = 2 },
-                        onOpenReports = { showReportsScreen = true },
-                        onApproveAllDrafts = { viewModel.approveAllDraftPayroll(data) },
+                        onOpenReports = {
+                          AdsManager.recordUserAction()
+                          val activity = context.findActivity()
+                          if (activity != null) {
+                            AdsManager.maybeShowInterstitial(activity) { showReportsScreen = true }
+                          } else {
+                            showReportsScreen = true
+                          }
+                        },
+                        onApproveAllDrafts = { AdsManager.recordUserAction(); viewModel.approveAllDraftPayroll(data) },
                         onApproveRecord = { rec -> viewModel.approvePayrollRecord(data, rec) },
                         onMarkPaid = { rec, method, onResult -> viewModel.markRecordPaid(data, rec, method, onResult) },
                         onPayWithRazorpay = { rec ->
@@ -1607,6 +1640,14 @@ private fun SessionExpiredBanner(onSignInAgain: () -> Unit) {
 /** The role bar above a full screen that has its own Scaffold. The padding here stops that Scaffold from adding it again. */
 @Composable
 private fun WithRoleBar(role: WorkspaceRole, company: Company?, content: @Composable () -> Unit) {
+  Column(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.weight(1f)) { WithRoleBarContent(role, company, content) }
+    BannerAd()
+  }
+}
+
+@Composable
+private fun WithRoleBarContent(role: WorkspaceRole, company: Company?, content: @Composable () -> Unit) {
   Surface(color = MaterialTheme.colorScheme.background) {
     Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
       if (company != null) RoleBar(role = role, companyName = company.name)

@@ -81,6 +81,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import com.example.R
+import com.example.ads.isFreePlanForAds
+import com.example.ads.rememberRewardedDownloadGate
 import com.example.data.model.Advance
 import com.example.data.model.AdvanceTransaction
 import com.example.data.model.Company
@@ -156,6 +158,7 @@ fun PayrollScreen(
 ) {
   val context = LocalContext.current
   val company = data.selectedCompany
+  val rewardedGate = rememberRewardedDownloadGate(data.isFreePlanForAds())
   val monthKey = data.selectedMonthKey
   val periodRecords = remember(data.payrollRecords, monthKey) {
     data.payrollRecords.filter { it.periodKey == monthKey }
@@ -473,6 +476,7 @@ fun PayrollScreen(
             onDeleteDraft = { deleteDraftTarget = rec },
             onOpenPayslip = { payslipPreviewTarget = rec },
             onSendWhatsApp = {
+              rewardedGate {
               if (company != null) {
                 val emp = data.employees.firstOrNull { it.id == rec.employeeId }
                 val pdf = PayslipPdfGenerator.generatePayslipPdf(
@@ -494,6 +498,7 @@ fun PayrollScreen(
                 )
                 // The app cannot know if the user tapped Send, so it only records that WhatsApp opened.
                 onLogPayslipDispatch(rec.copy(whatsappNumber = number), pdf.fileName, msg, WhatsAppStatus.QUEUED.name)
+              }
               }
             },
             onSharePayment = { methodLabel ->
@@ -639,6 +644,7 @@ fun PayrollScreen(
       advanceTransactions = data.advanceTransactions,
       onDismiss = { payslipPreviewTarget = null },
       onOpenPdf = {
+        rewardedGate {
         val pdf = PayslipPdfGenerator.generatePayslipPdf(
           context = context,
           company = company,
@@ -649,8 +655,10 @@ fun PayrollScreen(
         )
         WhatsAppDeliveryHelper.openPdfViewer(context, pdf.contentUri)
         onLogPayslipDispatch(rec, pdf.fileName, "PDF payslip generated", rec.whatsappStatus)
+        }
       },
       onSendWhatsApp = {
+        rewardedGate {
         val pdf = PayslipPdfGenerator.generatePayslipPdf(
           context = context,
           company = company,
@@ -663,6 +671,7 @@ fun PayrollScreen(
         val number = emp?.whatsappNumber?.takeIf { it.isNotBlank() } ?: rec.whatsappNumber
         WhatsAppDeliveryHelper.sharePayslipViaWhatsApp(context, pdf.contentUri, msg, number)
         onLogPayslipDispatch(rec.copy(whatsappNumber = number), pdf.fileName, msg, WhatsAppStatus.QUEUED.name)
+        }
       },
     )
   }
@@ -678,6 +687,7 @@ private fun SharePayslipsSheet(
   onDismiss: () -> Unit,
 ) {
   val context = LocalContext.current
+  val rewardedGate = rememberRewardedDownloadGate(data.isFreePlanForAds())
   // Closing the sheet cancels this scope, so it also stops the PDF work.
   val scope = rememberCoroutineScope()
   var selectedIds by remember { mutableStateOf(emptySet<String>()) }
@@ -838,7 +848,7 @@ private fun SharePayslipsSheet(
         FieldValidationText(stringResource(R.string.share_slips_failed, failedNames.joinToString(", ")))
       }
       Button(
-        onClick = { if (readyUris.isNotEmpty()) share(readyUris) else createAndShare() },
+        onClick = { if (readyUris.isNotEmpty()) share(readyUris) else rewardedGate { createAndShare() } },
         enabled = creating == null && picked.isNotEmpty(),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("share_slips_confirm"),

@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.PlanTier
 import com.example.domain.PlanStatus
@@ -81,7 +82,10 @@ fun planDetail(plan: PlanStatus): String {
 
 @Composable
 private fun planAction(plan: PlanStatus): String = stringResource(
-  when {
+  // Play build: paid-plan purchase is disabled, so never invite an upgrade/renewal.
+  if (!BuildConfig.DEBUG) {
+    R.string.plan_details
+  } else when {
     plan.endedTier != null || plan.endsSoon -> R.string.plan_renew
     plan.isFull && plan.nextTier != null -> R.string.plan_see_plans
     plan.isPaid -> R.string.plan_manage
@@ -226,15 +230,16 @@ fun PlanLimitDialog(plan: PlanStatus, onSeePlans: () -> Unit, onDismiss: () -> U
     title = { Text(stringResource(R.string.plan_limit_title, plan.tier.maxEmployees)) },
     text = {
       Text(
-        if (next != null) {
-          stringResource(R.string.plan_limit_next, next.displayLabel(), next.maxEmployees, next.priceText)
-        } else {
-          stringResource(R.string.plan_limit_biggest)
+        when {
+          // Play build: no pricing or purchase invitation.
+          !BuildConfig.DEBUG -> stringResource(R.string.plan_purchase_unavailable)
+          next != null -> stringResource(R.string.plan_limit_next, next.displayLabel(), next.maxEmployees, next.priceText)
+          else -> stringResource(R.string.plan_limit_biggest)
         },
       )
     },
     confirmButton = {
-      if (next != null) {
+      if (next != null && BuildConfig.DEBUG) {
         Button(onClick = onSeePlans, modifier = Modifier.heightIn(min = 48.dp).testTag("plan_limit_see_plans")) {
           Text(stringResource(R.string.plan_see_plans))
         }
@@ -242,7 +247,7 @@ fun PlanLimitDialog(plan: PlanStatus, onSeePlans: () -> Unit, onDismiss: () -> U
     },
     dismissButton = {
       TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text(stringResource(if (next != null) R.string.plan_limit_not_now else R.string.plan_limit_ok))
+        Text(stringResource(if (next != null && BuildConfig.DEBUG) R.string.plan_limit_not_now else R.string.plan_limit_ok))
       }
     },
     modifier = Modifier.testTag("plan_limit_dialog"),
