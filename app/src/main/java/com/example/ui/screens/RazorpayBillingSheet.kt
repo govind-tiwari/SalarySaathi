@@ -232,6 +232,19 @@ fun RazorpayBillingSheet(
 
       }
 
+      if (!BuildConfig.DEBUG) {
+        // Play build: paid-plan purchase is disabled. Existing paid-plan status
+        // above still applies; no pricing, checkout or external payment path.
+        Text(
+          stringResource(R.string.plan_purchase_unavailable),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.testTag("plan_purchase_unavailable"),
+        )
+        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+          Text(stringResource(R.string.sheets_close))
+        }
+      } else {
       // Plan Selection Cards
       Text(stringResource(R.string.sheets_choose_plan), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
       listOf(PlanTier.STARTER, PlanTier.BUSINESS).forEach { tier ->
@@ -305,6 +318,7 @@ fun RazorpayBillingSheet(
         TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
           Text(stringResource(R.string.sheets_close))
         }
+      }
       }
 
       if (transactions.isNotEmpty()) {

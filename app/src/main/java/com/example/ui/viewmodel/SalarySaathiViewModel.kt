@@ -7,6 +7,7 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.Advance
 import com.example.data.model.AdvanceStatus
@@ -1611,6 +1612,8 @@ class SalarySaathiViewModel(
     targetTier: PlanTier,
     userEmail: String,
   ) {
+    // Play build: paid-plan purchase is disabled. Salary payout checkout is separate and unaffected.
+    if (!BuildConfig.DEBUG) return
     val env = RazorpayEnvironment.entries.firstOrNull { it.name == company.razorpayEnvironment }
       ?: RazorpayEnvironment.TEST
     if (targetTier.monthlyPriceInr <= 0.0) {

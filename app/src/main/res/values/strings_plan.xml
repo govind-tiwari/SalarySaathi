@@ -22,6 +22,8 @@
     <string name="plan_see_plans">See plans</string>
     <string name="plan_manage">Manage</string>
     <string name="plan_renew">Renew</string>
+    <string name="plan_details">Plan details</string>
+    <string name="plan_purchase_unavailable">Plan purchase is not available in this version.</string>
 
     <!-- Limit prompt -->
     <string name="plan_limit_title">Your %1$d staff places are full</string>
@@ -44,7 +46,7 @@
     <string name="plan_pending_check">Check again</string>
     <string name="plan_pending_checking">Checking…</string>
     <string name="plan_failed_title">Your last payment did not complete</string>
-    <string name="plan_failed_body">No plan was started. You can try again below.</string>
+    <string name="plan_failed_body">No plan was started.</string>
     <string name="plan_pay_again_title">Pay a second time?</string>
     <string name="plan_pay_again_message">We are still checking your earlier payment. If it is confirmed, you will have paid twice.</string>
     <string name="plan_pay_again_confirm">Pay again</string>
