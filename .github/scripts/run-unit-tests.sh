@@ -6,7 +6,7 @@ set -euo pipefail
 ./gradlew :app:testDebugUnitTest --tests '*SaveResultCallbackEmulatorTest' --no-daemon ||
   echo "Warm-up failed. The full run follows."
 
-./gradlew :app:testDebugUnitTest --no-daemon || {
+./gradlew :app:testDebugUnitTest --no-daemon 2>&1 | tee /tmp/gradle-test.log; test ${PIPESTATUS[0]} -eq 0 || {
   python3 - <<'PY'
   import glob, xml.etree.ElementTree as ET
   for fn in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
@@ -17,5 +17,6 @@ set -euo pipefail
                   msg=(fail.get('message') or '')[:500].replace(chr(10),' ')
                   print(f"::error::{tc.get('classname')}.{tc.get('name')} :: {msg}")
   PY
+  grep -E "^e: |FAILED|error:|What went wrong" -A2 /tmp/gradle-test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
   exit 1
 }
