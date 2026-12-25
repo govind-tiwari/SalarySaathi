@@ -28,7 +28,7 @@ import com.google.android.ump.UserMessagingPlatform
  * AdMob for free-plan companies only. Paid (Starter/Business) and unknown/loading
  * plan states never request or show ads.
  *
- * Frequency policy (Google): no interstitial on app load/exit, at most one
+ * Frequency policy (Google policy): no interstitial on app load/exit, at most one
  * interstitial after every two user actions, logical breaks only, never
  * back-to-back. On top of that: no full-screen ad in the first 60 seconds and
  * at least 90 seconds between full-screen ads (interstitial + app open).
