@@ -88,6 +88,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.R
+import com.example.ads.isFreePlanForAds
+import com.example.ads.rememberRewardedDownloadGate
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -245,6 +247,7 @@ fun StaffHomeScreen(
   // that arrives while the company reloads loses its state (finding N6).
   val myEmployee = data.myEmployee
   val context = LocalContext.current
+  val rewardedGate = rememberRewardedDownloadGate(data.isFreePlanForAds())
   val scope = rememberCoroutineScope()
   val today = remember { currentDateIso() }
   val todayRecord = remember(data.attendance, today, myEmployee) {
@@ -1246,6 +1249,7 @@ fun StaffHomeScreen(
                 var pdfError by remember { mutableStateOf<String?>(null) }
                 OutlinedButton(
                   onClick = {
+                    rewardedGate {
                     pdfError = null
                     runCatching {
                       val pdf = PayslipPdfGenerator.generatePayslipPdf(
@@ -1260,6 +1264,7 @@ fun StaffHomeScreen(
                     }.onFailure {
                       Log.w(TAG, "Payslip PDF failed", it)
                       pdfError = pdfOpenErrorText
+                    }
                     }
                   },
                   shape = RoundedCornerShape(10.dp),

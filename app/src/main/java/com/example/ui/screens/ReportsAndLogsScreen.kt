@@ -53,6 +53,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ads.isFreePlanForAds
+import com.example.ads.rememberRewardedDownloadGate
 import com.example.data.model.RecoveryMode
 import com.example.data.model.AdvanceStatus
 import com.example.data.model.AttendanceApprovalStatus
@@ -104,8 +106,11 @@ fun ReportsAndLogsScreen(
     data.attendance.any { it.date.take(7) == monthKey && it.approvalStatus != AttendanceApprovalStatus.REJECTED.name }
   }
   val exportFailedMessage = stringResource(R.string.exports_failed)
+  val rewardedGate = rememberRewardedDownloadGate(data.isFreePlanForAds())
   val shareCsv: (String, String) -> Unit = { fileName, csv ->
-    if (!CsvExporter.share(context, fileName, csv)) scope.launch { snackbarHostState.showSnackbar(exportFailedMessage) }
+    rewardedGate {
+      if (!CsvExporter.share(context, fileName, csv)) scope.launch { snackbarHostState.showSnackbar(exportFailedMessage) }
+    }
   }
 
   Scaffold(

@@ -74,6 +74,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.R
+import com.example.ads.AdsManager
 import com.example.domain.planStatus
 import com.example.ui.components.PlanPill
 import com.example.ui.components.planDetail
@@ -301,6 +302,21 @@ fun SettingsScreen(
               subtitle = stringResource(R.string.shell_settings_show_guide_subtitle),
               onClick = onShowGuide,
               modifier = Modifier.testTag("settings_show_guide"),
+            )
+          }
+        }
+      }
+
+      if (AdsManager.privacyOptionsRequired) {
+        item {
+          val context = LocalContext.current
+          SettingsGroup(stringResource(R.string.ads_privacy_options)) {
+            MinimalListRow(
+              icon = Icons.Outlined.HelpOutline,
+              title = stringResource(R.string.ads_privacy_options),
+              subtitle = stringResource(R.string.ads_privacy_options_subtitle),
+              onClick = { context.findActivity()?.let { AdsManager.showPrivacyOptions(it) } },
+              modifier = Modifier.testTag("settings_ad_privacy_options"),
             )
           }
         }
