@@ -241,6 +241,7 @@ fun StaffHomeScreen(
   activeTab: Int = 0,
   // Bell and profile (Settings) buttons for the top bar.
   notificationBell: @Composable () -> Unit = {},
+  onOpenLedger: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   // The company is checked further down: every remember call must run first, or a camera result
@@ -620,6 +621,53 @@ fun StaffHomeScreen(
       contentPadding = PaddingValues(bottom = 28.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+      if (activeTab == 0 && onOpenLedger != null) {
+        item(key = "staff_ledger_shortcut") {
+          MinimalCard(
+            onClick = onOpenLedger,
+            contentPadding = 14.dp,
+            modifier = Modifier.testTag("staff_open_ledger_card"),
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(38.dp),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    Icons.Default.AccountBalanceWallet,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                  )
+                }
+              }
+              Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                  stringResource(R.string.ledger_open_personal),
+                  style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                  stringResource(R.string.ledger_open_personal_subtitle),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              Text(
+                stringResource(R.string.ledger_open_ledger),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+          }
+        }
+      }
+
       when (activeTab) {
         // C12: an unlinked account cannot check in, so show one clear state instead of the form.
         0 -> if (myEmployee == null) {

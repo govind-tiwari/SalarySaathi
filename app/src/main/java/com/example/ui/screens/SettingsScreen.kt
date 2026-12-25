@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AddBusiness
 import androidx.compose.material.icons.outlined.AddLocationAlt
@@ -113,6 +114,7 @@ fun SettingsScreen(
   onOpenAppearance: () -> Unit,
   onShowGuide: () -> Unit,
   onEditBranch: (Branch) -> Unit = {},
+  onOpenLedger: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   BackHandler(onBack = onBack)
@@ -167,6 +169,14 @@ fun SettingsScreen(
             } else {
               null
             },
+          )
+          RowDivider()
+          MinimalListRow(
+            icon = Icons.Outlined.AccountBalanceWallet,
+            title = stringResource(R.string.ledger_open_personal),
+            subtitle = stringResource(R.string.ledger_open_personal_subtitle),
+            onClick = onOpenLedger,
+            modifier = Modifier.testTag("settings_open_ledger"),
           )
           RowDivider()
           // Keeps the old Home tag for existing UI tests and tools.

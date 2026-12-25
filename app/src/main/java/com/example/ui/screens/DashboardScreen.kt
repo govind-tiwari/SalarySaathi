@@ -117,6 +117,7 @@ fun DashboardScreen(
   notificationBell: @Composable () -> Unit = {},
   onOpenPlans: () -> Unit = {},
   onRecheckPlanPayment: (PaymentTransaction, (String?) -> Unit) -> Unit = { _, done -> done(null) },
+  onOpenLedger: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val company = data.selectedCompany
@@ -128,6 +129,7 @@ fun DashboardScreen(
       userEmail = userEmail,
       onOpenRegisterCompany = onOpenRegisterCompany,
       onOpenJoinCompany = onOpenJoinCompany,
+      onOpenLedger = onOpenLedger,
       onRefresh = onRefresh,
       onCancelJoinRequest = onCancelJoinRequest,
       notificationBell = notificationBell,
@@ -747,6 +749,7 @@ private fun NoCompanyScreen(
   userEmail: String,
   onOpenRegisterCompany: () -> Unit,
   onOpenJoinCompany: () -> Unit,
+  onOpenLedger: () -> Unit,
   onRefresh: () -> Unit,
   onCancelJoinRequest: (UserMembership, (String?) -> Unit) -> Unit,
   notificationBell: @Composable () -> Unit,
@@ -898,6 +901,17 @@ private fun NoCompanyScreen(
         buttonText = stringResource(R.string.home_register_business),
         onClick = onOpenRegisterCompany,
         buttonTag = "register_first_company_button",
+      )
+    }
+
+    item {
+      FirstChoiceCard(
+        icon = Icons.Outlined.AccountBalanceWallet,
+        title = stringResource(R.string.ledger_card_home_title),
+        body = stringResource(R.string.ledger_card_home_body),
+        buttonText = stringResource(R.string.ledger_open_ledger),
+        onClick = onOpenLedger,
+        buttonTag = "no_company_open_ledger_button",
       )
     }
   }

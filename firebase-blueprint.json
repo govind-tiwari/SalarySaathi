@@ -376,6 +376,109 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["userId", "companyId", "entityType", "entityId", "action", "summary", "actorEmail", "createdAt"]
+    },
+    "LedgerCategory": {
+      "title": "LedgerCategory",
+      "description": "Custom transaction category scoped strictly to a company or personal account.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "scopeType": { "type": "string", "enum": ["COMPANY", "PERSONAL"] },
+        "companyId": { "type": "string" },
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "scopeType", "name", "slug", "createdAt"]
+    },
+    "LedgerRelationship": {
+      "title": "LedgerRelationship",
+      "description": "Isolated shared or private ledger relationship between a creator/company and a contact.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "scopeType": { "type": "string", "enum": ["COMPANY", "PERSONAL"] },
+        "companyId": { "type": "string" },
+        "ownerDisplayName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "contactMobile": { "type": "string" },
+        "contactMobileNormalized": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "contactEmailNormalized": { "type": "string" },
+        "pendingEmail": { "type": "string" },
+        "relationshipLabel": { "type": "string", "enum": ["CUSTOMER", "SUPPLIER", "EMPLOYEE", "PARTNER", "PERSONAL", "OTHER"] },
+        "linkedEmployeeId": { "type": "string" },
+        "shareStatus": { "type": "string", "enum": ["PRIVATE", "INVITED", "CONNECTED", "REVOKED"] },
+        "activeInviteCode": { "type": "string" },
+        "linkedUid": { "type": "string" },
+        "linkedEmail": { "type": "string" },
+        "linkedAt": { "type": "string", "format": "date-time" },
+        "totalGivenPaise": { "type": "integer" },
+        "totalReceivedPaise": { "type": "integer" },
+        "netPaise": { "type": "integer" },
+        "entryCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "scopeType", "ownerDisplayName", "contactName", "contactMobile", "contactMobileNormalized", "relationshipLabel", "shareStatus", "totalGivenPaise", "totalReceivedPaise", "netPaise", "entryCount", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable append-only financial entry or reversal stored in integer paise.",
+      "type": "object",
+      "properties": {
+        "relationshipId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["ENTRY", "REVERSAL"] },
+        "direction": { "type": "string", "enum": ["GIVEN", "RECEIVED"] },
+        "amountPaise": { "type": "integer" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "date": { "type": "string" },
+        "note": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "reversesEntryId": { "type": "string" },
+        "reversedByEntryId": { "type": "string" },
+        "reversalReason": { "type": "string" },
+        "reversedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["relationshipId", "ownerUid", "entryType", "direction", "amountPaise", "categoryId", "categoryName", "date", "createdByUid", "createdByName", "createdAt"]
+    },
+    "LedgerAuditEvent": {
+      "title": "LedgerAuditEvent",
+      "description": "Append-only audit trail for shared ledger relationship and financial events.",
+      "type": "object",
+      "properties": {
+        "relationshipId": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "action": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["relationshipId", "actorUid", "actorName", "action", "summary", "createdAt"]
+    },
+    "LedgerInvite": {
+      "title": "LedgerInvite",
+      "description": "Single-use high-entropy invite token for connecting an external contact to a ledger relationship.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "relationshipId": { "type": "string" },
+        "ownerDisplayName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "scopeType": { "type": "string", "enum": ["COMPANY", "PERSONAL"] },
+        "status": { "type": "string", "enum": ["OPEN", "CLAIMED", "REVOKED"] },
+        "claimedByUid": { "type": "string" },
+        "claimedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "ownerUid", "relationshipId", "ownerDisplayName", "contactName", "scopeType", "status", "expiresAt", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -386,6 +489,10 @@
     "/users/{userId}/memberships/{companyId}": {
       "schema": { "$ref": "#/entities/UserMembership" },
       "description": "Companies a user has requested to join or holds a Staff/Manager role in."
+    },
+    "/users/{userId}/ledger_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/LedgerCategory" },
+      "description": "Personal custom ledger categories owned by userId."
     },
     "/users/{userId}/companies/{companyId}": {
       "schema": { "$ref": "#/entities/Company" },
@@ -438,6 +545,26 @@
     "/users/{userId}/companies/{companyId}/audit_logs/{logId}": {
       "schema": { "$ref": "#/entities/AuditLog" },
       "description": "Append-only audit trail for financial and attendance operations."
+    },
+    "/users/{userId}/companies/{companyId}/ledger_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/LedgerCategory" },
+      "description": "Company-scoped custom ledger categories managed by owner."
+    },
+    "/ledger_relationships/{relationshipId}": {
+      "schema": { "$ref": "#/entities/LedgerRelationship" },
+      "description": "Shared or private personal/business ledger relationships."
+    },
+    "/ledger_relationships/{relationshipId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable ledger entries and reversals stored in integer paise."
+    },
+    "/ledger_relationships/{relationshipId}/audit_events/{eventId}": {
+      "schema": { "$ref": "#/entities/LedgerAuditEvent" },
+      "description": "Append-only audit log of ledger actions."
+    },
+    "/ledger_invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/LedgerInvite" },
+      "description": "Single-use invite tokens for linking external contacts to a ledger."
     }
   }
 }

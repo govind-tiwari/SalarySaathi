@@ -139,13 +139,15 @@ fun AdvancesExpensesScreen(
   onDeleteExpense: (Expense, (String?) -> Unit) -> Unit = { _, _ -> },
   requestedTabEvent: Pair<Int, Long>? = null,
   notificationBell: @Composable () -> Unit = {},
+  ledgerTabContent: (@Composable () -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
-  var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Advances, 1 = Expenses
-  LaunchedEffect(requestedTabEvent) {
+  val tabCount = if (ledgerTabContent != null) 3 else 2
+  var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Advances, 1 = Expenses, 2 = Ledger
+  LaunchedEffect(requestedTabEvent, tabCount) {
     requestedTabEvent?.let { (target, _) ->
-      selectedTab = target.coerceIn(0, 1)
+      selectedTab = target.coerceIn(0, tabCount - 1)
     }
   }
   var advanceFilter by rememberSaveable { mutableStateOf("ALL") } // ALL, REQUESTED, ACTIVE, SETTLED
@@ -191,7 +193,7 @@ fun AdvancesExpensesScreen(
     // The app Scaffold already pads for the status and navigation bars.
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     floatingActionButton = {
-      if (activeStaff.isNotEmpty()) {
+      if (activeStaff.isNotEmpty() && selectedTab != 2) {
         FloatingActionButton(
           onClick = {
             if (selectedTab == 0) showAdvanceSheet = true else showExpenseSheet = true
@@ -222,18 +224,28 @@ fun AdvancesExpensesScreen(
         SegmentedButton(
           selected = selectedTab == 0,
           onClick = { selectedTab = 0 },
-          shape = SegmentedButtonDefaults.itemShape(0, 2),
+          shape = SegmentedButtonDefaults.itemShape(0, tabCount),
           modifier = Modifier.heightIn(min = 48.dp).testTag("tab_advances"),
         ) {
-          Text(stringResource(R.string.finance_advances))
+          Text(stringResource(R.string.finance_advances), maxLines = 1)
         }
         SegmentedButton(
           selected = selectedTab == 1,
           onClick = { selectedTab = 1 },
-          shape = SegmentedButtonDefaults.itemShape(1, 2),
+          shape = SegmentedButtonDefaults.itemShape(1, tabCount),
           modifier = Modifier.heightIn(min = 48.dp).testTag("tab_expenses"),
         ) {
-          Text(stringResource(R.string.finance_expenses))
+          Text(stringResource(R.string.finance_expenses), maxLines = 1)
+        }
+        if (ledgerTabContent != null) {
+          SegmentedButton(
+            selected = selectedTab == 2,
+            onClick = { selectedTab = 2 },
+            shape = SegmentedButtonDefaults.itemShape(2, tabCount),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("tab_ledger"),
+          ) {
+            Text(stringResource(R.string.ledger_title), maxLines = 1)
+          }
         }
       }
       Spacer(Modifier.height(12.dp))
@@ -330,6 +342,8 @@ fun AdvancesExpensesScreen(
             }
           }
         }
+      } else if (selectedTab == 2 && ledgerTabContent != null) {
+        ledgerTabContent()
       } else {
         val pendingTotal = data.expenses.filter {
           it.status == ExpenseStatus.PENDING_MANAGER.name || it.status == ExpenseStatus.PENDING_OWNER.name
