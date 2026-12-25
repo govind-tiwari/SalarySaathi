@@ -112,6 +112,7 @@ import com.example.data.model.WorkspaceRole
 import com.example.data.model.currentDateIso
 import com.example.data.preferences.UserAppearanceConfig
 import com.example.data.preferences.UserPreferencesStore
+import com.example.data.repository.LedgerRepository
 import com.example.data.repository.SalarySaathiRepository
 import com.example.domain.FormValidators
 import com.example.ui.components.OfflineBanner
@@ -147,11 +148,13 @@ import com.example.ui.components.RoleBar
 import com.example.ui.screens.RazorpayBillingSheet
 import com.example.ui.screens.ReportsAndLogsScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.SharedLedgerHub
 import com.example.ui.screens.SplashScreen
 import com.example.ui.screens.StaffHomeScreen
 import com.example.ui.theme.FollowAppThemeNightMode
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.SalarySaathiTheme
+import com.example.ui.viewmodel.LedgerViewModel
 import com.example.ui.viewmodel.SalarySaathiViewModel
 import com.example.ui.viewmodel.UiState
 import com.example.ui.viewmodel.nextEmployeeNumber
@@ -368,6 +371,18 @@ private fun AuthenticatedWorkspace(
     },
   )
 
+  val ledgerViewModel: LedgerViewModel = viewModel(
+    key = "ledger_$currentUserId",
+    factory = viewModelFactory {
+      initializer {
+        val app = checkNotNull(this[APPLICATION_KEY])
+        val dbId = app.getString(R.string.firestore_database_id)
+        val db = FirebaseFirestore.getInstance(dbId)
+        LedgerViewModel(LedgerRepository(db, Firebase.auth), currentUserId)
+      }
+    },
+  )
+
   val uiState by viewModel.workspaceState.collectAsStateWithLifecycle()
   val feedback by viewModel.feedbackMessage.collectAsStateWithLifecycle()
   val planActivated by viewModel.planActivated.collectAsStateWithLifecycle()
@@ -424,6 +439,7 @@ private fun AuthenticatedWorkspace(
   var showBrandingSheet by rememberSaveable { mutableStateOf(false) }
   var showNotificationPanel by rememberSaveable { mutableStateOf(false) }
   var showSettings by rememberSaveable { mutableStateOf(false) }
+  var showPersonalLedger by rememberSaveable { mutableStateOf(false) }
   var approvalsTabRequest by remember { mutableStateOf<Pair<Int, Long>?>(null) }
   var financeTabRequest by remember { mutableStateOf<Pair<Int, Long>?>(null) }
 
@@ -737,8 +753,8 @@ private fun AuthenticatedWorkspace(
       val safeTab = if (activeDestinations.isEmpty()) 0 else selectedTab.coerceIn(0, activeDestinations.lastIndex)
 
       BackHandler(enabled = safeTab != 0) { selectedTab = 0 }
-      // Settings replaces the content and hides the tab bar; its own BackHandler closes it.
-      val showBars = !showSettings && activeDestinations.isNotEmpty()
+      // Settings and full-screen Personal Ledger replace the content and hide the tab bar.
+      val showBars = !showSettings && !showPersonalLedger && activeDestinations.isNotEmpty()
       // Main-section transitions are the interstitial logical break.
       val selectTab: (Int) -> Unit = { index ->
         if (index != safeTab) {
@@ -850,6 +866,19 @@ private fun AuthenticatedWorkspace(
                 }
 
                 when {
+                  showPersonalLedger -> SharedLedgerHub(
+                    ledgerViewModel = ledgerViewModel,
+                    currentUserId = currentUserId,
+                    ownerDisplayName = userName,
+                    isCompanyOwner = company != null && role == WorkspaceRole.OWNER,
+                    companyId = company?.id,
+                    companyName = company?.name,
+                    companyEmployees = if (company != null && role == WorkspaceRole.OWNER) data.employees else emptyList(),
+                    defaultToPersonal = true,
+                    onBack = { showPersonalLedger = false },
+                    onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                  )
+
                   showSettings -> SettingsScreen(
                     data = data,
                     userName = userName,
@@ -869,6 +898,10 @@ private fun AuthenticatedWorkspace(
                       showOnboardingTour = true
                     },
                     onEditBranch = { editingBranchId = it.id },
+                    onOpenLedger = {
+                      showSettings = false
+                      showPersonalLedger = true
+                    },
                   )
 
                   company == null || role == WorkspaceRole.OWNER -> {
@@ -881,6 +914,7 @@ private fun AuthenticatedWorkspace(
                         onSelectCompany = switchCompany,
                         onOpenRegisterCompany = { showRegisterCompanySheet = true },
                         onOpenJoinCompany = { showJoinCompanySheet = true },
+                        onOpenLedger = { showPersonalLedger = true },
                         onReviewPendingJoinRequests = {
                           deferredJoinRequestIds = emptySet()
                           reviewingJoinRequests = true
@@ -1052,6 +1086,18 @@ private fun AuthenticatedWorkspace(
                         },
                         requestedTabEvent = financeTabRequest,
                         notificationBell = bellSlot,
+                        ledgerTabContent = {
+                          SharedLedgerHub(
+                            ledgerViewModel = ledgerViewModel,
+                            currentUserId = currentUserId,
+                            ownerDisplayName = userName,
+                            isCompanyOwner = company != null && role == WorkspaceRole.OWNER,
+                            companyId = company?.id,
+                            companyName = company?.name,
+                            companyEmployees = data.employees,
+                            onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                          )
+                        },
                       )
 
                       4 -> PayrollScreen(
@@ -1143,6 +1189,7 @@ private fun AuthenticatedWorkspace(
                         },
                         activeTab = navIndexToStaffTab(role, safeTab),
                         notificationBell = bellSlot,
+                        onOpenLedger = { showPersonalLedger = true },
                       )
 
                       else -> ManagerApprovalsScreen(
@@ -1215,6 +1262,7 @@ private fun AuthenticatedWorkspace(
                       },
                       activeTab = safeTab,
                       notificationBell = bellSlot,
+                      onOpenLedger = { showPersonalLedger = true },
                     )
                   }
                 }
@@ -1397,7 +1445,7 @@ private fun AuthenticatedWorkspace(
       val ownerIsIdleOnHome = reviewingJoinRequests && selectedTab == 0 && ledgerEmployee == null && !showReportsScreen &&
         !showRegisterCompanySheet && !showJoinCompanySheet && !showEditCompanySheet && !showAddBranchDialog &&
         !showRazorpayBillingSheet && !showAppearanceSheet && !showSignOutConfirm && !showOnboardingTour &&
-        !showRangeSheet && !showBrandingSheet && !showNotificationPanel && !showSettings
+        !showRangeSheet && !showBrandingSheet && !showNotificationPanel && !showSettings && !showPersonalLedger
       val activePendingJoinRequest = if (company != null && role == WorkspaceRole.OWNER && ownerIsIdleOnHome) {
         pendingToReview.firstOrNull()
       } else {
