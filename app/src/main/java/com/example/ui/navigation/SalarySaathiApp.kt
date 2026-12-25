@@ -653,6 +653,7 @@ private fun AuthenticatedWorkspace(
         target.periodKey?.let(viewModel::selectMonthKey)
         // Close any screen that covers the tabs, so the user sees the target.
         showSettings = false
+        showPersonalLedger = false
         showRazorpayBillingSheet = false
         showReportsScreen = false
         ledgerEmployeeId = null
@@ -752,7 +753,7 @@ private fun AuthenticatedWorkspace(
       }
       val safeTab = if (activeDestinations.isEmpty()) 0 else selectedTab.coerceIn(0, activeDestinations.lastIndex)
 
-      BackHandler(enabled = safeTab != 0) { selectedTab = 0 }
+      BackHandler(enabled = safeTab != 0 && !showPersonalLedger && !showSettings) { selectedTab = 0 }
       // Settings and full-screen Personal Ledger replace the content and hide the tab bar.
       val showBars = !showSettings && !showPersonalLedger && activeDestinations.isNotEmpty()
       // Main-section transitions are the interstitial logical break.

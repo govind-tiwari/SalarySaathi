@@ -58,6 +58,7 @@ class LedgerViewModel(
 
   private val activeCompanyId = MutableStateFlow<String?>(null)
   private val selectedRelId = MutableStateFlow<String?>(null)
+  private val refreshTick = MutableStateFlow(0L)
   private val _errorMessage = MutableStateFlow<String?>(null)
   private val _inviteLookup = MutableStateFlow<LedgerInvite?>(null)
   private val _inviteLookupError = MutableStateFlow<String?>(null)
@@ -67,65 +68,78 @@ class LedgerViewModel(
   val inviteLookupError: StateFlow<String?> = _inviteLookupError.asStateFlow()
   val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
-  private val ownedFlow = repository.observeOwnedRelationships(currentUserId)
-    .catch { err ->
-      if (err is CancellationException) throw err
-      _errorMessage.value = AppErrorHandler.handle("load ledger contacts", err, "LedgerViewModel").message
-      emit(emptyList())
-    }
+  private val ownedFlow = refreshTick.flatMapLatest {
+    repository.observeOwnedRelationships(currentUserId)
+      .catch { err ->
+        if (err is CancellationException) throw err
+        _errorMessage.value = AppErrorHandler.handle("load ledger contacts", err, "LedgerViewModel").message
+        emit(emptyList())
+      }
+  }
 
-  private val sharedFlow = repository.observeSharedWithMe(currentUserId)
-    .catch { err ->
-      if (err is CancellationException) throw err
-      _errorMessage.value = AppErrorHandler.handle("load shared ledgers", err, "LedgerViewModel").message
-      emit(emptyList())
-    }
+  private val sharedFlow = refreshTick.flatMapLatest {
+    repository.observeSharedWithMe(currentUserId)
+      .catch { err ->
+        if (err is CancellationException) throw err
+        _errorMessage.value = AppErrorHandler.handle("load shared ledgers", err, "LedgerViewModel").message
+        emit(emptyList())
+      }
+  }
 
-  private val pendingInvitesFlow = repository.observePendingEmailInvites(currentUserId)
-    .catch { err ->
-      if (err is CancellationException) throw err
-      emit(emptyList())
-    }
-
-  private val personalCatsFlow = repository.observePersonalCategories(currentUserId)
-    .catch { err ->
-      if (err is CancellationException) throw err
-      emit(emptyList())
-    }
-
-  private val companyCatsFlow = activeCompanyId.flatMapLatest { compId ->
-    if (compId.isNullOrBlank()) flowOf(emptyList())
-    else repository.observeCompanyCategories(currentUserId, compId)
+  private val pendingInvitesFlow = refreshTick.flatMapLatest {
+    repository.observePendingEmailInvites(currentUserId)
       .catch { err ->
         if (err is CancellationException) throw err
         emit(emptyList())
       }
   }
 
-  private val entriesFlow = selectedRelId.flatMapLatest { relId ->
-    if (relId.isNullOrBlank()) flowOf(emptyList())
-    else repository.observeEntries(relId)
+  private val personalCatsFlow = refreshTick.flatMapLatest {
+    repository.observePersonalCategories(currentUserId)
       .catch { err ->
         if (err is CancellationException) throw err
-        _errorMessage.value = AppErrorHandler.handle("load ledger entries", err, "LedgerViewModel").message
         emit(emptyList())
       }
   }
 
-  private val auditFlow = selectedRelId.flatMapLatest { relId ->
-    if (relId.isNullOrBlank()) flowOf(emptyList())
-    else repository.observeAuditEvents(relId)
-      .catch { err ->
-        if (err is CancellationException) throw err
-        emit(emptyList())
-      }
-  }
+  private val companyCatsFlow = combine(activeCompanyId, refreshTick) { compId, _ -> compId }
+    .flatMapLatest { compId ->
+      if (compId.isNullOrBlank()) flowOf(emptyList())
+      else repository.observeCompanyCategories(currentUserId, compId)
+        .catch { err ->
+          if (err is CancellationException) throw err
+          emit(emptyList())
+        }
+    }
+
+  private val entriesFlow = combine(selectedRelId, refreshTick) { relId, _ -> relId }
+    .flatMapLatest { relId ->
+      if (relId.isNullOrBlank()) flowOf(emptyList())
+      else repository.observeEntries(relId)
+        .catch { err ->
+          if (err is CancellationException) throw err
+          _errorMessage.value = AppErrorHandler.handle("load ledger entries", err, "LedgerViewModel").message
+          emit(emptyList())
+        }
+    }
+
+  private val auditFlow = combine(selectedRelId, refreshTick) { relId, _ -> relId }
+    .flatMapLatest { relId ->
+      if (relId.isNullOrBlank()) flowOf(emptyList())
+      else repository.observeAuditEvents(relId)
+        .catch { err ->
+          if (err is CancellationException) throw err
+          emit(emptyList())
+        }
+    }
 
   val uiState: StateFlow<LedgerUiState> = combine(
     combine(ownedFlow, sharedFlow, pendingInvitesFlow) { owned, shared, pending -> Triple(owned, shared, pending) },
     combine(personalCatsFlow, companyCatsFlow) { p, c -> p to c },
     combine(selectedRelId, entriesFlow, auditFlow, _errorMessage) { id, e, a, err -> Quad(id, e, a, err) },
   ) { (owned, shared, pending), (personalCats, companyCats), (selId, entries, audit, err) ->
+    val safeEntries = if (selId == null) emptyList() else entries.filter { it.relationshipId == selId }
+    val safeAudit = if (selId == null) emptyList() else audit.filter { it.relationshipId == selId }
     LedgerUiState(
       ownedRelationships = owned,
       sharedWithMe = shared,
@@ -133,8 +147,8 @@ class LedgerViewModel(
       personalCategories = personalCats,
       companyCategories = companyCats,
       selectedRelationshipId = selId,
-      entries = entries,
-      auditEvents = audit,
+      entries = safeEntries,
+      auditEvents = safeAudit,
       isLoading = false,
       errorMessage = err,
     )
@@ -152,6 +166,11 @@ class LedgerViewModel(
 
   fun selectRelationship(relationshipId: String?) {
     selectedRelId.value = relationshipId
+  }
+
+  fun retrySync() {
+    _errorMessage.value = null
+    refreshTick.value += 1L
   }
 
   fun clearError() {

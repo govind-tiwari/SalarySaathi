@@ -426,6 +426,15 @@ fun DashboardScreen(
             .fillMaxWidth()
             .testTag("quick_expenses"),
         )
+        QuickActionTile(
+          icon = Icons.Outlined.AccountBalanceWallet,
+          title = stringResource(R.string.ledger_open_personal),
+          subtitle = stringResource(R.string.ledger_home_subtitle),
+          onClick = onOpenLedger,
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("quick_ledger"),
+        )
       }
     }
 

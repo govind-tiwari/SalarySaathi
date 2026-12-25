@@ -1,21 +1,26 @@
-import { test, before, after, beforeEach } from "node:test";
-import assert from "node:assert/strict";
-import fs from "node:fs";
-import {
+const {
   initializeTestEnvironment,
-  assertSucceeds,
   assertFails,
-} from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, Timestamp } from "firebase/firestore";
+  assertSucceeds,
+} = require("@firebase/rules-unit-testing");
+const { test, before, after, beforeEach } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
 
-const PROJECT_ID = "salarysaathi-ledger-rules-test";
+const PROJECT_ID = process.env.GCP_PROJECT || "demo-no-project";
+const [emulatorHost, emulatorPortStr] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085").split(":");
+const emulatorPort = parseInt(emulatorPortStr, 10);
+
 let testEnv;
 
 before(async () => {
+  const rules = fs.readFileSync("./firestore.rules", "utf8");
   testEnv = await initializeTestEnvironment({
     projectId: PROJECT_ID,
     firestore: {
-      rules: fs.readFileSync("./firestore.rules", "utf8"),
+      rules,
+      host: emulatorHost,
+      port: emulatorPort,
     },
   });
 });
@@ -25,168 +30,360 @@ after(async () => {
 });
 
 beforeEach(async () => {
-  await testEnv.clearFirestore();
-  await testEnv.withSecurityRulesDisabled(async (ctx) => {
-    const db = ctx.firestore();
-    await setDoc(doc(db, "users/owner1/companies/comp1"), {
-      ownerId: "owner1",
-      name: "Acme Co",
-      managerUids: ["manager1"],
-      staffUids: ["staff1"],
-    });
-    await setDoc(doc(db, "users/owner1/companies/comp2"), {
-      ownerId: "owner1",
-      name: "Other Co",
-      managerUids: [],
-      staffUids: [],
-    });
-    await setDoc(doc(db, "ledger_relationships/rel_priv"), {
-      ownerUid: "owner1",
-      scopeType: "COMPANY",
-      companyId: "comp1",
-      ownerDisplayName: "Acme Co",
-      contactName: "Rahul",
-      contactMobile: "9876543210",
-      contactMobileNormalized: "9876543210",
-      relationshipLabel: "CUSTOMER",
-      shareStatus: "PRIVATE",
-      totalGivenPaise: 500000,
-      totalReceivedPaise: 0,
-      netPaise: 500000,
-      entryCount: 1,
-    });
-    await setDoc(doc(db, "ledger_relationships/rel_priv/entries/e1"), {
-      relationshipId: "rel_priv",
-      ownerUid: "owner1",
-      entryType: "ENTRY",
-      direction: "GIVEN",
-      amountPaise: 500000,
-      categoryId: "other",
-      categoryName: "Other",
-      date: "2026-12-25",
-      createdByUid: "owner1",
-      createdByName: "Owner",
-    });
-    await setDoc(doc(db, "ledger_relationships/rel_invited"), {
-      ownerUid: "owner1",
-      scopeType: "PERSONAL",
-      ownerDisplayName: "Govind",
-      contactName: "Kiran",
-      contactMobile: "9111111111",
-      contactMobileNormalized: "9111111111",
-      pendingEmail: "kiran@example.com",
-      relationshipLabel: "PERSONAL",
-      shareStatus: "INVITED",
-      totalGivenPaise: 200000,
-      totalReceivedPaise: 0,
-      netPaise: 200000,
-      entryCount: 1,
-    });
-    await setDoc(doc(db, "ledger_relationships/rel_invited/entries/e1"), {
-      relationshipId: "rel_invited",
-      ownerUid: "owner1",
-      entryType: "ENTRY",
-      direction: "GIVEN",
-      amountPaise: 200000,
-      categoryId: "travel",
-      categoryName: "Travel",
-      date: "2026-12-25",
-      createdByUid: "owner1",
-      createdByName: "Govind",
-    });
-    await setDoc(doc(db, "ledger_relationships/rel_connected"), {
-      ownerUid: "owner1",
-      scopeType: "PERSONAL",
-      ownerDisplayName: "Govind",
-      contactName: "Sita",
-      contactMobile: "9222222222",
-      contactMobileNormalized: "9222222222",
-      linkedUid: "sita_uid",
-      linkedEmail: "sita@example.com",
-      relationshipLabel: "PERSONAL",
-      shareStatus: "CONNECTED",
-      totalGivenPaise: 300000,
-      totalReceivedPaise: 0,
-      netPaise: 300000,
-      entryCount: 1,
-    });
-    await setDoc(doc(db, "ledger_relationships/rel_connected/entries/e1"), {
-      relationshipId: "rel_connected",
-      ownerUid: "owner1",
-      entryType: "ENTRY",
-      direction: "GIVEN",
-      amountPaise: 300000,
-      categoryId: "food",
-      categoryName: "Food",
-      date: "2026-12-25",
-      createdByUid: "owner1",
-      createdByName: "Govind",
-    });
-    await setDoc(doc(db, "ledger_invites/CODE123456"), {
-      inviteCode: "CODE123456",
-      ownerUid: "owner1",
-      relationshipId: "rel_invited",
-      ownerDisplayName: "Govind",
-      contactName: "Kiran",
-      scopeType: "PERSONAL",
-      status: "OPEN",
-      expiresAt: Timestamp.fromMillis(Date.now() + 86400000),
-    });
-  });
+  if (testEnv) await testEnv.clearFirestore();
 });
 
-test("unlinked stranger and manager/staff cannot read owner company ledger", async () => {
-  const stranger = testEnv.authenticatedContext("stranger", { email: "s@example.com", email_verified: true }).firestore();
-  const manager = testEnv.authenticatedContext("manager1", { email: "m@example.com", email_verified: true }).firestore();
-  await assertFails(getDoc(doc(stranger, "ledger_relationships/rel_priv")));
-  await assertFails(getDoc(doc(stranger, "ledger_relationships/rel_priv/entries/e1")));
-  await assertFails(getDoc(doc(manager, "ledger_relationships/rel_priv")));
-  await assertFails(setDoc(doc(manager, "ledger_relationships/new_comp_rel"), {
-    ownerUid: "manager1",
-    scopeType: "COMPANY",
-    companyId: "comp1",
-    ownerDisplayName: "Manager",
-    contactName: "X",
-    contactMobile: "9000000000",
-    contactMobileNormalized: "9000000000",
-    relationshipLabel: "OTHER",
+const past = (msAgo = 5000) => new Date(Date.now() - msAgo);
+const future = (msAhead = 86400000) => new Date(Date.now() + msAhead);
+
+function makeRelData(overrides = {}) {
+  return {
+    ownerUid: "owner1",
+    scopeType: "PERSONAL",
+    ownerDisplayName: "Govind Tiwari",
+    contactName: "Rahul Sharma",
+    contactMobile: "9876543210",
+    contactMobileNormalized: "9876543210",
+    relationshipLabel: "PERSONAL",
     shareStatus: "PRIVATE",
     totalGivenPaise: 0,
     totalReceivedPaise: 0,
     netPaise: 0,
     entryCount: 0,
-  }));
-});
+    createdAt: past(),
+    updatedAt: past(),
+    ...overrides,
+  };
+}
 
-test("unverified email cannot read pending invite or entries", async () => {
-  const unverified = testEnv.authenticatedContext("kiran_uid", { email: "kiran@example.com", email_verified: false }).firestore();
-  await assertFails(getDoc(doc(unverified, "ledger_relationships/rel_invited")));
-  await assertFails(getDoc(doc(unverified, "ledger_relationships/rel_invited/entries/e1")));
-});
+function makeAuditData(relationshipId, actorUid, action, summary) {
+  return {
+    relationshipId,
+    actorUid,
+    actorName: "Actor",
+    action,
+    summary,
+    createdAt: past(),
+  };
+}
 
-test("verified email can preview invite metadata but CANNOT read entries before accepting", async () => {
-  const kiran = testEnv.authenticatedContext("kiran_uid", { email: "kiran@example.com", email_verified: true }).firestore();
-  await assertSucceeds(getDoc(doc(kiran, "ledger_relationships/rel_invited")));
-  await assertFails(getDoc(doc(kiran, "ledger_relationships/rel_invited/entries/e1")));
-});
+async function seedCompany(ownerUid, companyId) {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc(`users/${ownerUid}/companies/${companyId}`).set({
+      userId: ownerUid,
+      name: "Acme Co",
+      managerUids: ["manager1"],
+      memberUids: [ownerUid, "manager1", "staff1"],
+    });
+  });
+}
 
-test("connected recipient can read ONLY their relationship and entries, never write or delete", async () => {
-  const sita = testEnv.authenticatedContext("sita_uid", { email: "sita@example.com", email_verified: true }).firestore();
-  await assertSucceeds(getDoc(doc(sita, "ledger_relationships/rel_connected")));
-  await assertSucceeds(getDoc(doc(sita, "ledger_relationships/rel_connected/entries/e1")));
-  await assertFails(getDoc(doc(sita, "ledger_relationships/rel_priv")));
-  await assertFails(deleteDoc(doc(sita, "ledger_relationships/rel_connected/entries/e1")));
-  await assertFails(updateDoc(doc(sita, "ledger_relationships/rel_connected/entries/e1"), { amountPaise: 100 }));
-});
-
-test("owner cannot hard-delete or edit financial amount on existing entry", async () => {
+test("1. createContact atomic batch succeeds for PERSONAL and COMPANY", async () => {
+  await seedCompany("owner1", "comp1");
   const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
-  await assertFails(deleteDoc(doc(owner, "ledger_relationships/rel_priv/entries/e1")));
-  await assertFails(updateDoc(doc(owner, "ledger_relationships/rel_priv/entries/e1"), { amountPaise: 999 }));
+
+  // PERSONAL
+  const b1 = owner.batch();
+  b1.set(owner.doc("ledger_relationships/rel_p1"), makeRelData());
+  b1.set(owner.doc("ledger_relationships/rel_p1/audit_events/aud_1"), makeAuditData("rel_p1", "owner1", "CONTACT_CREATED", "Added Rahul"));
+  await assertSucceeds(b1.commit());
+
+  // COMPANY
+  const b2 = owner.batch();
+  b2.set(owner.doc("ledger_relationships/rel_c1"), makeRelData({ scopeType: "COMPANY", companyId: "comp1", relationshipLabel: "CUSTOMER" }));
+  b2.set(owner.doc("ledger_relationships/rel_c1/audit_events/aud_1"), makeAuditData("rel_c1", "owner1", "CONTACT_CREATED", "Added Rahul"));
+  await assertSucceeds(b2.commit());
+
+  // Manager / stranger cannot create COMPANY ledger
+  const manager = testEnv.authenticatedContext("manager1", { email: "m@example.com", email_verified: true }).firestore();
+  await assertFails(
+    manager.doc("ledger_relationships/rel_mgr").set(
+      makeRelData({ ownerUid: "manager1", scopeType: "COMPANY", companyId: "comp1", relationshipLabel: "CUSTOMER" })
+    )
+  );
+  // Stranger cannot piggyback CONTACT_CREATED audit event onto owner's doc
+  await assertFails(
+    manager.doc("ledger_relationships/rel_p1/audit_events/aud_spoof").set(
+      makeAuditData("rel_p1", "manager1", "CONTACT_CREATED", "Spoof")
+    )
+  );
 });
 
-test("ledger_invites cannot be listed globally; single get works", async () => {
-  const user = testEnv.authenticatedContext("someone", { email: "x@example.com", email_verified: true }).firestore();
-  await assertFails(getDocs(query(collection(user, "ledger_invites"), where("ownerUid", "==", "owner1"))));
-  await assertSucceeds(getDoc(doc(user, "ledger_invites/CODE123456")));
+test("2. list queries match LedgerRepository exactly; unfiltered list fails", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.doc("ledger_relationships/r_owned").set(makeRelData({ ownerUid: "owner1" }));
+    await db.doc("ledger_relationships/r_shared").set(makeRelData({
+      ownerUid: "owner2",
+      shareStatus: "CONNECTED",
+      linkedUid: "owner1",
+      linkedEmail: "owner1@example.com",
+    }));
+    await db.doc("ledger_relationships/r_invited").set(makeRelData({
+      ownerUid: "owner2",
+      shareStatus: "INVITED",
+      pendingEmail: "owner1@example.com",
+    }));
+    await db.doc("ledger_relationships/r_other").set(makeRelData({ ownerUid: "stranger" }));
+  });
+
+  const owner1 = testEnv.authenticatedContext("owner1", { email: "Owner1@Example.com", email_verified: true }).firestore();
+  assert.equal((await assertSucceeds(owner1.collection("ledger_relationships").where("ownerUid", "==", "owner1").get())).size, 1);
+  assert.equal((await assertSucceeds(owner1.collection("ledger_relationships").where("linkedUid", "==", "owner1").where("shareStatus", "==", "CONNECTED").get())).size, 1);
+  assert.equal((await assertSucceeds(owner1.collection("ledger_relationships").where("pendingEmail", "==", "owner1@example.com").where("shareStatus", "==", "INVITED").get())).size, 1);
+  await assertFails(owner1.collection("ledger_relationships").get());
+});
+
+test("3. addEntry + reverseEntry atomic transactions + immutability", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc("ledger_relationships/rel_1").set(makeRelData());
+  });
+  const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
+  const relRef = owner.doc("ledger_relationships/rel_1");
+  const entryRef = owner.doc("ledger_relationships/rel_1/entries/le_1");
+
+  // addEntry
+  const addBatch = owner.batch();
+  addBatch.set(entryRef, {
+    relationshipId: "rel_1",
+    ownerUid: "owner1",
+    entryType: "ENTRY",
+    direction: "GIVEN",
+    amountPaise: 500000,
+    categoryId: "other",
+    categoryName: "Other",
+    date: "2026-12-25",
+    createdByUid: "owner1",
+    createdByName: "Govind",
+    createdAt: past(),
+  });
+  addBatch.update(relRef, {
+    totalGivenPaise: 500000,
+    totalReceivedPaise: 0,
+    netPaise: 500000,
+    entryCount: 1,
+    updatedAt: past(),
+  });
+  addBatch.set(owner.doc("ledger_relationships/rel_1/audit_events/aud_e1"), makeAuditData("rel_1", "owner1", "ENTRY_GIVEN", "Given ₹5,000"));
+  await assertSucceeds(addBatch.commit());
+
+  // observeEntries
+  const snap = await assertSucceeds(owner.collection("ledger_relationships/rel_1/entries").orderBy("createdAt", "desc").get());
+  assert.equal(snap.size, 1);
+
+  // reverseEntry
+  const revBatch = owner.batch();
+  revBatch.set(owner.doc("ledger_relationships/rel_1/entries/rev_1"), {
+    relationshipId: "rel_1",
+    ownerUid: "owner1",
+    entryType: "REVERSAL",
+    direction: "RECEIVED",
+    amountPaise: 500000,
+    categoryId: "other",
+    categoryName: "Other",
+    date: "2026-12-25",
+    createdByUid: "owner1",
+    createdByName: "Govind",
+    reversesEntryId: "le_1",
+    reversalReason: "Entered wrong amount",
+    createdAt: past(),
+  });
+  revBatch.update(entryRef, {
+    reversedByEntryId: "rev_1",
+    reversalReason: "Entered wrong amount",
+    reversedAt: past(),
+  });
+  revBatch.update(relRef, {
+    totalGivenPaise: 0,
+    totalReceivedPaise: 0,
+    netPaise: 0,
+    entryCount: 2,
+    updatedAt: past(),
+  });
+  revBatch.set(owner.doc("ledger_relationships/rel_1/audit_events/aud_r1"), makeAuditData("rel_1", "owner1", "ENTRY_REVERSED", "Reversed ₹5,000"));
+  await assertSucceeds(revBatch.commit());
+
+  await assertFails(entryRef.delete());
+  await assertFails(entryRef.update({ amountPaise: 100 }));
+});
+
+test("4. invite code lifecycle: create -> lookup -> accept -> read entries -> disconnect -> revoke/re-invite", async () => {
+  const createdAt = past(20000);
+  const relBase = makeRelData({ createdAt, updatedAt: createdAt });
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.doc("ledger_relationships/r_code").set(relBase);
+    await db.doc("ledger_relationships/r_code/entries/e1").set({
+      relationshipId: "r_code", ownerUid: "owner1", entryType: "ENTRY", direction: "GIVEN",
+      amountPaise: 100000, categoryId: "travel", categoryName: "Travel", date: "2026-12-25",
+      createdByUid: "owner1", createdByName: "Govind", createdAt,
+    });
+  });
+
+  const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
+  const rec = testEnv.authenticatedContext("rec1", { email: "rec1@example.com", email_verified: true }).firestore();
+
+  // createInviteCode
+  const invBatch = owner.batch();
+  invBatch.set(owner.doc("ledger_invites/CODE234567"), {
+    inviteCode: "CODE234567", ownerUid: "owner1", relationshipId: "r_code",
+    ownerDisplayName: "Govind Tiwari", contactName: "Rahul Sharma", scopeType: "PERSONAL",
+    status: "OPEN", expiresAt: future(), createdAt: past(), updatedAt: past(),
+  });
+  invBatch.update(owner.doc("ledger_relationships/r_code"), {
+    shareStatus: "INVITED", activeInviteCode: "CODE234567", updatedAt: past(),
+  });
+  invBatch.set(owner.doc("ledger_relationships/r_code/audit_events/aud_inv"), makeAuditData("r_code", "owner1", "SHARE_INVITE_CREATED", "Created code"));
+  await assertSucceeds(invBatch.commit());
+
+  // lookup works, global list fails, entries blocked before accept
+  await assertSucceeds(rec.doc("ledger_invites/CODE234567").get());
+  await assertFails(rec.collection("ledger_invites").where("ownerUid", "==", "owner1").get());
+  await assertFails(rec.collection("ledger_relationships/r_code/entries").get());
+
+  // acceptInviteCode (use set() on rel to represent FieldValue.delete() removing activeInviteCode)
+  const accBatch = rec.batch();
+  accBatch.update(rec.doc("ledger_invites/CODE234567"), {
+    status: "CLAIMED", claimedByUid: "rec1", claimedAt: past(), updatedAt: past(),
+  });
+  accBatch.set(rec.doc("ledger_relationships/r_code"), {
+    ...relBase,
+    shareStatus: "CONNECTED",
+    linkedUid: "rec1",
+    linkedEmail: "rec1@example.com",
+    linkedAt: past(),
+    updatedAt: past(),
+  });
+  accBatch.set(rec.doc("ledger_relationships/r_code/audit_events/aud_acc"), makeAuditData("r_code", "rec1", "SHARE_ACCEPTED", "Accepted"));
+  await assertSucceeds(accBatch.commit());
+
+  // Connected recipient can read entries, cannot edit/delete
+  await assertSucceeds(rec.collection("ledger_relationships/r_code/entries").get());
+  await assertFails(rec.doc("ledger_relationships/r_code/entries/e1").update({ amountPaise: 999 }));
+  await assertFails(rec.doc("ledger_relationships/r_code/entries/e1").delete());
+
+  // disconnectSharedLedger
+  const discBatch = rec.batch();
+  discBatch.update(rec.doc("ledger_relationships/r_code"), { shareStatus: "REVOKED", updatedAt: past() });
+  discBatch.set(rec.doc("ledger_relationships/r_code/audit_events/aud_disc"), makeAuditData("r_code", "rec1", "SHARE_DISCONNECTED", "Disconnected"));
+  await assertSucceeds(discBatch.commit());
+
+  // After disconnect, entries are blocked again
+  await assertFails(rec.collection("ledger_relationships/r_code/entries").get());
+
+  // Owner re-invites after REVOKED (clears linkedUid/linkedEmail/linkedAt via set())
+  const reInvBatch = owner.batch();
+  reInvBatch.set(owner.doc("ledger_invites/CODE888999"), {
+    inviteCode: "CODE888999", ownerUid: "owner1", relationshipId: "r_code",
+    ownerDisplayName: "Govind Tiwari", contactName: "Rahul Sharma", scopeType: "PERSONAL",
+    status: "OPEN", expiresAt: future(), createdAt: past(), updatedAt: past(),
+  });
+  reInvBatch.set(owner.doc("ledger_relationships/r_code"), {
+    ...relBase,
+    shareStatus: "INVITED",
+    activeInviteCode: "CODE888999",
+    updatedAt: past(),
+  });
+  reInvBatch.set(owner.doc("ledger_relationships/r_code/audit_events/aud_reinv"), makeAuditData("r_code", "owner1", "SHARE_INVITE_CREATED", "Re-invited"));
+  await assertSucceeds(reInvBatch.commit());
+
+  // Owner cancels invite
+  const cancelBatch = owner.batch();
+  cancelBatch.update(owner.doc("ledger_invites/CODE888999"), { status: "REVOKED", updatedAt: past() });
+  cancelBatch.set(owner.doc("ledger_relationships/r_code"), {
+    ...relBase,
+    shareStatus: "PRIVATE",
+    updatedAt: past(),
+  });
+  cancelBatch.set(owner.doc("ledger_relationships/r_code/audit_events/aud_cancel"), makeAuditData("r_code", "owner1", "SHARE_CANCELLED", "Cancelled"));
+  await assertSucceeds(cancelBatch.commit());
+});
+
+test("5. email invite flow: send -> preview (no entries) -> accept -> revoke, and decline", async () => {
+  const createdAt = past(20000);
+  const relBase = makeRelData({ createdAt, updatedAt: createdAt });
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.doc("ledger_relationships/r_email").set(relBase);
+    await db.doc("ledger_relationships/r_email/entries/e1").set({
+      relationshipId: "r_email", ownerUid: "owner1", entryType: "ENTRY", direction: "GIVEN",
+      amountPaise: 200000, categoryId: "food", categoryName: "Food", date: "2026-12-25",
+      createdByUid: "owner1", createdByName: "Govind", createdAt,
+    });
+    await db.doc("ledger_relationships/r_decl").set(relBase);
+  });
+
+  const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
+  const kiran = testEnv.authenticatedContext("kiran", { email: "kiran@example.com", email_verified: true }).firestore();
+  const unverified = testEnv.authenticatedContext("kiran", { email: "kiran@example.com", email_verified: false }).firestore();
+
+  // sendEmailInvite on both
+  for (const id of ["r_email", "r_decl"]) {
+    const b = owner.batch();
+    b.update(owner.doc(`ledger_relationships/${id}`), { shareStatus: "INVITED", pendingEmail: "kiran@example.com", updatedAt: past() });
+    b.set(owner.doc(`ledger_relationships/${id}/audit_events/a_send`), makeAuditData(id, "owner1", "SHARE_EMAIL_INVITED", "Sent"));
+    await assertSucceeds(b.commit());
+  }
+
+  // Unverified denied
+  await assertFails(unverified.doc("ledger_relationships/r_email").get());
+  await assertFails(unverified.collection("ledger_relationships").where("pendingEmail", "==", "kiran@example.com").where("shareStatus", "==", "INVITED").get());
+
+  // Verified previews metadata but NOT entries
+  await assertSucceeds(kiran.doc("ledger_relationships/r_email").get());
+  await assertFails(kiran.collection("ledger_relationships/r_email/entries").get());
+
+  // acceptEmailInvite
+  const accB = kiran.batch();
+  accB.set(kiran.doc("ledger_relationships/r_email"), {
+    ...relBase,
+    shareStatus: "CONNECTED",
+    linkedUid: "kiran",
+    linkedEmail: "kiran@example.com",
+    linkedAt: past(),
+    updatedAt: past(),
+  });
+  accB.set(kiran.doc("ledger_relationships/r_email/audit_events/a_acc"), makeAuditData("r_email", "kiran", "SHARE_ACCEPTED", "Accepted"));
+  await assertSucceeds(accB.commit());
+  await assertSucceeds(kiran.collection("ledger_relationships/r_email/entries").get());
+
+  // owner revokes active share
+  const revB = owner.batch();
+  revB.update(owner.doc("ledger_relationships/r_email"), { shareStatus: "REVOKED", updatedAt: past() });
+  revB.set(owner.doc("ledger_relationships/r_email/audit_events/a_rev"), makeAuditData("r_email", "owner1", "SHARE_REVOKED", "Revoked"));
+  await assertSucceeds(revB.commit());
+  await assertFails(kiran.collection("ledger_relationships/r_email/entries").get());
+
+  // declineEmailInvite
+  const declB = kiran.batch();
+  declB.set(kiran.doc("ledger_relationships/r_decl"), {
+    ...relBase,
+    shareStatus: "PRIVATE",
+    updatedAt: past(),
+  });
+  declB.set(kiran.doc("ledger_relationships/r_decl/audit_events/a_decl"), makeAuditData("r_decl", "kiran", "SHARE_DECLINED", "Declined"));
+  await assertSucceeds(declB.commit());
+
+  // deleteEmptyContact works on PRIVATE + entryCount == 0; fails when entryCount > 0
+  await assertSucceeds(owner.doc("ledger_relationships/r_decl").delete());
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().doc("ledger_relationships/r_nonempty").set(makeRelData({ entryCount: 1, totalGivenPaise: 100, netPaise: 100 }));
+  });
+  await assertFails(owner.doc("ledger_relationships/r_nonempty").delete());
+});
+
+test("6. custom categories personal & company scoped", async () => {
+  await seedCompany("owner1", "comp1");
+  const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
+  const stranger = testEnv.authenticatedContext("stranger", { email: "s@example.com", email_verified: true }).firestore();
+
+  await assertSucceeds(owner.doc("users/owner1/ledger_categories/stationery").set({
+    ownerUid: "owner1", scopeType: "PERSONAL", name: "Stationery", slug: "stationery", createdAt: past(),
+  }));
+  await assertFails(stranger.collection("users/owner1/ledger_categories").get());
+
+  await assertSucceeds(owner.doc("users/owner1/companies/comp1/ledger_categories/delivery").set({
+    ownerUid: "owner1", scopeType: "COMPANY", companyId: "comp1", name: "Delivery", slug: "delivery", createdAt: past(),
+  }));
+  await assertFails(stranger.collection("users/owner1/companies/comp1/ledger_categories").get());
 });

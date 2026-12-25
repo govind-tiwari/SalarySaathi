@@ -84,4 +84,9 @@
   <string name="ledger_invite_sent">Email invite sent</string>
   <string name="ledger_connected_msg">Connected to shared ledger</string>
   <string name="ledger_disconnected_msg">Disconnected from shared ledger</string>
+  <string name="ledger_scope_shared_short">Shared</string>
+  <string name="ledger_error_title">Could not load ledger</string>
+  <string name="ledger_retry">Retry</string>
+  <string name="ledger_dismiss">Dismiss</string>
+  <string name="ledger_home_subtitle">Company &amp; personal balances</string>
 </resources>

@@ -230,6 +230,8 @@ fun SharedLedgerHub(
             onSelectRelationship = { ledgerViewModel.selectRelationship(it.id) },
             onAddContact = { showAddContact = true },
             onJoinByCode = { showJoinByCode = true },
+            onRetry = ledgerViewModel::retrySync,
+            onDismissError = ledgerViewModel::clearError,
             onAcceptEmailInvite = { inv ->
               ledgerViewModel.acceptEmailInvite(inv) { err ->
                 onMessage(err ?: connectedMsg)
@@ -253,6 +255,7 @@ fun SharedLedgerHub(
               entries = uiState.entries,
               auditEvents = uiState.auditEvents,
               isViewerCreator = selectedRel.ownerUid == currentUserId,
+              errorMessage = uiState.errorMessage,
               showBackButton = false,
               onBack = { ledgerViewModel.selectRelationship(null) },
               onRecordEntry = { dir -> entryDirection = dir },
@@ -260,6 +263,8 @@ fun SharedLedgerHub(
               onReverseEntry = { reverseTarget = it },
               onDeleteEmptyContact = { deleteContactTarget = selectedRel },
               onDisconnect = { disconnectTarget = selectedRel },
+              onRetry = ledgerViewModel::retrySync,
+              onDismissError = ledgerViewModel::clearError,
             )
           } else {
             Box(
@@ -281,6 +286,7 @@ fun SharedLedgerHub(
         entries = uiState.entries,
         auditEvents = uiState.auditEvents,
         isViewerCreator = selectedRel.ownerUid == currentUserId,
+        errorMessage = uiState.errorMessage,
         showBackButton = true,
         onBack = { ledgerViewModel.selectRelationship(null) },
         onRecordEntry = { dir -> entryDirection = dir },
@@ -288,6 +294,8 @@ fun SharedLedgerHub(
         onReverseEntry = { reverseTarget = it },
         onDeleteEmptyContact = { deleteContactTarget = selectedRel },
         onDisconnect = { disconnectTarget = selectedRel },
+        onRetry = ledgerViewModel::retrySync,
+        onDismissError = ledgerViewModel::clearError,
         modifier = Modifier.padding(horizontal = if (isStandalone) 16.dp else 0.dp),
       )
     } else {
@@ -308,6 +316,8 @@ fun SharedLedgerHub(
         onSelectRelationship = { ledgerViewModel.selectRelationship(it.id) },
         onAddContact = { showAddContact = true },
         onJoinByCode = { showJoinByCode = true },
+        onRetry = ledgerViewModel::retrySync,
+        onDismissError = ledgerViewModel::clearError,
         onAcceptEmailInvite = { inv ->
           ledgerViewModel.acceptEmailInvite(inv) { err ->
             onMessage(err ?: connectedMsg)
@@ -514,6 +524,8 @@ private fun LedgerHubListPane(
   onSelectRelationship: (LedgerRelationship) -> Unit,
   onAddContact: () -> Unit,
   onJoinByCode: () -> Unit,
+  onRetry: () -> Unit,
+  onDismissError: () -> Unit,
   onAcceptEmailInvite: (LedgerRelationship) -> Unit,
   onDeclineEmailInvite: (LedgerRelationship) -> Unit,
   modifier: Modifier = Modifier,
@@ -559,7 +571,7 @@ private fun LedgerHubListPane(
           val label = when (tab) {
             LedgerTabFilter.COMPANY -> stringResource(R.string.ledger_scope_company)
             LedgerTabFilter.PERSONAL -> stringResource(R.string.ledger_scope_personal)
-            LedgerTabFilter.SHARED -> stringResource(R.string.ledger_scope_shared)
+            LedgerTabFilter.SHARED -> stringResource(R.string.ledger_scope_shared_short)
           }
           Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -573,6 +585,16 @@ private fun LedgerHubListPane(
       contentPadding = PaddingValues(bottom = 32.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+      if (!uiState.errorMessage.isNullOrBlank()) {
+        item(key = "ledger_error_banner") {
+          LedgerErrorBanner(
+            message = uiState.errorMessage,
+            onRetry = onRetry,
+            onDismiss = onDismissError,
+          )
+        }
+      }
+
       if (uiState.pendingEmailInvites.isNotEmpty()) {
         item(key = "pending_invites_hdr") {
           MinimalSectionHeader(
@@ -883,11 +905,54 @@ private fun LedgerContactRow(
 }
 
 @Composable
+private fun LedgerErrorBanner(
+  message: String,
+  onRetry: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  MinimalCard(
+    containerColor = MaterialTheme.colorScheme.errorContainer,
+    contentPadding = 14.dp,
+    modifier = Modifier.testTag("ledger_error_banner"),
+  ) {
+    Text(
+      text = stringResource(R.string.ledger_error_title),
+      style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onErrorContainer,
+    )
+    Text(
+      text = message,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onErrorContainer,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Button(
+        onClick = onRetry,
+        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.heightIn(min = 48.dp).testTag("ledger_error_retry_button"),
+      ) {
+        Text(stringResource(R.string.ledger_retry))
+      }
+      TextButton(
+        onClick = onDismiss,
+        modifier = Modifier.heightIn(min = 48.dp).testTag("ledger_error_dismiss_button"),
+      ) {
+        Text(
+          stringResource(R.string.ledger_dismiss),
+          color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+      }
+    }
+  }
+}
+
+@Composable
 private fun LedgerDetailView(
   relationship: LedgerRelationship,
   entries: List<LedgerEntry>,
   auditEvents: List<LedgerAuditEvent>,
   isViewerCreator: Boolean,
+  errorMessage: String?,
   showBackButton: Boolean,
   onBack: () -> Unit,
   onRecordEntry: (LedgerDirection) -> Unit,
@@ -895,6 +960,8 @@ private fun LedgerDetailView(
   onReverseEntry: (LedgerEntry) -> Unit,
   onDeleteEmptyContact: () -> Unit,
   onDisconnect: () -> Unit,
+  onRetry: () -> Unit,
+  onDismissError: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val summary = remember(relationship, isViewerCreator) {
@@ -964,6 +1031,16 @@ private fun LedgerDetailView(
       contentPadding = PaddingValues(bottom = 32.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+      if (!errorMessage.isNullOrBlank()) {
+        item(key = "detail_error_banner") {
+          LedgerErrorBanner(
+            message = errorMessage,
+            onRetry = onRetry,
+            onDismiss = onDismissError,
+          )
+        }
+      }
+
       item(key = "detail_summary") {
         LedgerThreeMetricCard(summary = summary)
       }

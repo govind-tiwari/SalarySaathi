@@ -80,12 +80,17 @@ service cloud.firestore {
              get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.ownerUid == request.auth.uid;
     }
 
+    function isLedgerCreatorAfter(relationshipId) {
+      return isSignedIn() &&
+             existsAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)) &&
+             getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.ownerUid == request.auth.uid;
+    }
+
     function isLedgerConnectedRecipient(relationshipId) {
       return isSignedIn() &&
              exists(/databases/$(database)/documents/ledger_relationships/$(relationshipId)) &&
              get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.shareStatus == 'CONNECTED' &&
-             'linkedUid' in get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data &&
-             get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.linkedUid == request.auth.uid;
+             get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.get('linkedUid', '') == request.auth.uid;
     }
 
     function isValidLedgerEntry(data, relationshipId) {
@@ -98,7 +103,7 @@ service cloud.firestore {
              data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 60 &&
              data.date is string && data.date.size() >= 8 && data.date.size() <= 20 &&
              (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
-             data.createdByUid is string && data.createdByUid == request.auth.uid &&
+             data.createdByUid == request.auth.uid &&
              data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 120 &&
              (
                (data.entryType == 'ENTRY' && !('reversesEntryId' in data)) ||
@@ -108,6 +113,98 @@ service cloud.firestore {
                 data.reversalReason.size() >= 3 && data.reversalReason.size() <= 300)
              ) &&
              data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidLedgerTotals(data) {
+      return data.totalGivenPaise is int && data.totalGivenPaise >= 0 && data.totalGivenPaise <= 100000000000 &&
+             data.totalReceivedPaise is int && data.totalReceivedPaise >= 0 && data.totalReceivedPaise <= 100000000000 &&
+             data.netPaise is int && data.netPaise == data.totalGivenPaise - data.totalReceivedPaise &&
+             data.entryCount is int && data.entryCount >= 0 && data.entryCount <= 1000000;
+    }
+
+    function isValidLedgerRelationshipMeta(data) {
+      return data.ownerDisplayName is string && data.ownerDisplayName.size() >= 1 && data.ownerDisplayName.size() <= 120 &&
+             data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120 &&
+             data.contactMobile is string && data.contactMobile.size() >= 5 && data.contactMobile.size() <= 24 &&
+             data.contactMobileNormalized is string && data.contactMobileNormalized.size() >= 5 && data.contactMobileNormalized.size() <= 20 &&
+             data.relationshipLabel in ['CUSTOMER', 'SUPPLIER', 'EMPLOYEE', 'PARTNER', 'PERSONAL', 'OTHER'] &&
+             (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 150)) &&
+             (!('contactEmailNormalized' in data) || (data.contactEmailNormalized is string && data.contactEmailNormalized.size() <= 150)) &&
+             (!('linkedEmployeeId' in data) || isValidId(data.linkedEmployeeId));
+    }
+
+    function isLedgerUpdateBase(relationshipId) {
+      return isSignedIn() &&
+             isValidId(relationshipId) &&
+             incoming().ownerUid == existing().ownerUid &&
+             incoming().scopeType == existing().scopeType &&
+             incoming().get('companyId', '') == existing().get('companyId', '') &&
+             incoming().createdAt == existing().createdAt &&
+             incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+    }
+
+    function canOwnerUpdateLedger(changed) {
+      return (incoming().entryCount == existing().entryCount + 1 &&
+              changed.hasOnly(['totalGivenPaise', 'totalReceivedPaise', 'netPaise', 'entryCount', 'updatedAt']) &&
+              isValidLedgerTotals(incoming())) ||
+             (incoming().shareStatus in ['PRIVATE', 'INVITED', 'REVOKED'] &&
+              changed.hasOnly(['shareStatus', 'pendingEmail', 'activeInviteCode', 'linkedUid', 'linkedEmail', 'linkedAt', 'updatedAt']) &&
+              (!('pendingEmail' in incoming()) || (incoming().pendingEmail is string && incoming().pendingEmail.size() >= 3 && incoming().pendingEmail.size() <= 150)) &&
+              (!('activeInviteCode' in incoming()) || isValidId(incoming().activeInviteCode)) &&
+              !('linkedUid' in incoming() && incoming().linkedUid != existing().get('linkedUid', '')) &&
+              !('linkedEmail' in incoming() && incoming().linkedEmail != existing().get('linkedEmail', ''))) ||
+             (changed.hasOnly([
+                'contactName', 'contactMobile', 'contactMobileNormalized',
+                'contactEmail', 'contactEmailNormalized', 'relationshipLabel',
+                'linkedEmployeeId', 'ownerDisplayName', 'updatedAt'
+              ]) &&
+              isValidLedgerRelationshipMeta(incoming()));
+    }
+
+    function canRecipientAcceptInviteCode(relationshipId) {
+      let code = existing().get('activeInviteCode', '');
+      return code is string && isValidId(code) &&
+             (!('linkedEmail' in incoming()) || (hasVerifiedEmail() && incoming().linkedEmail == request.auth.token.email.lower())) &&
+             get(/databases/$(database)/documents/ledger_invites/$(code)).data.status == 'OPEN' &&
+             get(/databases/$(database)/documents/ledger_invites/$(code)).data.relationshipId == relationshipId &&
+             get(/databases/$(database)/documents/ledger_invites/$(code)).data.expiresAt > request.time &&
+             getAfter(/databases/$(database)/documents/ledger_invites/$(code)).data.status == 'CLAIMED' &&
+             getAfter(/databases/$(database)/documents/ledger_invites/$(code)).data.claimedByUid == request.auth.uid;
+    }
+
+    function canRecipientUpdateLedger(relationshipId, changed) {
+      return (existing().shareStatus == 'CONNECTED' &&
+              existing().get('linkedUid', '') == request.auth.uid &&
+              incoming().shareStatus == 'REVOKED' &&
+              changed.hasOnly(['shareStatus', 'updatedAt'])) ||
+             (existing().shareStatus == 'INVITED' && (
+               (incoming().shareStatus == 'PRIVATE' &&
+                hasVerifiedEmail() &&
+                existing().get('pendingEmail', '') == request.auth.token.email.lower() &&
+                !('pendingEmail' in incoming()) &&
+                !('activeInviteCode' in incoming()) &&
+                changed.hasOnly(['shareStatus', 'pendingEmail', 'activeInviteCode', 'updatedAt'])) ||
+               (incoming().shareStatus == 'CONNECTED' &&
+                incoming().linkedUid == request.auth.uid &&
+                incoming().linkedAt is timestamp && incoming().linkedAt <= request.time &&
+                !('pendingEmail' in incoming()) &&
+                !('activeInviteCode' in incoming()) &&
+                changed.hasOnly(['shareStatus', 'linkedUid', 'linkedEmail', 'linkedAt', 'pendingEmail', 'activeInviteCode', 'updatedAt']) &&
+                (
+                  (hasVerifiedEmail() &&
+                   existing().get('pendingEmail', '') == request.auth.token.email.lower() &&
+                   incoming().linkedEmail == request.auth.token.email.lower()) ||
+                  canRecipientAcceptInviteCode(relationshipId)
+                ))
+             ));
+    }
+
+    function canUpdateLedgerRelationship(relationshipId) {
+      let changed = incoming().diff(existing()).affectedKeys();
+      return isLedgerUpdateBase(relationshipId) && (
+        (existing().ownerUid == request.auth.uid && canOwnerUpdateLedger(changed)) ||
+        (existing().ownerUid != request.auth.uid && canRecipientUpdateLedger(relationshipId, changed))
+      );
     }
 
     function incoming() {
@@ -870,99 +967,7 @@ service cloud.firestore {
                          exists(/databases/$(database)/documents/users/$(request.auth.uid)/companies/$(incoming().companyId))
                        );
 
-      allow update: if isSignedIn() &&
-                       isValidId(relationshipId) &&
-                       isValidLedgerRelationship(incoming()) &&
-                       incoming().ownerUid == existing().ownerUid &&
-                       incoming().scopeType == existing().scopeType &&
-                       incoming().get('companyId', '') == existing().get('companyId', '') &&
-                       incoming().createdAt == existing().createdAt &&
-                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
-                       (
-                         // A. Creator updates contact metadata, share invites/revocations, or atomic balance totals
-                         (
-                           existing().ownerUid == request.auth.uid &&
-                           (
-                             // Creator cannot force-link a recipient account without recipient consent
-                             (incoming().shareStatus == existing().shareStatus &&
-                              incoming().get('linkedUid', '') == existing().get('linkedUid', '') &&
-                              incoming().get('linkedEmail', '') == existing().get('linkedEmail', '') &&
-                              incoming().diff(existing()).affectedKeys().hasOnly([
-                                'contactName', 'contactMobile', 'contactMobileNormalized',
-                                'contactEmail', 'contactEmailNormalized', 'relationshipLabel',
-                                'linkedEmployeeId', 'ownerDisplayName',
-                                'pendingEmail', 'activeInviteCode',
-                                'totalGivenPaise', 'totalReceivedPaise', 'netPaise', 'entryCount',
-                                'updatedAt'
-                              ]) &&
-                              (
-                                !incoming().diff(existing()).affectedKeys().hasAny(['totalGivenPaise', 'totalReceivedPaise', 'netPaise', 'entryCount']) ||
-                                incoming().entryCount == existing().entryCount + 1
-                              )) ||
-                             // Creator starts/replaces/cancels an invite or revokes an active share (may only clear linkedUid, never assign one)
-                             (incoming().shareStatus in ['PRIVATE', 'INVITED', 'REVOKED'] &&
-                              !('linkedUid' in incoming() && incoming().linkedUid != existing().get('linkedUid', '')) &&
-                              !('linkedEmail' in incoming() && incoming().linkedEmail != existing().get('linkedEmail', '')) &&
-                              incoming().diff(existing()).affectedKeys().hasOnly([
-                                'shareStatus', 'pendingEmail', 'activeInviteCode',
-                                'linkedUid', 'linkedEmail', 'linkedAt', 'updatedAt'
-                              ]))
-                           )
-                         ) ||
-                         // B. Recipient explicitly accepts an invitation (verified email OR single-use invite code)
-                         (
-                           existing().ownerUid != request.auth.uid &&
-                           existing().shareStatus == 'INVITED' &&
-                           incoming().shareStatus == 'CONNECTED' &&
-                           incoming().linkedUid == request.auth.uid &&
-                           !('pendingEmail' in incoming()) &&
-                           !('activeInviteCode' in incoming()) &&
-                           incoming().linkedAt is timestamp && incoming().linkedAt <= request.time &&
-                           (!('linkedEmail' in incoming()) || (hasVerifiedEmail() && incoming().linkedEmail == request.auth.token.email.lower())) &&
-                           incoming().diff(existing()).affectedKeys().hasOnly([
-                             'shareStatus', 'linkedUid', 'linkedEmail', 'linkedAt',
-                             'pendingEmail', 'activeInviteCode', 'updatedAt'
-                           ]) &&
-                           (
-                             (
-                               hasVerifiedEmail() &&
-                               'pendingEmail' in existing() &&
-                               existing().pendingEmail == request.auth.token.email.lower()
-                             ) ||
-                             (
-                               'activeInviteCode' in existing() &&
-                               isValidId(existing().activeInviteCode) &&
-                               get(/databases/$(database)/documents/ledger_invites/$(existing().activeInviteCode)).data.status == 'OPEN' &&
-                               get(/databases/$(database)/documents/ledger_invites/$(existing().activeInviteCode)).data.relationshipId == relationshipId &&
-                               get(/databases/$(database)/documents/ledger_invites/$(existing().activeInviteCode)).data.expiresAt > request.time &&
-                               getAfter(/databases/$(database)/documents/ledger_invites/$(existing().activeInviteCode)).data.status == 'CLAIMED' &&
-                               getAfter(/databases/$(database)/documents/ledger_invites/$(existing().activeInviteCode)).data.claimedByUid == request.auth.uid
-                             )
-                           )
-                         ) ||
-                         // C. Recipient declines a verified-email invite
-                         (
-                           existing().ownerUid != request.auth.uid &&
-                           existing().shareStatus == 'INVITED' &&
-                           hasVerifiedEmail() &&
-                           'pendingEmail' in existing() &&
-                           existing().pendingEmail == request.auth.token.email.lower() &&
-                           incoming().shareStatus == 'PRIVATE' &&
-                           !('pendingEmail' in incoming()) &&
-                           !('activeInviteCode' in incoming()) &&
-                           incoming().diff(existing()).affectedKeys().hasOnly([
-                             'shareStatus', 'pendingEmail', 'activeInviteCode', 'updatedAt'
-                           ])
-                         ) ||
-                         // D. Connected recipient disconnects (revokes own access)
-                         (
-                           existing().shareStatus == 'CONNECTED' &&
-                           'linkedUid' in existing() &&
-                           existing().linkedUid == request.auth.uid &&
-                           incoming().shareStatus == 'REVOKED' &&
-                           incoming().diff(existing()).affectedKeys().hasOnly(['shareStatus', 'updatedAt'])
-                         )
-                       );
+      allow update: if canUpdateLedgerRelationship(relationshipId);
 
       // Only allow removing an unlinked empty contact with zero financial history.
       allow delete: if isSignedIn() &&
@@ -1037,17 +1042,21 @@ service cloud.firestore {
                          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
                          (
                            isLedgerCreator(relationshipId) ||
+                           (incoming().action == 'CONTACT_CREATED' && isLedgerCreatorAfter(relationshipId)) ||
                            (
-                             incoming().action in ['SHARE_ACCEPTED', 'SHARE_DECLINED', 'SHARE_DISCONNECTED'] &&
+                             incoming().action == 'SHARE_ACCEPTED' &&
+                             existsAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)) &&
+                             getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.shareStatus == 'CONNECTED' &&
+                             getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.get('linkedUid', '') == request.auth.uid
+                           ) ||
+                           (
+                             incoming().action in ['SHARE_DECLINED', 'SHARE_DISCONNECTED'] &&
+                             exists(/databases/$(database)/documents/ledger_relationships/$(relationshipId)) &&
+                             existsAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)) &&
+                             getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.shareStatus in ['PRIVATE', 'REVOKED'] &&
                              (
-                               (getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.shareStatus == 'CONNECTED' &&
-                                getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.linkedUid == request.auth.uid) ||
-                               (getAfter(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.shareStatus in ['PRIVATE', 'REVOKED'] &&
-                                exists(/databases/$(database)/documents/ledger_relationships/$(relationshipId)) &&
-                                (
-                                  get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.get('linkedUid', '') == request.auth.uid ||
-                                  (hasVerifiedEmail() && get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.get('pendingEmail', '') == request.auth.token.email.lower())
-                                ))
+                               get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.get('linkedUid', '') == request.auth.uid ||
+                               (hasVerifiedEmail() && get(/databases/$(database)/documents/ledger_relationships/$(relationshipId)).data.get('pendingEmail', '') == request.auth.token.email.lower())
                              )
                            )
                          );
