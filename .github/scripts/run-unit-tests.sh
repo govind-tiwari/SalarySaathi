@@ -6,7 +6,11 @@ set -euo pipefail
 ./gradlew :app:testDebugUnitTest --tests '*SaveResultCallbackEmulatorTest' --no-daemon ||
   echo "Warm-up failed. The full run follows."
 
-./gradlew :app:testDebugUnitTest --no-daemon 2>&1 | tee /tmp/gradle-test.log; test ${PIPESTATUS[0]} -eq 0 || {
+set +e
+./gradlew :app:testDebugUnitTest --no-daemon 2>&1 | tee /tmp/gradle-test.log
+GRADLE_EXIT=${PIPESTATUS[0]}
+set -e
+test $GRADLE_EXIT -eq 0 || {
   python3 - <<'PY'
   import glob, xml.etree.ElementTree as ET
   for fn in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
