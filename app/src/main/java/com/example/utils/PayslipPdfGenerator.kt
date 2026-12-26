@@ -274,26 +274,40 @@ object PayslipPdfGenerator {
     y += 28f
 
     // Separate Reimbursements & Adjustments Strip
-    if (record.reimbursements > 0.0 || record.previousPeriodAdjustment != 0.0) {
-      canvas.drawRoundRect(36f, y, 559f, y + 48f, 8f, 8f, cardBgPaint)
-      canvas.drawText(context.getString(
-          R.string.payslip_bills_repaid,
-          // No "+" on a zero amount, same as the in-app salary slip.
-          (if (record.reimbursements > 0.0) "+" else "") + formatInr(record.reimbursements),
-        ), 50f, y + 20f, valuePaint)
-      if (record.previousPeriodAdjustment != 0.0) {
-        canvas.drawText(
-          context.getString(
-            R.string.payslip_earlier_adjustment,
-            record.adjustmentReason ?: context.getString(R.string.payslip_adjustment_default),
-            formatInr(record.previousPeriodAdjustment),
-          ),
-          50f,
-          y + 38f,
-          labelPaint
-        )
+    if (record.reimbursements > 0.0 || record.previousPeriodAdjustment != 0.0 || record.ledgerSettlement != 0.0) {
+      val stripLines = buildList<Pair<String, android.graphics.Paint>> {
+        if (record.reimbursements > 0.0 || record.previousPeriodAdjustment != 0.0) {
+          add(
+            context.getString(
+              R.string.payslip_bills_repaid,
+              (if (record.reimbursements > 0.0) "+" else "") + formatInr(record.reimbursements),
+            ) to valuePaint,
+          )
+        }
+        if (record.previousPeriodAdjustment != 0.0) {
+          add(
+            context.getString(
+              R.string.payslip_earlier_adjustment,
+              record.adjustmentReason ?: context.getString(R.string.payslip_adjustment_default),
+              (if (record.previousPeriodAdjustment > 0.0) "+" else "") + formatInr(record.previousPeriodAdjustment),
+            ) to labelPaint,
+          )
+        }
+        if (record.ledgerSettlement != 0.0) {
+          add(
+            context.getString(
+              R.string.payslip_ledger_settlement,
+              (if (record.ledgerSettlement > 0.0) "+" else "") + formatInr(record.ledgerSettlement),
+            ) to valuePaint,
+          )
+        }
       }
-      y += 66f
+      val boxHeight = 14f + (stripLines.size * 18f)
+      canvas.drawRoundRect(36f, y, 559f, y + boxHeight, 8f, 8f, cardBgPaint)
+      stripLines.forEachIndexed { idx, (text, paint) ->
+        canvas.drawText(text, 50f, y + 20f + (idx * 18f), paint)
+      }
+      y += boxHeight + 18f
     }
 
     // Net Payable Box

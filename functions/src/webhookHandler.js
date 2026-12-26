@@ -3,6 +3,7 @@
 const http = require('node:http');
 const { buildEvents } = require('./notificationEvents');
 const { deliverInApp } = require('./inAppDelivery');
+const { deliverLedgerEvent } = require('./ledgerDelivery');
 const { sendPush } = require('./pushDelivery');
 
 const ALLOWED_KINDS = new Set([
@@ -230,14 +231,50 @@ function serverEventIdentity({ kind, after, beforeStatus }) {
  * Reads the authoritative Firestore document, verifies membership & role, writes in-app
  * notifications idempotently, and dispatches FCM push messages immediately.
  */
-async function handleNotifyRequest({ body, actorUid, db, messaging }) {
+async function handleNotifyRequest({ body, actorUid, db, auth, messaging }) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new HttpError(400, 'Request body must be a JSON object');
   }
+  const kind = body.kind;
+  if (kind === 'ledger_audit_events') {
+    const relationshipId = validateId(body.relationshipId, 'relationshipId');
+    const auditEventId = validateId(body.auditEventId || body.docId, 'auditEventId');
+    const createdDocs = [];
+    let counts;
+    try {
+      counts = await deliverLedgerEvent({
+        db,
+        auth,
+        relationshipId,
+        auditEventId,
+        actorUid,
+        verifyActor: true,
+        onCreated: (item) => createdDocs.push(item),
+      });
+    } catch (err) {
+      if (err && err.status === 403) throw new HttpError(403, 'Forbidden');
+      throw err;
+    }
+    let pushesSent = 0;
+    for (const item of createdDocs) {
+      try {
+        const pushResult = await sendPush({ db, messaging, uid: item.uid, notificationId: item.notificationId, maxAttempts: 2 });
+        pushesSent += pushResult.sent || 0;
+      } catch (_retryErr) {
+        try {
+          const retryResult = await sendPush({ db, messaging, uid: item.uid, notificationId: item.notificationId, maxAttempts: 2 });
+          pushesSent += retryResult.sent || 0;
+        } catch (_finalErr) {
+          // sendPush persisted final retry status.
+        }
+      }
+    }
+    return { ok: true, created: counts.created, duplicates: counts.duplicates, pushesSent };
+  }
+
   const ownerUid = validateId(body.ownerUid, 'ownerUid');
   const companyId = validateId(body.companyId, 'companyId');
   const docId = validateId(body.docId, 'docId');
-  const kind = body.kind;
   if (typeof kind !== 'string' || !ALLOWED_KINDS.has(kind)) {
     throw new HttpError(400, 'Invalid kind');
   }
@@ -477,7 +514,7 @@ async function handleAuthedPost(req, res, { auth, maxBodyBytes = 16 * 1024 }, ru
 
 function handleNotifyHttpRequest(req, res, { db, auth, messaging, maxBodyBytes }) {
   return handleAuthedPost(req, res, { auth, maxBodyBytes }, (body, actorUid) => (
-    handleNotifyRequest({ body, actorUid, db, messaging })
+    handleNotifyRequest({ body, actorUid, db, auth, messaging })
   ));
 }
 

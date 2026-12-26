@@ -13,6 +13,7 @@ import com.example.data.model.LedgerShareStatus
 import com.example.data.remote.OperationType
 import com.example.data.remote.handleFirestoreError
 import com.example.domain.LedgerCalculator
+import com.example.notifications.NotificationWebhookClient
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -366,6 +367,7 @@ class LedgerRepository(
       ).toCreateMap(),
     )
     batch.commit().await()
+    NotificationWebhookClient.notifyLedgerAsync(relRef.id, auditRef.id)
     relRef.id
   }
 
@@ -488,6 +490,7 @@ class LedgerRepository(
       )
     }.await()
 
+    NotificationWebhookClient.notifyLedgerAsync(relationshipId, auditRef.id)
     clientRequestId
   }
 
@@ -585,6 +588,7 @@ class LedgerRepository(
       )
     }.await()
 
+    NotificationWebhookClient.notifyLedgerAsync(relationshipId, auditRef.id)
     reversalId
   }
 
@@ -654,6 +658,7 @@ class LedgerRepository(
           ).toCreateMap(),
         )
       }.await()
+      NotificationWebhookClient.notifyLedgerAsync(relationship.id, auditRef.id)
       code
     }
 
@@ -693,6 +698,7 @@ class LedgerRepository(
         ).toCreateMap(),
       )
       batch.commit().await()
+      NotificationWebhookClient.notifyLedgerAsync(relationship.id, auditRef.id)
     }
 
   /** Revokes an active share or cancels an open invitation immediately. */
@@ -741,6 +747,7 @@ class LedgerRepository(
           ).toCreateMap(),
         )
       }.await()
+      NotificationWebhookClient.notifyLedgerAsync(relationship.id, auditRef.id)
     }
 
   /** Looks up a single invite token preview (does NOT expose balances or contact phone/email). */
@@ -807,6 +814,7 @@ class LedgerRepository(
         )
       }.await()
 
+      NotificationWebhookClient.notifyLedgerAsync(invite.relationshipId, auditRef.id)
       invite.relationshipId
     }
 
@@ -842,6 +850,7 @@ class LedgerRepository(
           ).toCreateMap(),
         )
       }.await()
+      NotificationWebhookClient.notifyLedgerAsync(relationship.id, auditRef.id)
     }
 
   /** Declines a verified-email invitation without granting access. */
@@ -873,6 +882,7 @@ class LedgerRepository(
           ).toCreateMap(),
         )
       }.await()
+      NotificationWebhookClient.notifyLedgerAsync(relationship.id, auditRef.id)
     }
 
   /** Connected recipient disconnects from a shared ledger (revokes their own read access). */
@@ -903,6 +913,7 @@ class LedgerRepository(
           ).toCreateMap(),
         )
       }.await()
+      NotificationWebhookClient.notifyLedgerAsync(relationship.id, auditRef.id)
     }
 
   private suspend fun <T> runSafely(

@@ -387,3 +387,79 @@ test("6. custom categories personal & company scoped", async () => {
   }));
   await assertFails(stranger.collection("users/owner1/companies/comp1/ledger_categories").get());
 });
+
+test("7. feature preferences strict schema & payroll ledgerSettlement locking", async () => {
+  await seedCompany("owner1", "comp1");
+  const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
+  const stranger = testEnv.authenticatedContext("stranger", { email: "s@example.com", email_verified: true }).firestore();
+
+  // Feature preferences allow owner boolean toggle only
+  await assertSucceeds(owner.doc("users/owner1/preferences/features").set({
+    sharedLedgerEnabled: true,
+    updatedAt: past(),
+  }));
+  await assertFails(owner.doc("users/owner1/preferences/features").set({
+    sharedLedgerEnabled: "yes",
+    updatedAt: past(),
+  }));
+  await assertFails(owner.doc("users/owner1/preferences/features").set({
+    sharedLedgerEnabled: false,
+    extraField: 123,
+    updatedAt: past(),
+  }));
+  await assertFails(stranger.doc("users/owner1/preferences/features").get());
+  await assertFails(stranger.doc("users/owner1/preferences/features").set({
+    sharedLedgerEnabled: true,
+    updatedAt: past(),
+  }));
+
+  // Payroll record with ledgerSettlement allowed on PENDING and locked on APPROVED -> PAID
+  const prPath = "users/owner1/companies/comp1/payroll_records/2026-12_emp1";
+  const basePayroll = {
+    userId: "owner1",
+    companyId: "comp1",
+    periodKey: "2026-12",
+    employeeId: "emp1",
+    employeeName: "Ramesh",
+    employeeCode: "EMP-1",
+    employmentType: "DAILY",
+    payableDays: 1,
+    baseEarnings: 1000,
+    overtimeEarnings: 0,
+    bonusAmount: 0,
+    incentiveAmount: 0,
+    otherAdditions: 0,
+    grossEarnings: 1000,
+    reimbursements: 0,
+    advanceRecovery: 0,
+    loanRecovery: 0,
+    epfDeduction: 0,
+    otherDeductions: 0,
+    previousPeriodAdjustment: 0,
+    ledgerSettlement: 600,
+    ledgerSettlementAllocations: { rel_c1: 60000 },
+    netPayable: 1600,
+    carryForwardBalance: 0,
+    paymentStatus: "PENDING",
+    payslipGenerated: false,
+    whatsappStatus: "NOT_SENT",
+    createdAt: past(),
+    updatedAt: past(),
+  };
+  await assertSucceeds(owner.doc(prPath).set(basePayroll));
+  await assertSucceeds(owner.doc(prPath).update({
+    ledgerSettlement: -600,
+    ledgerSettlementAllocations: { rel_c1: -60000 },
+    netPayable: 400,
+    updatedAt: past(),
+  }));
+  await assertSucceeds(owner.doc(prPath).update({
+    paymentStatus: "APPROVED",
+    updatedAt: past(),
+  }));
+  // Mutating ledgerSettlement after APPROVED must fail
+  await assertFails(owner.doc(prPath).update({
+    ledgerSettlement: 0,
+    updatedAt: past(),
+  }));
+});

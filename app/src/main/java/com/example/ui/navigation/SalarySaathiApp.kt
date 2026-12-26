@@ -392,9 +392,13 @@ private fun AuthenticatedWorkspace(
   val joinLookupError by viewModel.joinLookupError.collectAsStateWithLifecycle()
   val notifications by viewModel.notifications.collectAsStateWithLifecycle()
   val notificationsState by viewModel.notificationsState.collectAsStateWithLifecycle()
+  val notificationLimit by viewModel.notificationLimit.collectAsStateWithLifecycle()
+  val notificationPreferences by viewModel.notificationPreferences.collectAsStateWithLifecycle()
+  val featurePreferences by viewModel.featurePreferences.collectAsStateWithLifecycle()
   val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
   val attendanceRangePreview by viewModel.attendanceRangePreview.collectAsStateWithLifecycle()
   val pendingNotificationTarget by NotificationNavigation.pending.collectAsStateWithLifecycle()
+  val foregroundBanner by NotificationNavigation.foregroundBanner.collectAsStateWithLifecycle()
 
   // Register this device for push off the main thread. Independent of the permission, so a later grant works at once.
   LaunchedEffect(currentUserId) {
@@ -412,6 +416,20 @@ private fun AuthenticatedWorkspace(
         duration = if (msg == SalarySaathiViewModel.SLOW_SAVE_MESSAGE) SnackbarDuration.Long else SnackbarDuration.Short
       )
       viewModel.clearFeedback()
+    }
+  }
+  val openLabel = stringResource(R.string.shell_notifications_open)
+  LaunchedEffect(foregroundBanner) {
+    foregroundBanner?.let { banner ->
+      val result = snackbarHostState.showSnackbar(
+        message = if (banner.body.isNotBlank()) "${banner.title}: ${banner.body}" else banner.title,
+        actionLabel = openLabel,
+        duration = SnackbarDuration.Long,
+      )
+      if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+        NotificationNavigation.openTarget(banner.target)
+      }
+      NotificationNavigation.consumeForegroundBanner()
     }
   }
 
@@ -657,6 +675,14 @@ private fun AuthenticatedWorkspace(
         showRazorpayBillingSheet = false
         showReportsScreen = false
         ledgerEmployeeId = null
+        if (target.route == "ledger") {
+          showPersonalLedger = true
+          // LedgerUiState.selectedRelationship resolves only against the user's authorized relationships.
+          target.entityId?.takeIf { it.isNotBlank() }?.let { ledgerViewModel.selectRelationship(it) }
+          target.notificationId?.let { viewModel.markNotificationsRead(listOf(it)) }
+          NotificationNavigation.consume()
+          return@LaunchedEffect
+        }
         when (role) {
           WorkspaceRole.OWNER -> {
             selectedTab = when (target.route) {
@@ -740,6 +766,8 @@ private fun AuthenticatedWorkspace(
             },
             onBack = { showReportsScreen = false },
             snackbarHostState = snackbarHostState,
+            sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
+            onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
           )
         }
         return
@@ -876,6 +904,7 @@ private fun AuthenticatedWorkspace(
                     companyName = company?.name,
                     companyEmployees = if (company != null && role == WorkspaceRole.OWNER) data.employees else emptyList(),
                     defaultToPersonal = true,
+                    sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
                     onBack = { showPersonalLedger = false },
                     onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
                   )
@@ -903,6 +932,10 @@ private fun AuthenticatedWorkspace(
                       showSettings = false
                       showPersonalLedger = true
                     },
+                    sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
+                    onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
+                    notificationPreferences = notificationPreferences,
+                    onUpdateNotificationPreferences = viewModel::updateNotificationPreferences,
                   )
 
                   company == null || role == WorkspaceRole.OWNER -> {
@@ -1096,6 +1129,7 @@ private fun AuthenticatedWorkspace(
                             companyId = company?.id,
                             companyName = company?.name,
                             companyEmployees = data.employees,
+                            sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
                             onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
                           )
                         },
@@ -1348,6 +1382,8 @@ private fun AuthenticatedWorkspace(
       if (showNotificationPanel) {
         NotificationPanelSheet(
           notificationsState = notificationsState,
+          canLoadMore = notifications.size >= notificationLimit && notificationLimit < 500L,
+          onLoadMore = viewModel::loadMoreNotifications,
           onOpen = { n ->
             showNotificationPanel = false
             viewModel.markNotificationsRead(listOf(n.id))

@@ -22,7 +22,7 @@ async function buildReminders({ companyRef, company, now }) {
   const col = (name) => companyRef.collection(name);
   const events = [];
   const add = (type, recipients, title, body, route, keyPart, extra = {}) => events.push({
-    type, recipients, title, body, route, entityId: companyRef.id, staffUid: null, ...extra,
+    type, category: 'REMINDER', recipients, title, body, route, entityId: companyRef.id, staffUid: null, ...extra,
     dedupeKey: sanitizeKey(`${type}_${companyRef.id}_${keyPart}`),
   });
 

@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -65,6 +66,7 @@ import com.example.data.model.WhatsAppStatus
 import com.example.data.model.currentMonthKey
 import com.example.data.model.formatInr
 import com.example.data.model.monthLabel
+import com.example.data.model.roundMoney
 import com.example.ui.components.displayLabel
 import com.example.ui.components.formatIsoDateForDisplay
 import com.example.ui.components.shiftCalendarMonth
@@ -88,6 +90,8 @@ fun ReportsAndLogsScreen(
   onRetryWhatsApp: (WhatsAppLog, String) -> Unit,
   onBack: () -> Unit,
   snackbarHostState: SnackbarHostState,
+  sharedLedgerEnabled: Boolean = false,
+  onToggleSharedLedger: (Boolean) -> Unit = {},
 ) {
   BackHandler(onBack = onBack)
   val context = LocalContext.current
@@ -188,6 +192,13 @@ fun ReportsAndLogsScreen(
               ReportRow(stringResource(R.string.sheets_advance_cuts), formatInr(periodRecords.sumOf { it.advanceRecovery }))
               val correction = periodRecords.sumOf { it.previousPeriodAdjustment }
               ReportRow(stringResource(R.string.sheets_correction), (if (correction > 0.0) "+" else "") + formatInr(correction))
+              val ledgerTotal = roundMoney(periodRecords.sumOf { it.ledgerSettlement })
+              if (ledgerTotal != 0.0) {
+                ReportRow(
+                  stringResource(R.string.payroll_total_ledger_settlement),
+                  (if (ledgerTotal > 0.0) "+" else "") + formatInr(ledgerTotal),
+                )
+              }
               val otherCuts = periodRecords.sumOf { it.expenseDeductions + it.loanRecovery + it.epfDeduction + it.otherDeductions }
               if (otherCuts > 0.0) ReportRow(stringResource(R.string.sheets_other_cuts), formatInr(otherCuts))
               HairlineDivider()
@@ -242,6 +253,34 @@ fun ReportsAndLogsScreen(
                 enabled = data.employees.isNotEmpty(),
                 testTag = "export_staff_list",
               ) { shareCsv("Staff_list.csv", CsvExporter.staffList(data.employees)) }
+            }
+          }
+          item {
+            ReportCard(stringResource(R.string.ledger_tools_section_title)) {
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                  Text(
+                    stringResource(R.string.ledger_shared_toggle_title),
+                    style = MaterialTheme.typography.titleSmall,
+                  )
+                  Text(
+                    stringResource(R.string.ledger_shared_toggle_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+                Switch(
+                  checked = sharedLedgerEnabled,
+                  onCheckedChange = onToggleSharedLedger,
+                  modifier = Modifier.testTag("reports_shared_ledger_toggle"),
+                )
+              }
             }
           }
         }

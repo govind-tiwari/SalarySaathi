@@ -26,10 +26,13 @@ async function deliverInApp({ db, ownerUid, companyId, events, actorUid, onCreat
       const emp = await companyRef.collection('employees').doc(ev.staffEmployeeId).get();
       staffUid = emp.exists ? emp.get('staffUid') : null;
     }
+    const scopedManagers = Array.isArray(ev.scopedManagerUids) && ev.scopedManagerUids.length > 0
+      ? managerUids.filter((u) => ev.scopedManagerUids.includes(u))
+      : managerUids;
     const uids = new Set();
     for (const r of ev.recipients) {
       if (r === 'OWNER') uids.add(ownerUid);
-      else if (r === 'MANAGERS') managerUids.forEach((u) => uids.add(u));
+      else if (r === 'MANAGERS') scopedManagers.forEach((u) => uids.add(u));
       else if (r === 'STAFF') uids.add(staffUid);
       else if (r === 'REQUESTER') uids.add(ev.requesterUid);
     }
@@ -41,6 +44,7 @@ async function deliverInApp({ db, ownerUid, companyId, events, actorUid, onCreat
         counts.notMember++;
         continue;
       }
+      const inAppOnly = ev.pushMode === 'IN_APP_ONLY';
       const doc = {
         recipientUid: uid,
         ownerUid,
@@ -53,13 +57,17 @@ async function deliverInApp({ db, ownerUid, companyId, events, actorUid, onCreat
         entityId: ev.entityId,
         read: false,
         createdAt: FieldValue.serverTimestamp(),
-        push: { status: 'PENDING', attempts: 0, sentTokens: [] },
+        push: { status: inAppOnly ? 'IN_APP_ONLY' : 'PENDING', attempts: 0, sentTokens: [] },
       };
+      if (ev.category) doc.category = ev.category;
+      if (ev.priority) doc.priority = ev.priority;
+      if (ev.isConfirmation === true) doc.isConfirmation = true;
+      if (ev.lockScreenBody) doc.lockScreenBody = ev.lockScreenBody;
       if (ev.periodKey) doc.periodKey = ev.periodKey;
       try {
         await db.doc(`users/${uid}/notifications/${ev.dedupeKey}`).create(doc);
         counts.created++;
-        if (typeof onCreated === 'function') {
+        if (typeof onCreated === 'function' && !inAppOnly) {
           onCreated({ uid, notificationId: ev.dedupeKey });
         }
       } catch (err) {

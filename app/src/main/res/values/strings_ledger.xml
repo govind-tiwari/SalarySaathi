@@ -71,7 +71,7 @@
   <string name="ledger_lookup_code">Check code</string>
   <string name="ledger_readonly_note">Shared with you — only the creator can add or reverse entries.</string>
   <string name="ledger_back">Back</string>
-  <string name="ledger_open_personal">Personal &amp; Shared Ledger</string>
+  <string name="ledger_open_personal">Personal &amp; Company Ledger</string>
   <string name="ledger_open_personal_subtitle">Track money given and received with anyone</string>
   <string name="ledger_card_home_title">Personal Ledger</string>
   <string name="ledger_card_home_body">Track money given and received with friends, suppliers, or anyone — even without joining a company.</string>
@@ -89,4 +89,8 @@
   <string name="ledger_retry">Retry</string>
   <string name="ledger_dismiss">Dismiss</string>
   <string name="ledger_home_subtitle">Company &amp; personal balances</string>
+  <string name="ledger_shared_toggle_title">Show Shared Ledger</string>
+  <string name="ledger_shared_toggle_subtitle">Turn on to share ledgers with others or accept invite codes</string>
+  <string name="ledger_tools_section_title">Ledger tools</string>
+  <string name="ledger_company_payroll_note">Linked employee balances settle automatically in monthly payroll.</string>
 </resources>

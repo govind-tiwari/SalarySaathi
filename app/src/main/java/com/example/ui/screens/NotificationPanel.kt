@@ -89,6 +89,8 @@ fun NotificationBell(unreadCount: Int, onClick: () -> Unit, modifier: Modifier =
 fun NotificationPanelSheet(
   notifications: List<AppNotification> = emptyList(),
   notificationsState: UiState<List<AppNotification>> = UiState.Success(notifications),
+  canLoadMore: Boolean = false,
+  onLoadMore: () -> Unit = {},
   onRetry: () -> Unit = {},
   onOpen: (AppNotification) -> Unit,
   onMarkAllRead: () -> Unit,
@@ -276,6 +278,29 @@ fun NotificationPanelSheet(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                   ) {
+                    val catLabel = notificationCategoryLabel(n.category, n.type)
+                    if (catLabel != null || n.isConfirmation) {
+                      Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                      ) {
+                        catLabel?.let {
+                          Text(
+                            it,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                          )
+                        }
+                        if (n.isConfirmation) {
+                          Text(
+                            stringResource(R.string.shell_notifications_confirmation),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                          )
+                        }
+                      }
+                    }
                     Text(
                       n.title,
                       style = MaterialTheme.typography.titleSmall,
@@ -297,11 +322,57 @@ fun NotificationPanelSheet(
                 }
                 HairlineDivider()
               }
+              if (canLoadMore && !unreadOnly) {
+                item(key = "load_more") {
+                  Box(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                  ) {
+                    TextButton(
+                      onClick = onLoadMore,
+                      modifier = Modifier.heightIn(min = 48.dp).testTag("notifications_load_more"),
+                    ) {
+                      Text(stringResource(R.string.shell_notifications_load_more))
+                    }
+                  }
+                }
+              }
             }
           }
         }
       }
       Spacer(Modifier.height(4.dp))
     }
+  }
+}
+
+@Composable
+private fun notificationCategoryLabel(category: String, type: String): String? {
+  val key = category.ifBlank {
+    when {
+      type.startsWith("LEDGER_") -> "LEDGER"
+      type.startsWith("ATTENDANCE_REMINDER") || type.startsWith("PAYROLL_REMINDER") || type == "APPROVALS_PENDING" -> "REMINDER"
+      type.startsWith("ATTENDANCE_") -> "ATTENDANCE"
+      type.startsWith("EXPENSE_") -> "EXPENSE"
+      type.startsWith("ADVANCE_") -> "ADVANCE"
+      type.startsWith("SALARY_") -> "PAYROLL"
+      type.startsWith("PAYMENT_") || type == "PLAN_UPGRADED" -> "PAYMENT"
+      type.startsWith("JOIN_") || type.startsWith("MEMBER_") || type.startsWith("EMPLOYEE") -> "TEAM"
+      type == "COMPANY_REGISTERED" -> "COMPANY"
+      else -> ""
+    }
+  }
+  return when (key) {
+    "ATTENDANCE" -> stringResource(R.string.shell_notifications_cat_attendance)
+    "EXPENSE" -> stringResource(R.string.shell_notifications_cat_expense)
+    "ADVANCE" -> stringResource(R.string.shell_notifications_cat_advance)
+    "PAYROLL" -> stringResource(R.string.shell_notifications_cat_payroll)
+    "LEDGER" -> stringResource(R.string.shell_notifications_cat_ledger)
+    "TEAM" -> stringResource(R.string.shell_notifications_cat_team)
+    "PAYMENT" -> stringResource(R.string.shell_notifications_cat_payment)
+    "SECURITY" -> stringResource(R.string.shell_notifications_cat_security)
+    "REMINDER" -> stringResource(R.string.shell_notifications_cat_reminder)
+    "COMPANY" -> stringResource(R.string.shell_notifications_cat_company)
+    else -> null
   }
 }

@@ -53,6 +53,7 @@ object CsvExporter {
       "EPF" to { it.epfDeduction },
       "Other deductions" to { it.otherDeductions },
       "Correction" to { it.previousPeriodAdjustment },
+      "Ledger settlement" to { it.ledgerSettlement },
       "Net pay" to { it.netPayable },
       "Carried to next month" to { it.carryForwardBalance },
     )

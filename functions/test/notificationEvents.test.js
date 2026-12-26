@@ -305,7 +305,9 @@ test('employees and memberships', () => {
   assert.strictEqual(e.staffUid, 'staff1');
   assert.doesNotMatch(e.body, /22/);
   none({ kind: 'employees', before: staff, after: { ...staff, name: 'Ravi K', overtimeHourlyRate: 50 } }); // unknown before
-  none({ kind: 'employees', before: null, after: staff });
+  const added = one({ kind: 'employees', before: null, after: staff });
+  assert.strictEqual(added.type, 'EMPLOYEE_ADDED');
+  assert.strictEqual(added.staffUid, 'staff1');
 
   const r = one({ kind: 'memberships', docId: 'staff1', before: { status: 'APPROVED' }, after: { status: 'REMOVED' } });
   assert.strictEqual(r.type, 'MEMBER_REMOVED');

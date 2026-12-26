@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -81,6 +82,7 @@ import com.example.ui.components.PlanPill
 import com.example.ui.components.planDetail
 import com.example.ui.components.planTitle
 import com.example.data.model.Branch
+import com.example.data.model.NotificationPreferences
 import com.example.data.model.WorkspaceRole
 import com.example.notifications.markNotificationPermissionAsked
 import com.example.notifications.notificationPermissionAsked
@@ -115,6 +117,10 @@ fun SettingsScreen(
   onShowGuide: () -> Unit,
   onEditBranch: (Branch) -> Unit = {},
   onOpenLedger: () -> Unit = {},
+  sharedLedgerEnabled: Boolean = false,
+  onToggleSharedLedger: (Boolean) -> Unit = {},
+  notificationPreferences: NotificationPreferences = NotificationPreferences(),
+  onUpdateNotificationPreferences: (NotificationPreferences) -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   BackHandler(onBack = onBack)
@@ -177,6 +183,20 @@ fun SettingsScreen(
             subtitle = stringResource(R.string.ledger_open_personal_subtitle),
             onClick = onOpenLedger,
             modifier = Modifier.testTag("settings_open_ledger"),
+          )
+          RowDivider()
+          MinimalListRow(
+            icon = Icons.Outlined.AccountBalanceWallet,
+            title = stringResource(R.string.ledger_shared_toggle_title),
+            subtitle = stringResource(R.string.ledger_shared_toggle_subtitle),
+            trailing = {
+              Switch(
+                checked = sharedLedgerEnabled,
+                onCheckedChange = onToggleSharedLedger,
+                modifier = Modifier.testTag("settings_shared_ledger_toggle"),
+              )
+            },
+            onClick = { onToggleSharedLedger(!sharedLedgerEnabled) },
           )
           RowDivider()
           // Keeps the old Home tag for existing UI tests and tools.
@@ -335,6 +355,45 @@ fun SettingsScreen(
       item {
         SettingsGroup(stringResource(R.string.shell_notifications)) {
           NotificationPermissionRow()
+          RowDivider()
+          NotificationPrefToggleRow(
+            title = stringResource(R.string.shell_pref_ledger_title),
+            subtitle = stringResource(R.string.shell_pref_ledger_subtitle),
+            checked = notificationPreferences.ledgerUpdates,
+            testTag = "pref_ledger_updates",
+            onCheckedChange = { onUpdateNotificationPreferences(notificationPreferences.copy(ledgerUpdates = it)) },
+          )
+          RowDivider()
+          NotificationPrefToggleRow(
+            title = stringResource(R.string.shell_pref_reminders_title),
+            subtitle = stringResource(R.string.shell_pref_reminders_subtitle),
+            checked = notificationPreferences.teamReminders,
+            testTag = "pref_team_reminders",
+            onCheckedChange = { onUpdateNotificationPreferences(notificationPreferences.copy(teamReminders = it)) },
+          )
+          RowDivider()
+          NotificationPrefToggleRow(
+            title = stringResource(R.string.shell_pref_company_title),
+            subtitle = stringResource(R.string.shell_pref_company_subtitle),
+            checked = notificationPreferences.companyUpdates,
+            testTag = "pref_company_updates",
+            onCheckedChange = { onUpdateNotificationPreferences(notificationPreferences.copy(companyUpdates = it)) },
+          )
+          RowDivider()
+          NotificationPrefToggleRow(
+            title = stringResource(R.string.shell_pref_hide_amounts_title),
+            subtitle = stringResource(R.string.shell_pref_hide_amounts_subtitle),
+            checked = notificationPreferences.hideAmountsOnLockScreen,
+            testTag = "pref_hide_amounts",
+            onCheckedChange = { onUpdateNotificationPreferences(notificationPreferences.copy(hideAmountsOnLockScreen = it)) },
+          )
+          RowDivider()
+          Text(
+            text = stringResource(R.string.shell_pref_critical_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+          )
         }
       }
 
@@ -481,4 +540,27 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
   is Activity -> this
   is ContextWrapper -> baseContext.findActivity()
   else -> null
+}
+
+@Composable
+private fun NotificationPrefToggleRow(
+  title: String,
+  subtitle: String,
+  checked: Boolean,
+  testTag: String,
+  onCheckedChange: (Boolean) -> Unit,
+) {
+  MinimalListRow(
+    icon = Icons.Outlined.Notifications,
+    title = title,
+    subtitle = subtitle,
+    trailing = {
+      Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = Modifier.testTag(testTag),
+      )
+    },
+    onClick = { onCheckedChange(!checked) },
+  )
 }

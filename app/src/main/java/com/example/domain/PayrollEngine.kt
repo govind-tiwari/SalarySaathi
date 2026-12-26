@@ -12,6 +12,7 @@ import com.example.data.model.EmployeeStatus
 import com.example.data.model.EmploymentType
 import com.example.data.model.Expense
 import com.example.data.model.ExpenseStatus
+import com.example.data.model.LedgerRelationship
 import com.example.data.model.PaymentStatus
 import com.example.data.model.PayrollGenerationMode
 import com.example.data.model.PayrollAdjustment
@@ -57,6 +58,7 @@ object PayrollEngine {
     approvedExpenses: List<Expense>,
     adjustments: PayrollAdjustments = PayrollAdjustments(),
     pendingCorrections: List<PayrollAdjustment> = emptyList(),
+    companyLedgerRelationships: List<LedgerRelationship> = emptyList(),
   ): PayrollRecord {
     val empAttendance = attendanceRecords.filter {
       it.employeeId == employee.id &&
@@ -186,21 +188,27 @@ object PayrollEngine {
       }
 
     val prevAdj = roundMoney(adjustments.previousPeriodAdjustment + employeeCorrections.sumOf { it.amount })
+    val payAfterFixed = roundMoney(
+      grossEarnings + reimbursements + prevAdj - expenseDeductions - loanRecovery - epfDeduction - otherDeductions
+    )
+    // Only COMPANY ledger relationships for this company with explicit linkedEmployeeId affect payroll.
+    // PERSONAL relationships are strictly excluded. Negative settlements (employee owes company) are
+    // capped to available pay so any remainder stays open in the Company Ledger for the next month.
+    val maxLedgerDeductPaise = kotlin.math.round(max(0.0, payAfterFixed) * 100.0).toLong()
+    val ledgerCalc = LedgerCalculator.companyLedgerSettlementForEmployee(
+      relationships = companyLedgerRelationships,
+      companyId = company.id,
+      ownerUid = company.userId.ifBlank { employee.userId },
+      employeeId = employee.id,
+      maxDeductionPaise = maxLedgerDeductPaise,
+    )
+    val ledgerSettlement = roundMoney(ledgerCalc.netSettlementPaise / 100.0)
+    val payBeforeAdvance = roundMoney(payAfterFixed + ledgerSettlement)
     val advanceRecovery = capAdvanceRecovery(
       requestedRecovery, totalOutstandingAdvance,
-      grossEarnings + reimbursements + prevAdj - expenseDeductions - loanRecovery - epfDeduction - otherDeductions,
+      payBeforeAdvance,
     )
-    val rawNet =
-      roundMoney(
-        grossEarnings +
-          reimbursements +
-          prevAdj -
-          expenseDeductions -
-          advanceRecovery -
-          loanRecovery -
-          epfDeduction -
-          otherDeductions
-      )
+    val rawNet = roundMoney(payBeforeAdvance - advanceRecovery)
 
     // Negative net pay carries forward (Rule 8.6)
     val netPayable: Double
@@ -239,6 +247,9 @@ object PayrollEngine {
       }
       if (prevAdj != 0.0) {
         appendLine("Correction from last month: ${if (prevAdj > 0) "+" else ""}${formatInr(prevAdj)}")
+      }
+      if (ledgerSettlement != 0.0) {
+        appendLine("Company ledger settlement: ${if (ledgerSettlement > 0) "+" else ""}${formatInr(ledgerSettlement)}")
       }
       append("Net pay: ${formatInr(netPayable)}")
       if (carryForward > 0) {
@@ -286,6 +297,8 @@ object PayrollEngine {
       carryForwardBalance = carryForward,
       expenseIds = employeeApprovedExpenses.map { it.id },
       adjustmentIds = employeeCorrections.map { it.id },
+      ledgerSettlement = ledgerSettlement,
+      ledgerSettlementAllocations = ledgerCalc.allocations,
       paymentStatus = PaymentStatus.PENDING.name,
       payslipGenerated = false,
       whatsappStatus = WhatsAppStatus.NOT_SENT.name,
@@ -362,11 +375,13 @@ object PayrollEngine {
       0.0
     }
     val prevAdj = auto.previousPeriodAdjustment
+    val ledgerSettlement = roundMoney(auto.ledgerSettlement)
+    val payBeforeAdvance = roundMoney(gross + reimbursements + prevAdj + ledgerSettlement - auto.expenseDeductions - loan - epf - otherDed)
     val advance = capAdvanceRecovery(
       v(CustomSalaryField.ADVANCE_RECOVERY), totalOutstandingAdvance,
-      gross + reimbursements + prevAdj - auto.expenseDeductions - loan - epf - otherDed,
+      payBeforeAdvance,
     )
-    val rawNet = roundMoney(gross + reimbursements + prevAdj - auto.expenseDeductions - advance - loan - epf - otherDed)
+    val rawNet = roundMoney(payBeforeAdvance - advance)
 
     // Expense reimbursement set to 0: the claims stay APPROVED and roll to the next payroll.
     // Any other amount settles the linked claims when this slip is paid.
@@ -389,6 +404,7 @@ object PayrollEngine {
       val deductions = auto.expenseDeductions + advance + loan + epf + otherDed
       if (deductions > 0) appendLine("Deductions: -${formatInr(deductions)}")
       if (prevAdj != 0.0) appendLine("Correction from last month: ${if (prevAdj > 0) "+" else ""}${formatInr(prevAdj)}")
+      if (ledgerSettlement != 0.0) appendLine("Company ledger settlement: ${if (ledgerSettlement > 0) "+" else ""}${formatInr(ledgerSettlement)}")
       if (overrides.isNotEmpty()) {
         appendLine("Changed by owner (automatic → custom):")
         overrides.forEach { (f, value) -> appendLine("• ${f.label}: ${system.getValue(f)} → $value") }
@@ -466,12 +482,13 @@ object PayrollEngine {
         existing.epfDeduction
       }
 
+    val ledgerSettlement = roundMoney(existing.ledgerSettlement)
+    val payBeforeAdvance = roundMoney(gross + existing.reimbursements + prevAdj + ledgerSettlement - existing.expenseDeductions - loan - epf - otherDed)
     val advRecovery = capAdvanceRecovery(
       requestedAdv, totalOutstandingAdvance,
-      gross + existing.reimbursements + prevAdj - existing.expenseDeductions - loan - epf - otherDed,
+      payBeforeAdvance,
     )
-    val rawNet =
-      roundMoney(gross + existing.reimbursements + prevAdj - existing.expenseDeductions - advRecovery - loan - epf - otherDed)
+    val rawNet = roundMoney(payBeforeAdvance - advRecovery)
     val net = if (rawNet < 0.0) 0.0 else rawNet
     val carryForward = if (rawNet < 0.0) roundMoney(-rawNet) else 0.0
 
@@ -491,6 +508,7 @@ object PayrollEngine {
       explanationSummary =
         "Base pay ${formatInr(existing.baseEarnings)} + overtime ${formatInr(existing.overtimeEarnings)} + additions ${formatInr(bonus + incentive + otherAdd)} = gross ${formatInr(gross)}\nReimbursements +${formatInr(existing.reimbursements)}\nDeductions -${formatInr(existing.expenseDeductions + advRecovery + loan + epf + otherDed)}" +
           (if (prevAdj != 0.0) "\nCorrection from last month: ${if (prevAdj > 0) "+" else ""}${formatInr(prevAdj)}" else "") +
+          (if (ledgerSettlement != 0.0) "\nCompany ledger settlement: ${if (ledgerSettlement > 0) "+" else ""}${formatInr(ledgerSettlement)}" else "") +
           "\nNet pay: ${formatInr(net)}",
     )
   }

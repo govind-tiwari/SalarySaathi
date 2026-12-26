@@ -2,6 +2,7 @@
 
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 const { getMessaging } = require('firebase-admin/messaging');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const {
@@ -15,6 +16,7 @@ const logger = require('firebase-functions/logger');
 const { DB_ID } = require('./src/config');
 const { buildEvents } = require('./src/notificationEvents');
 const { deliverInApp } = require('./src/inAppDelivery');
+const { deliverLedgerEvent } = require('./src/ledgerDelivery');
 const { sendPush } = require('./src/pushDelivery');
 const { runSelfieCleanup } = require('./src/selfieCleanup');
 const { runReminders } = require('./src/reminders');
@@ -63,6 +65,21 @@ exports.notifyMemberships = onDocumentWrittenWithAuthContext(
     const after = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : null;
     if (!after || !after.ownerUid) return;
     await handler('memberships')({ ...event, params: { ...event.params, ownerUid: after.ownerUid } });
+  },
+);
+
+exports.notifyLedgerAuditEvents = onDocumentCreatedWithAuthContext(
+  { document: 'ledger_relationships/{relationshipId}/audit_events/{auditEventId}', database: DB_ID, retry: true },
+  async (event) => {
+    const { relationshipId, auditEventId } = event.params;
+    const counts = await deliverLedgerEvent({
+      db,
+      auth: getAuth(app),
+      relationshipId,
+      auditEventId,
+      actorUid: event.authId,
+    });
+    logger.info('Ledger notifications delivered', { relationshipId, auditEventId, eventId: event.id, ...counts });
   },
 );
 

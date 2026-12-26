@@ -453,6 +453,13 @@ fun PayrollScreen(
                     value = signedInr(correctionTotal),
                   )
                 }
+                val ledgerTotal = roundMoney(periodRecords.sumOf { it.ledgerSettlement })
+                if (ledgerTotal != 0.0) {
+                  TotalsMetric(
+                    label = stringResource(R.string.payroll_total_ledger_settlement),
+                    value = signedInr(ledgerTotal),
+                  )
+                }
                 TotalsMetric(
                   label = stringResource(R.string.payroll_total_net_pay),
                   value = formatInr(periodRecords.sumOf { it.netPayable }),
@@ -973,6 +980,7 @@ private fun PayrollRecordCard(
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       val adj = record.previousPeriodAdjustment
+      val ledger = record.ledgerSettlement
       val deductions = record.expenseDeductions + record.advanceRecovery + record.loanRecovery + record.epfDeduction + record.otherDeductions
       // A zero amount shows as "₹0" with no sign, the same as the payslip.
       listOfNotNull(
@@ -980,6 +988,7 @@ private fun PayrollRecordCard(
         stringResource(R.string.payroll_part_reimbursements, signedInr(record.reimbursements)),
         stringResource(R.string.payroll_part_deductions, signedInr(deductions, "−")),
         if (roundMoney(adj) != 0.0) stringResource(R.string.payroll_part_correction, signedInr(adj)) else null,
+        if (roundMoney(ledger) != 0.0) stringResource(R.string.payroll_part_ledger_settlement, signedInr(ledger)) else null,
       ).forEach { part ->
         Text(
           part,
@@ -1733,6 +1742,7 @@ private fun PayslipPreviewSheet(
         SlipLine(stringResource(R.string.payroll_line_reimbursements), record.reimbursements)
         if (record.expenseDeductions > 0) SlipLine(stringResource(R.string.payroll_line_expense_deductions), -record.expenseDeductions)
         if (record.previousPeriodAdjustment != 0.0) SlipLine(stringResource(R.string.payroll_line_correction), record.previousPeriodAdjustment)
+        if (roundMoney(record.ledgerSettlement) != 0.0) SlipLine(stringResource(R.string.payroll_line_ledger_settlement), record.ledgerSettlement)
         SlipLine(stringResource(R.string.payroll_line_advance_recovery), -record.advanceRecovery)
         SlipLine(stringResource(R.string.payroll_line_loan_other), -(record.loanRecovery + record.otherDeductions))
         if (record.epfDeduction > 0) SlipLine(stringResource(R.string.payroll_line_epf), -record.epfDeduction)

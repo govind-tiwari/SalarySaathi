@@ -211,4 +211,90 @@ class LedgerCalculatorTest {
       assertTrue(Regex("^[A-Z2-9]{10}$").matches(code))
     }
   }
+
+  @Test
+  fun companyLedgerSettlement_companyOwesEmployee_addsPositiveAmount() {
+    val rel = relationship(
+      totalGivenPaise = 20_000L, // ₹200 given to employee
+      totalReceivedPaise = 80_000L, // ₹800 received from employee -> company owes ₹600
+    ).copy(id = "rel_c1", linkedEmployeeId = "emp_1")
+
+    val settlement = LedgerCalculator.companyLedgerSettlementForEmployee(
+      relationships = listOf(rel),
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+      maxDeductionPaise = 50_000L,
+    )
+    assertEquals(60_000L, settlement.netSettlementPaise)
+    assertEquals(mapOf("rel_c1" to 60_000L), settlement.allocations)
+  }
+
+  @Test
+  fun companyLedgerSettlement_employeeOwesCompany_deductsAndCapsToAvailablePay() {
+    val rel = relationship(
+      totalGivenPaise = 80_000L, // ₹800 given to employee -> employee owes ₹800
+      totalReceivedPaise = 0L,
+    ).copy(id = "rel_c1", linkedEmployeeId = "emp_1")
+
+    val uncapped = LedgerCalculator.companyLedgerSettlementForEmployee(
+      relationships = listOf(rel),
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+      maxDeductionPaise = 100_000L,
+    )
+    assertEquals(-80_000L, uncapped.netSettlementPaise)
+    assertEquals(mapOf("rel_c1" to -80_000L), uncapped.allocations)
+
+    val capped = LedgerCalculator.companyLedgerSettlementForEmployee(
+      relationships = listOf(rel),
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+      maxDeductionPaise = 50_000L,
+    )
+    assertEquals(-50_000L, capped.netSettlementPaise)
+    assertEquals(mapOf("rel_c1" to -50_000L), capped.allocations)
+  }
+
+  @Test
+  fun companyLedgerSettlement_multipleMixedBalances_respectsNetCap() {
+    val owesEmp = relationship(totalGivenPaise = 0L, totalReceivedPaise = 20_000L)
+      .copy(id = "rel_a", linkedEmployeeId = "emp_1") // +200
+    val empOwes = relationship(totalGivenPaise = 80_000L, totalReceivedPaise = 0L)
+      .copy(id = "rel_b", linkedEmployeeId = "emp_1") // -800
+
+    val capped = LedgerCalculator.companyLedgerSettlementForEmployee(
+      relationships = listOf(owesEmp, empOwes),
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+      maxDeductionPaise = 50_000L, // pay allows net -500 max
+    )
+    assertEquals(-50_000L, capped.netSettlementPaise)
+    assertEquals(20_000L, capped.allocations["rel_a"])
+    assertEquals(-70_000L, capped.allocations["rel_b"])
+  }
+
+  @Test
+  fun companyLedgerSettlement_strictlyExcludesPersonalOtherCompanyAndUnlinked() {
+    val personalMatch = relationship(totalGivenPaise = 60_000L, totalReceivedPaise = 0L)
+      .copy(id = "rel_p", scopeType = LedgerScopeType.PERSONAL.name, companyId = null, linkedEmployeeId = "emp_1")
+    val otherCompany = relationship(totalGivenPaise = 60_000L, totalReceivedPaise = 0L)
+      .copy(id = "rel_other", companyId = "comp_2", linkedEmployeeId = "emp_1")
+    val unlinked = relationship(totalGivenPaise = 60_000L, totalReceivedPaise = 0L)
+      .copy(id = "rel_unlinked", companyId = "comp_1", linkedEmployeeId = null)
+    val otherOwner = relationship(totalGivenPaise = 60_000L, totalReceivedPaise = 0L)
+      .copy(id = "rel_owner2", ownerUid = "owner_2", companyId = "comp_1", linkedEmployeeId = "emp_1")
+
+    val settlement = LedgerCalculator.companyLedgerSettlementForEmployee(
+      relationships = listOf(personalMatch, otherCompany, unlinked, otherOwner),
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+    )
+    assertEquals(0L, settlement.netSettlementPaise)
+    assertTrue(settlement.allocations.isEmpty())
+  }
 }

@@ -62,6 +62,18 @@ object LedgerCalculator {
   )
 
   /**
+   * Net Company Ledger settlement to fold into an employee's monthly salary slip.
+   * Signed from the employee's pay perspective:
+   * - Positive (> 0): company owes employee money -> added to salary (+₹600)
+   * - Negative (< 0): employee owes company money -> deducted from salary (−₹600)
+   * Allocations map ledgerRelationshipId -> signed paise to settle when payroll is marked Paid.
+   */
+  data class CompanyPayrollSettlement(
+    val netSettlementPaise: Long,
+    val allocations: Map<String, Long>,
+  )
+
+  /**
    * Computes exact running totals from a list of ledger entries (creator viewpoint).
    * Original entries that have been reversed are offset cleanly by their paired reversal,
    * so an accidental ₹5,000 entry brings receivable back to ₹0 instead of inflating both sides.
@@ -155,6 +167,83 @@ object LedgerCalculator {
       direction = direction,
       counterpartyName = counterparty,
       netHeadline = headline,
+    )
+  }
+
+  /**
+   * Calculates the Company Ledger settlement for one employee's monthly payroll.
+   * Strictly filters to:
+   * - scopeType == "COMPANY" (PERSONAL ledgers never affect company payroll)
+   * - matching companyId
+   * - matching ownerUid (when provided)
+   * - explicit linkedEmployeeId == employeeId (never guesses by name or mobile)
+   *
+   * Sign convention from employee's pay perspective:
+   * - totalReceivedPaise - totalGivenPaise > 0: company owes employee -> +₹ added to salary
+   * - totalReceivedPaise - totalGivenPaise < 0: employee owes company -> −₹ deducted from salary
+   */
+  fun companyLedgerSettlementForEmployee(
+    relationships: List<LedgerRelationship>,
+    companyId: String,
+    ownerUid: String,
+    employeeId: String,
+    maxDeductionPaise: Long? = null,
+  ): CompanyPayrollSettlement {
+    if (companyId.isBlank() || employeeId.isBlank()) {
+      return CompanyPayrollSettlement(0L, emptyMap())
+    }
+    val eligible = relationships
+      .filter { rel ->
+        rel.id.isNotBlank() &&
+          rel.scopeType == com.example.data.model.LedgerScopeType.COMPANY.name &&
+          rel.companyId == companyId &&
+          (ownerUid.isBlank() || rel.ownerUid == ownerUid) &&
+          rel.linkedEmployeeId == employeeId
+      }
+      .sortedBy { it.id }
+
+    if (eligible.isEmpty()) return CompanyPayrollSettlement(0L, emptyMap())
+
+    val balances = eligible.mapNotNull { rel ->
+      val signed = rel.totalReceivedPaise - rel.totalGivenPaise
+      if (signed == 0L) null else rel.id to signed
+    }
+    if (balances.isEmpty()) return CompanyPayrollSettlement(0L, emptyMap())
+
+    val positiveSum = balances.filter { it.second > 0L }.sumOf { it.second }
+    val negativeAbsSum = balances.filter { it.second < 0L }.sumOf { abs(it.second) }
+    val rawNet = positiveSum - negativeAbsSum
+
+    if (maxDeductionPaise == null || rawNet >= 0L || -rawNet <= maxDeductionPaise.coerceAtLeast(0L)) {
+      return CompanyPayrollSettlement(
+        netSettlementPaise = rawNet,
+        allocations = linkedMapOf<String, Long>().apply {
+          balances.forEach { (id, signed) -> put(id, signed) }
+        },
+      )
+    }
+
+    // Cap total net deduction to available pay while leaving any unrecovered remainder open in the ledger.
+    var remainingToDeduct = maxDeductionPaise.coerceAtLeast(0L) + positiveSum
+    val allocations = linkedMapOf<String, Long>()
+    for ((id, signed) in balances) {
+      if (signed > 0L) {
+        allocations[id] = signed
+      }
+    }
+    for ((id, signed) in balances) {
+      if (signed < 0L && remainingToDeduct > 0L) {
+        val take = minOf(abs(signed), remainingToDeduct)
+        if (take > 0L) {
+          allocations[id] = -take
+          remainingToDeduct -= take
+        }
+      }
+    }
+    val actualNet = allocations.values.sum()
+    return CompanyPayrollSettlement(
+      netSettlementPaise = actualNet,
+      allocations = allocations,
     )
   }
 

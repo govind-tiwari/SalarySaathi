@@ -28,6 +28,9 @@ import com.example.data.model.ExpenseStatus
 import com.example.data.model.JoinRequest
 import com.example.data.model.PaymentTransaction
 import com.example.data.model.AppNotification
+import com.example.data.model.FeaturePreferences
+import com.example.data.model.LedgerRelationship
+import com.example.data.model.NotificationPreferences
 import com.example.data.model.PayrollAdjustment
 import com.example.domain.RangeDayPlan
 import com.example.data.model.PayrollPeriod
@@ -157,6 +160,7 @@ data class CompanyWorkspaceData(
   val auditLogs: List<AuditLog> = emptyList(),
   val paymentTransactions: List<PaymentTransaction> = emptyList(),
   val payrollAdjustments: List<PayrollAdjustment> = emptyList(),
+  val companyLedgerRelationships: List<LedgerRelationship> = emptyList(),
   val selectedMonthKey: String = currentMonthKey(),
   val selectedAttendanceDate: String = currentDateIso(),
   // False while the staff list loads or after it failed. An empty list then says nothing about the plan limit.
@@ -287,6 +291,7 @@ fun buildSalarySlip(
     activeAdvances = data.advances,
     approvedExpenses = data.expenses,
     pendingCorrections = data.payrollAdjustments,
+    companyLedgerRelationships = data.companyLedgerRelationships,
   )
   if (customInputs == null) return auto
   val outstanding = data.advances
@@ -321,6 +326,7 @@ private data class CompanySubCollections(
   val auditLogs: List<AuditLog> = emptyList(),
   val paymentTransactions: List<PaymentTransaction> = emptyList(),
   val payrollAdjustments: List<PayrollAdjustment> = emptyList(),
+  val companyLedgerRelationships: List<LedgerRelationship> = emptyList(),
 )
 
 private data class ActiveSelectionContext(
@@ -389,6 +395,8 @@ class SalarySaathiViewModel(
 
   private val syncEpoch = MutableStateFlow(0)
   private val notificationsEpoch = MutableStateFlow(0)
+  private val _notificationLimit = MutableStateFlow(50L)
+  val notificationLimit: StateFlow<Long> = _notificationLimit
 
   fun retryWorkspaceSync() {
     _sessionExpired.value = false
@@ -400,6 +408,10 @@ class SalarySaathiViewModel(
 
   fun retryNotifications() {
     notificationsEpoch.value += 1
+  }
+
+  fun loadMoreNotifications() {
+    _notificationLimit.value = (_notificationLimit.value + 50L).coerceAtMost(500L)
   }
 
   fun clearSessionExpired() {
@@ -591,12 +603,14 @@ class SalarySaathiViewModel(
                 if (role == WorkspaceRole.OWNER) repository.observeMembers(ownerUid, cid).resilientSubStream("members") else flowOf(emptyList()),
                 if (role == WorkspaceRole.OWNER) repository.observePaymentTransactions(ownerUid, cid).resilientSubStream("payment_transactions") else flowOf(emptyList()),
                 repository.observePayrollAdjustments(ownerUid, cid, role).resilientSubStream("payroll_adjustments"),
-              ) { reqs, mems, payTxs, corrections ->
+                if (role == WorkspaceRole.OWNER) repository.observeCompanyLedgerRelationships(ownerUid, cid).resilientSubStream("company_ledger") else flowOf(emptyList()),
+              ) { reqs, mems, payTxs, corrections, companyLedger ->
                 CompanySubCollections(
                   joinRequests = reqs,
                   members = mems,
                   paymentTransactions = payTxs,
                   payrollAdjustments = corrections,
+                  companyLedgerRelationships = companyLedger,
                 )
               }
 
@@ -611,6 +625,7 @@ class SalarySaathiViewModel(
                   auditLogs = fin.auditLogs,
                   paymentTransactions = admin.paymentTransactions,
                   payrollAdjustments = admin.payrollAdjustments,
+                  companyLedgerRelationships = admin.companyLedgerRelationships,
                 )
               }
             }
@@ -644,6 +659,7 @@ class SalarySaathiViewModel(
           auditLogs = subs.auditLogs,
           paymentTransactions = subs.paymentTransactions,
           payrollAdjustments = subs.payrollAdjustments,
+          companyLedgerRelationships = subs.companyLedgerRelationships,
           selectedMonthKey = monthKey,
           selectedAttendanceDate = attDate,
         )
@@ -1396,6 +1412,7 @@ class SalarySaathiViewModel(
           activeAdvances = data.advances,
           approvedExpenses = data.expenses,
           pendingCorrections = data.payrollAdjustments,
+          companyLedgerRelationships = data.companyLedgerRelationships,
         )
       }
       repository.generateDraftPayroll(company.id, periodKey, records).getOrThrow()
@@ -1559,26 +1576,70 @@ class SalarySaathiViewModel(
   // --- Notifications (in-app panel with explicit loading/error/retry states) ---
 
   val notificationsState: StateFlow<UiState<List<AppNotification>>> =
-    notificationsEpoch.flatMapLatest {
-      repository.observeNotifications()
-        .map<List<AppNotification>, UiState<List<AppNotification>>> { UiState.Success(it) }
-        .onStart { emit(UiState.Loading) }
-        .catch { e ->
-          val firestoreError = generateSequence(e) { it.cause }
-            .filterIsInstance<FirebaseFirestoreException>()
-            .firstOrNull()
-          if (firestoreError == null && e is CancellationException) throw e
-          val rootError = firestoreError ?: e
-          inspectAuthExpiry(rootError)
-          val actionable = AppErrorHandler.handle("load notifications", rootError, TAG)
-          emit(UiState.Error(actionable.message))
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), UiState.Loading)
+    combine(notificationsEpoch, _notificationLimit) { _, limit -> limit }
+      .flatMapLatest { limit ->
+        repository.observeNotifications(limit)
+          .map<List<AppNotification>, UiState<List<AppNotification>>> { UiState.Success(it) }
+          .onStart { emit(UiState.Loading) }
+          .catch { e ->
+            val firestoreError = generateSequence(e) { it.cause }
+              .filterIsInstance<FirebaseFirestoreException>()
+              .firstOrNull()
+            if (firestoreError == null && e is CancellationException) throw e
+            val rootError = firestoreError ?: e
+            inspectAuthExpiry(rootError)
+            val actionable = AppErrorHandler.handle("load notifications", rootError, TAG)
+            emit(UiState.Error(actionable.message))
+          }
+      }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), UiState.Loading)
 
   val notifications: StateFlow<List<AppNotification>> =
     notificationsState
       .map { (it as? UiState.Success)?.data.orEmpty() }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
+
+  val notificationPreferences: StateFlow<NotificationPreferences> =
+    notificationsEpoch.flatMapLatest {
+      repository.observeNotificationPreferences()
+        .catch { e ->
+          val firestoreError = generateSequence(e) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+          if (firestoreError == null && e is CancellationException) throw e
+          emit(NotificationPreferences())
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), NotificationPreferences())
+
+  fun updateNotificationPreferences(prefs: NotificationPreferences) {
+    viewModelScope.launch {
+      repository.updateNotificationPreferences(prefs).onFailure {
+        inspectAuthExpiry(it)
+        _feedbackMessage.value = AppErrorHandler.handle("save notification preferences", it, TAG).message
+      }
+    }
+  }
+
+  val featurePreferences: StateFlow<FeaturePreferences> =
+    syncEpoch.flatMapLatest {
+      repository.observeFeaturePreferences()
+        .catch { e ->
+          val firestoreError = generateSequence(e) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+          if (firestoreError == null && e is CancellationException) throw e
+          emit(FeaturePreferences())
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), FeaturePreferences())
+
+  fun updateSharedLedgerEnabled(enabled: Boolean) {
+    viewModelScope.launch {
+      val updated = featurePreferences.value.copy(sharedLedgerEnabled = enabled)
+      repository.updateFeaturePreferences(updated).onFailure {
+        inspectAuthExpiry(it)
+        _feedbackMessage.value = AppErrorHandler.handle("save ledger setting", it, TAG).message
+      }
+    }
+  }
 
   fun markNotificationsRead(ids: List<String>) {
     if (ids.isEmpty()) return

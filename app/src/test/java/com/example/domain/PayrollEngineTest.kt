@@ -365,4 +365,88 @@ class PayrollEngineTest {
     assertEquals("Overtime: 2 hours × ₹108.17 an hour = ₹216.34", PayrollEngine.readableExplanation("Overtime: 2.0 hours × ₹108.17 an hour = ₹216.34"))
     assertEquals("Overtime: 1 hour × ₹108.17 an hour = ₹108.17", PayrollEngine.readableExplanation("Overtime: 1.0h × ₹108.17/h = ₹108.17"))
   }
+
+  @Test
+  fun companyLedgerSettlement_addsWhenCompanyOwesEmployee_deductsWhenEmployeeOwesCompany() {
+    val companyOwes = com.example.data.model.LedgerRelationship(
+      id = "rel_owes_emp",
+      ownerUid = "owner_1",
+      scopeType = com.example.data.model.LedgerScopeType.COMPANY.name,
+      companyId = "comp_1",
+      linkedEmployeeId = dailyEmployee.id,
+      totalGivenPaise = 0L,
+      totalReceivedPaise = 60_000L, // company owes ₹600
+      netPaise = -60_000L,
+    )
+    val personalIgnored = com.example.data.model.LedgerRelationship(
+      id = "rel_personal",
+      ownerUid = "owner_1",
+      scopeType = com.example.data.model.LedgerScopeType.PERSONAL.name,
+      contactName = dailyEmployee.name,
+      contactMobile = dailyEmployee.mobile,
+      linkedEmployeeId = dailyEmployee.id,
+      totalGivenPaise = 90_000L,
+      totalReceivedPaise = 0L,
+      netPaise = 90_000L,
+    )
+    val addPay = PayrollEngine.calculateEmployeePayroll(
+      company = company,
+      employee = dailyEmployee,
+      periodKey = "2026-12",
+      attendanceRecords = listOf(mark("2026-12-01", AttendanceStatus.PRESENT)),
+      activeAdvances = emptyList(),
+      approvedExpenses = emptyList(),
+      companyLedgerRelationships = listOf(companyOwes, personalIgnored),
+    )
+    assertEquals(600.0, addPay.ledgerSettlement, 0.001)
+    assertEquals(1600.0, addPay.netPayable, 0.001)
+    assertEquals(mapOf("rel_owes_emp" to 60_000L), addPay.ledgerSettlementAllocations)
+    assertTrue(addPay.explanationSummary.orEmpty().contains("Company ledger settlement: +₹600"))
+
+    val empOwes = companyOwes.copy(
+      id = "rel_emp_owes",
+      totalGivenPaise = 60_000L,
+      totalReceivedPaise = 0L,
+      netPaise = 60_000L,
+    )
+    val deductPay = PayrollEngine.calculateEmployeePayroll(
+      company = company,
+      employee = dailyEmployee,
+      periodKey = "2026-12",
+      attendanceRecords = listOf(mark("2026-12-01", AttendanceStatus.PRESENT)),
+      activeAdvances = emptyList(),
+      approvedExpenses = emptyList(),
+      companyLedgerRelationships = listOf(empOwes, personalIgnored),
+    )
+    assertEquals(-600.0, deductPay.ledgerSettlement, 0.001)
+    assertEquals(400.0, deductPay.netPayable, 0.001)
+    assertEquals(mapOf("rel_emp_owes" to -60_000L), deductPay.ledgerSettlementAllocations)
+  }
+
+  @Test
+  fun companyLedgerSettlement_capsDeductionToAvailablePayAndLeavesRestOpen() {
+    val empOwesBig = com.example.data.model.LedgerRelationship(
+      id = "rel_big",
+      ownerUid = "owner_1",
+      scopeType = com.example.data.model.LedgerScopeType.COMPANY.name,
+      companyId = "comp_1",
+      linkedEmployeeId = dailyEmployee.id,
+      totalGivenPaise = 150_000L, // ₹1,500 owed to company
+      totalReceivedPaise = 0L,
+      netPaise = 150_000L,
+    )
+    val pay = PayrollEngine.calculateEmployeePayroll(
+      company = company,
+      employee = dailyEmployee,
+      periodKey = "2026-12",
+      attendanceRecords = listOf(mark("2026-12-01", AttendanceStatus.PRESENT)), // ₹1,000 pay
+      activeAdvances = emptyList(),
+      approvedExpenses = emptyList(),
+      companyLedgerRelationships = listOf(empOwesBig),
+    )
+    assertEquals(-1000.0, pay.ledgerSettlement, 0.001)
+    assertEquals(0.0, pay.netPayable, 0.001)
+    assertEquals(0.0, pay.carryForwardBalance, 0.001)
+    assertEquals(mapOf("rel_big" to -100_000L), pay.ledgerSettlementAllocations)
+  }
 }

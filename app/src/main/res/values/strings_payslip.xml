@@ -42,6 +42,7 @@
 
   <string name="payslip_bills_repaid">Bills repaid (not salary): %1$s</string>
   <string name="payslip_earlier_adjustment">Earlier adjustment (%1$s): %2$s</string>
+  <string name="payslip_ledger_settlement">Company ledger settlement: %1$s</string>
   <string name="payslip_adjustment_default">Adjustment</string>
 
   <string name="payslip_net_pay">Net pay</string>

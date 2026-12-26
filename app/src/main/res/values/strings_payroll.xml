@@ -43,6 +43,7 @@
   <string name="payroll_total_advance_recovery">Advance recovery</string>
   <string name="payroll_total_other_deductions">Other deductions</string>
   <string name="payroll_total_correction">Correction</string>
+  <string name="payroll_total_ledger_settlement">Ledger settlement</string>
   <string name="payroll_total_net_pay">Net pay</string>
 
   <!-- Confirm dialogs -->
@@ -72,6 +73,7 @@
   <string name="payroll_part_reimbursements">Reimbursements %1$s</string>
   <string name="payroll_part_deductions">Deductions %1$s</string>
   <string name="payroll_part_correction">Correction %1$s</string>
+  <string name="payroll_part_ledger_settlement">Ledger %1$s</string>
   <string name="payroll_hide_breakdown">Hide breakdown</string>
   <string name="payroll_view_breakdown">View breakdown</string>
   <string name="payroll_adjust">Adjust</string>
@@ -141,6 +143,7 @@
   <string name="payroll_line_reimbursements">Reimbursements</string>
   <string name="payroll_line_expense_deductions">Expense deductions</string>
   <string name="payroll_line_correction">Correction from last month</string>
+  <string name="payroll_line_ledger_settlement">Company ledger settlement</string>
   <string name="payroll_line_advance_recovery">Advance recovery</string>
   <string name="payroll_line_loan_other">Loan and other deductions</string>
   <string name="payroll_line_epf">EPF</string>

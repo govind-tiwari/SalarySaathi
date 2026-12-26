@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.salarysaathi.kmpvqr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 8
-    versionName = "7.1"
+    versionCode = 9
+    versionName = "9.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

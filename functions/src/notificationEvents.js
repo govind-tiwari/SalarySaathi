@@ -55,6 +55,108 @@ const PAY_FIELDS = ['employmentType', 'dailyWage', 'monthlySalary', 'overtimeHou
 const SLIP_SHARED_STATUSES = new Set(['QUEUED', 'SENT', 'DELIVERED']); // QUEUED = the app opened WhatsApp with the slip
 const RAZORPAY_CANCELED = 0; // com.razorpay.Checkout.PAYMENT_CANCELED
 
+const EVENT_CATEGORY = {
+  EXPENSE_SUBMITTED: 'EXPENSE',
+  EXPENSE_RECORDED: 'EXPENSE',
+  EXPENSE_FORWARDED: 'EXPENSE',
+  EXPENSE_APPROVED: 'EXPENSE',
+  EXPENSE_REJECTED: 'EXPENSE',
+  EXPENSE_REIMBURSED: 'EXPENSE',
+  ADVANCE_REQUESTED: 'ADVANCE',
+  ADVANCE_RECORDED: 'ADVANCE',
+  ADVANCE_APPROVED: 'ADVANCE',
+  ADVANCE_REJECTED: 'ADVANCE',
+  ADVANCE_REPAID: 'ADVANCE',
+  ATTENDANCE_SUBMITTED: 'ATTENDANCE',
+  ATTENDANCE_APPROVED: 'ATTENDANCE',
+  ATTENDANCE_REJECTED: 'ATTENDANCE',
+  ATTENDANCE_MARKED: 'ATTENDANCE',
+  ATTENDANCE_BULK_UPDATED: 'ATTENDANCE',
+  ATTENDANCE_REMINDER: 'REMINDER',
+  SALARY_GENERATED: 'PAYROLL',
+  SALARY_PAID: 'PAYROLL',
+  SALARY_APPROVED: 'PAYROLL',
+  SALARY_READY_TO_PAY: 'PAYROLL',
+  SALARY_REOPENED: 'PAYROLL',
+  SALARY_APPROVAL_PENDING: 'PAYROLL',
+  SALARY_REVERSED: 'PAYROLL',
+  SALARY_MODIFIED: 'PAYROLL',
+  SALARY_CORRECTION: 'PAYROLL',
+  SALARY_SLIP_SHARED: 'PAYROLL',
+  SALARY_TERMS_UPDATED: 'PAYROLL',
+  PAYROLL_REMINDER: 'REMINDER',
+  APPROVALS_PENDING: 'REMINDER',
+  EMPLOYEE_ADDED: 'TEAM',
+  EMPLOYMENT_STATUS_CHANGED: 'TEAM',
+  PAYMENT_DETAILS_UPDATED: 'SECURITY',
+  MEMBER_ROLE_CHANGED: 'TEAM',
+  MEMBER_REMOVED: 'SECURITY',
+  JOIN_REQUEST_SUBMITTED: 'TEAM',
+  JOIN_REQUEST_APPROVED: 'TEAM',
+  JOIN_REQUEST_REJECTED: 'TEAM',
+  JOIN_REQUEST_CANCELLED: 'TEAM',
+  COMPANY_REGISTERED: 'COMPANY',
+  PLAN_UPGRADED: 'PAYMENT',
+  PAYMENT_FAILED: 'PAYMENT',
+  PAYMENT_UNMATCHED: 'PAYMENT',
+  LEDGER_CONTACT_CREATED: 'LEDGER',
+  LEDGER_ENTRY_RECORDED: 'LEDGER',
+  LEDGER_ENTRY_REVERSED: 'LEDGER',
+  LEDGER_INVITE_SENT: 'LEDGER',
+  LEDGER_SHARE_ACCEPTED: 'LEDGER',
+  LEDGER_SHARE_DECLINED: 'LEDGER',
+  LEDGER_SHARE_REVOKED: 'LEDGER',
+  LEDGER_SHARE_DISCONNECTED: 'LEDGER',
+};
+
+const CRITICAL_TYPES = new Set([
+  'SALARY_PAID',
+  'SALARY_REVERSED',
+  'PAYMENT_FAILED',
+  'PAYMENT_UNMATCHED',
+  'PAYMENT_DETAILS_UPDATED',
+  'MEMBER_REMOVED',
+  'LEDGER_SHARE_REVOKED',
+]);
+
+function categoryForType(type) {
+  return EVENT_CATEGORY[type] || 'GENERAL';
+}
+
+function priorityForType(type) {
+  if (CRITICAL_TYPES.has(type)) return 'HIGH';
+  if (/_(SUBMITTED|REQUESTED|FORWARDED|APPROVAL_PENDING|READY_TO_PAY)$/.test(type)) return 'HIGH';
+  return 'NORMAL';
+}
+
+function safeLockScreenBody(type, body) {
+  if (!body || !body.includes('₹')) return null;
+  switch (type) {
+    case 'EXPENSE_SUBMITTED': return 'A new expense was submitted for approval.';
+    case 'EXPENSE_FORWARDED': return 'An expense was forwarded for your approval.';
+    case 'EXPENSE_RECORDED': return 'An expense was recorded for you.';
+    case 'EXPENSE_APPROVED': return 'Your expense was approved.';
+    case 'EXPENSE_REJECTED': return 'Your expense was rejected. Open the app for details.';
+    case 'EXPENSE_REIMBURSED': return 'Your expense was reimbursed in payroll.';
+    case 'ADVANCE_REQUESTED': return 'A new advance request needs your approval.';
+    case 'ADVANCE_RECORDED': return 'An advance was recorded for you.';
+    case 'ADVANCE_APPROVED': return 'Your advance request was approved.';
+    case 'ADVANCE_REJECTED': return 'Your advance request was rejected. Open the app for details.';
+    case 'ADVANCE_REPAID': return 'Your advance repayment was recorded.';
+    case 'SALARY_GENERATED': return 'Your salary details are now available.';
+    case 'SALARY_PAID': return 'Your salary has been marked paid. Open the app for details.';
+    case 'SALARY_APPROVED': return 'Your salary has been approved.';
+    case 'SALARY_MODIFIED': return 'Your salary draft was updated.';
+    case 'SALARY_CORRECTION': return 'A salary correction was recorded.';
+    case 'PLAN_UPGRADED': return 'Your plan upgrade payment was received.';
+    case 'PAYMENT_FAILED': return 'A payment failed. Open the app to check details.';
+    case 'PAYMENT_UNMATCHED': return 'A payment needs verification before retrying.';
+    case 'LEDGER_ENTRY_RECORDED': return 'A new transaction was recorded in your shared ledger.';
+    case 'LEDGER_ENTRY_REVERSED': return 'A transaction was reversed in your shared ledger.';
+    default: return null;
+  }
+}
+
 /**
  * Pure: maps one Firestore write to zero or more notification events.
  */
@@ -73,10 +175,21 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
     // The same month key exists in every company, so the company must be part of the key.
     if (kind === 'payroll_periods') key += `_${companyId}`;
     if (extra.key) key = `${type}_${extra.key}`;
-    // staffUid / staffEmployeeId / requesterUid / allowActor are routing hints for deliverInApp; they are not stored.
+    const lockScreenBody = extra.lockScreenBody !== undefined ? extra.lockScreenBody : safeLockScreenBody(type, body);
+    // staffUid / staffEmployeeId / requesterUid / allowActor / scopedManagerUids are routing hints for deliverInApp; they are not stored.
     events.push({
-      type, recipients, title, body, route, entityId: docId, staffUid: after.staffUid || null,
-      ...extra, dedupeKey: sanitizeKey(key),
+      type,
+      category: extra.category || categoryForType(type),
+      priority: extra.priority || priorityForType(type),
+      recipients,
+      title,
+      body,
+      ...(lockScreenBody ? { lockScreenBody } : {}),
+      route,
+      entityId: docId,
+      staffUid: after.staffUid || null,
+      ...extra,
+      dedupeKey: sanitizeKey(key),
     });
   };
 
@@ -87,8 +200,10 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       const amt = money(after.amount);
       if (created) {
         if (s1 === 'PENDING_MANAGER') {
+          const scoped = Array.isArray(after.managerUids) && after.managerUids.length > 0 ? after.managerUids : null;
           add('EXPENSE_SUBMITTED', ['OWNER', 'MANAGERS'], 'Expense submitted',
-            `${emp} submitted an expense of ${amt}.`, 'expenses');
+            `${emp} submitted an expense of ${amt}.`, 'expenses',
+            scoped ? { scopedManagerUids: scoped } : {});
         } else if (s1 === 'APPROVED') {
           add('EXPENSE_RECORDED', ['STAFF'], 'Expense recorded',
             `${emp}, an expense of ${amt} was recorded for you.`, 'expenses');
@@ -102,6 +217,11 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       } else if (s1 === 'APPROVED' && /^(PENDING_|REJECTED$)/.test(s0 || '')) {
         add('EXPENSE_APPROVED', ['STAFF'], 'Expense approved',
           `${emp}, your expense of ${amt} was approved.`, 'expenses');
+      } else if (s0 === 'APPROVED' && s1 === 'REIMBURSED') {
+        // In-app audit confirmation only; SALARY_PAID already sends the push mentioning settled expenses.
+        add('EXPENSE_REIMBURSED', ['STAFF'], 'Expense reimbursed',
+          `${emp}, your expense of ${amt} was settled in payroll.`, 'expenses',
+          { pushMode: 'IN_APP_ONLY' });
       } else if (s1 === 'REJECTED') {
         const reason = after.rejectionReason ? ` Reason: ${after.rejectionReason}` : '';
         add('EXPENSE_REJECTED', ['STAFF'], 'Expense rejected',
@@ -143,8 +263,10 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       const overtimeChanged = !created && before.overtimeHours !== undefined
         && before.overtimeHours !== (Number(after.overtimeHours) || 0);
       if (s1 === 'PENDING_APPROVAL' && (created || s0 === 'REJECTED')) {
+        const scoped = Array.isArray(after.managerUids) && after.managerUids.length > 0 ? after.managerUids : null;
         add('ATTENDANCE_SUBMITTED', ['OWNER', 'MANAGERS'], 'Attendance submitted',
-          `${emp} submitted attendance for ${date}.`, 'attendance');
+          `${emp} submitted attendance for ${date}.`, 'attendance',
+          scoped ? { scopedManagerUids: scoped } : {});
       } else if (!created && s0 === 'PENDING_APPROVAL' && s1 === 'APPROVED') {
         add('ATTENDANCE_APPROVED', ['STAFF'], 'Attendance approved',
           `${emp}, your attendance for ${date} was approved.`, 'attendance');
@@ -248,6 +370,11 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       break;
     }
     case 'employees': {
+      if (created && after.staffUid) {
+        add('EMPLOYEE_ADDED', ['STAFF'], 'Added to business',
+          `${emp}, your profile is ready at {company}.`, 'home');
+        break;
+      }
       if (!created && before.status !== undefined && before.status !== after.status && after.staffUid) {
         const active = after.status === 'ACTIVE';
         add('EMPLOYMENT_STATUS_CHANGED', ['STAFF'], active ? 'You are active again' : 'You were marked inactive',
@@ -318,7 +445,14 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       break;
     }
     case 'audit_logs': {
-      if (!created || after.action !== 'BULK_ATTENDANCE_RANGE') break;
+      if (!created) break;
+      if (after.action === 'REGISTER_COMPANY') {
+        add('COMPANY_REGISTERED', ['OWNER'], 'Business registered',
+          after.summary || 'Your business {company} is registered and ready.', 'home',
+          { allowActor: true, isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+        break;
+      }
+      if (after.action !== 'BULK_ATTENDANCE_RANGE') break;
       // Audit logs carry no employeeName field; the app writes the employee name into `summary`.
       const body = after.employeeName
         ? `${after.employeeName}: ${after.summary || 'attendance was updated.'}`
@@ -333,4 +467,121 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
   return events;
 }
 
-module.exports = { buildEvents, sanitizeKey, money, periodLabel, dateLabel };
+/**
+ * Pure: maps one ledger audit event + authoritative relationship doc to zero or more
+ * notification events for the creator, linked recipient, or verified email invitee.
+ */
+function buildLedgerEvents({ relationshipId, relationship, auditEvent, auditEventId, invitedUid = null }) {
+  if (!relationship || !auditEvent || !auditEvent.action) return [];
+  const ownerUid = relationship.ownerUid;
+  const linkedUid = relationship.linkedUid || null;
+  const connected = relationship.shareStatus === 'CONNECTED' && !!linkedUid;
+  const ownerName = relationship.ownerDisplayName || 'Someone';
+  const contactName = relationship.contactName || 'contact';
+  const actorName = auditEvent.actorName || ownerName;
+  const summary = typeof auditEvent.summary === 'string' && auditEvent.summary.trim()
+    ? auditEvent.summary.trim()
+    : 'Your shared ledger was updated.';
+  const companyId = relationship.scopeType === 'COMPANY' && relationship.companyId ? relationship.companyId : '';
+  const events = [];
+
+  const pushEvent = (type, recipientUid, title, body, opts = {}) => {
+    if (!recipientUid || typeof recipientUid !== 'string') return;
+    const isConfirmation = opts.isConfirmation === true;
+    const lockScreenBody = opts.lockScreenBody !== undefined ? opts.lockScreenBody : safeLockScreenBody(type, body);
+    events.push({
+      recipientUid,
+      ownerUid,
+      companyId,
+      companyName: relationship.scopeType === 'COMPANY' ? 'Business Ledger' : 'Personal Ledger',
+      type,
+      category: 'LEDGER',
+      priority: priorityForType(type),
+      title,
+      body,
+      ...(lockScreenBody ? { lockScreenBody } : {}),
+      route: 'ledger',
+      entityId: relationshipId,
+      isConfirmation,
+      pushMode: opts.pushMode || (isConfirmation ? 'IN_APP_ONLY' : 'PUSH'),
+      dedupeKey: sanitizeKey(`${type}_${auditEventId}_${recipientUid}`),
+    });
+  };
+
+  switch (auditEvent.action) {
+    case 'CONTACT_CREATED':
+      pushEvent('LEDGER_CONTACT_CREATED', ownerUid, 'Ledger contact added',
+        `Added ${contactName} to your ledger.`, { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+      break;
+    case 'ENTRY_GIVEN':
+    case 'ENTRY_RECEIVED':
+      if (connected) {
+        pushEvent('LEDGER_ENTRY_RECORDED', linkedUid, 'New ledger transaction',
+          `${ownerName}: ${summary}`, {
+            lockScreenBody: `${ownerName} recorded a new transaction in your shared ledger.`,
+          });
+      }
+      pushEvent('LEDGER_ENTRY_RECORDED', ownerUid, 'Ledger entry saved', summary,
+        { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+      break;
+    case 'ENTRY_REVERSED':
+      if (connected) {
+        pushEvent('LEDGER_ENTRY_REVERSED', linkedUid, 'Ledger entry reversed',
+          `${ownerName}: ${summary}`, {
+            lockScreenBody: `${ownerName} reversed an entry in your shared ledger.`,
+          });
+      }
+      pushEvent('LEDGER_ENTRY_REVERSED', ownerUid, 'Entry reversed', summary,
+        { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+      break;
+    case 'SHARE_EMAIL_INVITED':
+      if (invitedUid && invitedUid !== ownerUid) {
+        pushEvent('LEDGER_INVITE_SENT', invitedUid, 'Shared ledger invite',
+          `${ownerName} invited you to view a shared ledger. Open the app to accept or decline.`,
+          { lockScreenBody: `${ownerName} invited you to view a shared ledger.` });
+      }
+      break;
+    case 'SHARE_ACCEPTED':
+      if (auditEvent.actorUid && auditEvent.actorUid !== ownerUid) {
+        pushEvent('LEDGER_SHARE_ACCEPTED', ownerUid, 'Ledger invite accepted',
+          `${actorName} accepted access to ${contactName}'s shared ledger.`);
+        pushEvent('LEDGER_SHARE_ACCEPTED', auditEvent.actorUid, 'Shared ledger connected',
+          `You are now connected to ${ownerName}'s shared ledger.`,
+          { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+      }
+      break;
+    case 'SHARE_DECLINED':
+      if (auditEvent.actorUid && auditEvent.actorUid !== ownerUid) {
+        pushEvent('LEDGER_SHARE_DECLINED', ownerUid, 'Ledger invite declined',
+          `${actorName} declined the shared ledger invite for ${contactName}.`);
+      }
+      break;
+    case 'SHARE_REVOKED':
+      if (linkedUid && linkedUid !== ownerUid) {
+        pushEvent('LEDGER_SHARE_REVOKED', linkedUid, 'Shared ledger access removed',
+          `${ownerName} removed your access to the shared ledger.`);
+      }
+      break;
+    case 'SHARE_DISCONNECTED':
+      if (auditEvent.actorUid && auditEvent.actorUid !== ownerUid) {
+        pushEvent('LEDGER_SHARE_DISCONNECTED', ownerUid, 'Contact disconnected',
+          `${actorName} disconnected from ${contactName}'s shared ledger.`);
+      }
+      break;
+    default:
+      break;
+  }
+  return events;
+}
+
+module.exports = {
+  buildEvents,
+  buildLedgerEvents,
+  categoryForType,
+  priorityForType,
+  safeLockScreenBody,
+  sanitizeKey,
+  money,
+  periodLabel,
+  dateLabel,
+};

@@ -5,10 +5,19 @@ import android.content.Context
 import com.example.R
 import com.example.data.model.Advance
 import com.example.data.model.AppNotification
+import com.example.data.model.FeaturePreferences
+import com.example.data.model.LedgerAuditEvent
+import com.example.data.model.LedgerDirection
+import com.example.data.model.LedgerEntry
+import com.example.data.model.LedgerEntryType
+import com.example.data.model.LedgerRelationship
+import com.example.data.model.LedgerScopeType
+import com.example.data.model.NotificationPreferences
 import com.example.data.model.PayrollAdjustment
 import com.example.data.model.PayrollAdjustmentStatus
 import com.example.domain.AttendanceRangePlanner
 import com.example.domain.DocumentBranding
+import com.example.domain.LedgerCalculator
 import com.example.domain.PayrollEngine
 import com.example.domain.RangeDayPlan
 import com.example.notifications.NotificationWebhookClient
@@ -212,6 +221,8 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
         "token" to token,
         "platform" to "android",
         "appVersion" to appVersion.take(40),
+        "status" to "ACTIVE",
+        "lastActiveAt" to FieldValue.serverTimestamp(),
         "updatedAt" to FieldValue.serverTimestamp(),
       )
     ).await()
@@ -220,6 +231,67 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
   /** Called before sign-out so this phone stops receiving the signed-out user's pushes. */
   suspend fun unregisterDeviceToken(token: String): Result<Unit> = runCatching {
     devicesCol(requireUserId()).document(deviceId(token)).delete().await()
+  }
+
+  private fun notificationPrefsDoc(uid: String) =
+    db.collection("users").document(uid).collection("preferences").document("notifications")
+
+  fun observeNotificationPreferences(): Flow<NotificationPreferences> = flow {
+    val uid = requireUserId()
+    val ref = notificationPrefsDoc(uid)
+    ref.snapshots()
+      .map { snap ->
+        if (snap.exists()) {
+          snap.toObject(NotificationPreferences::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            ?: NotificationPreferences()
+        } else {
+          NotificationPreferences()
+        }
+      }
+      .catch { e -> handleStreamError(e, OperationType.GET, ref.path, uid); throw e }
+      .collect { emit(it) }
+  }
+
+  suspend fun updateNotificationPreferences(prefs: NotificationPreferences): Result<Unit> = runCatching {
+    val uid = requireUserId()
+    notificationPrefsDoc(uid).set(prefs.toWriteMap()).await()
+  }
+
+  private fun featurePrefsDoc(uid: String) =
+    db.collection("users").document(uid).collection("preferences").document("features")
+
+  fun observeFeaturePreferences(): Flow<FeaturePreferences> = flow {
+    val uid = requireUserId()
+    val ref = featurePrefsDoc(uid)
+    ref.snapshots()
+      .map { snap ->
+        if (snap.exists()) {
+          snap.toObject(FeaturePreferences::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+            ?: FeaturePreferences()
+        } else {
+          FeaturePreferences()
+        }
+      }
+      .catch { e -> handleStreamError(e, OperationType.GET, ref.path, uid); throw e }
+      .collect { emit(it) }
+  }
+
+  suspend fun updateFeaturePreferences(prefs: FeaturePreferences): Result<Unit> = runCatching {
+    val uid = requireUserId()
+    featurePrefsDoc(uid).set(prefs.toWriteMap()).await()
+  }
+
+  /** Observes the owner's COMPANY-scoped ledger relationships for one company so linked balances fold into payroll. */
+  fun observeCompanyLedgerRelationships(ownerUid: String, companyId: String): Flow<List<LedgerRelationship>> = flow {
+    val uid = requireUserId()
+    val query = db.collection("ledger_relationships")
+      .whereEqualTo("ownerUid", ownerUid)
+      .whereEqualTo("scopeType", LedgerScopeType.COMPANY.name)
+      .whereEqualTo("companyId", companyId)
+    query.snapshots()
+      .map { snap -> snap.toObjects(LedgerRelationship::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
+      .catch { e -> handleStreamError(e, OperationType.LIST, "ledger_relationships", uid); throw e }
+      .collect { emit(it) }
   }
 
   fun observeCompanies(): Flow<List<Company>> = flow {
@@ -504,6 +576,13 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
 
       try {
         batch.commit().await()
+        NotificationWebhookClient.notifyAsync(
+          ownerUid = uid,
+          companyId = docRef.id,
+          kind = "audit_logs",
+          docId = auditRef.id,
+          created = true,
+        )
         docRef.id
       } catch (e: CancellationException) {
         throw e
@@ -3177,6 +3256,18 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
         val correctionSnaps = fresh.adjustmentIds.map { tx.get(payrollAdjustmentsCol(uid, companyId).document(it)) }
         val allOthersPaid = otherRecordRefs.all { tx.get(it).getString("paymentStatus") == PaymentStatus.PAID.name }
 
+        // Read every linked Company Ledger relationship & idempotency entry doc BEFORE any writes.
+        val ledgerSettlements = fresh.ledgerSettlementAllocations.filterValues { it != 0L }
+        val ledgerReads = ledgerSettlements.map { (relId, signedPaise) ->
+          val relRef = db.collection("ledger_relationships").document(relId)
+          val entryRef = relRef.collection("entries").document("PAYSET_${record.id}")
+          Triple(relRef, entryRef, signedPaise)
+        }.map { (relRef, entryRef, signedPaise) ->
+          val relSnap = tx.get(relRef)
+          val entrySnap = tx.get(entryRef)
+          Triple(relSnap to entrySnap, relRef to entryRef, signedPaise)
+        }
+
         expenseSnaps.forEach {
           require(it.exists() && it.getString("status") == ExpenseStatus.APPROVED.name) {
             "An expense in this salary was changed or already settled. Reopen and recalculate this salary (for a custom slip, generate the slip again)."
@@ -3185,6 +3276,27 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
         correctionSnaps.forEach {
           require(it.exists() && it.getString("status") == PayrollAdjustmentStatus.PENDING.name) {
             "A salary correction in this payroll was already applied. Reopen and recalculate this salary (for a custom slip, generate the slip again)."
+          }
+        }
+        ledgerReads.forEach { (snaps, _, signedPaise) ->
+          val (relSnap, entrySnap) = snaps
+          if (!entrySnap.exists()) {
+            require(
+              relSnap.exists() &&
+                relSnap.getString("ownerUid") == uid &&
+                relSnap.getString("scopeType") == LedgerScopeType.COMPANY.name &&
+                relSnap.getString("companyId") == companyId &&
+                relSnap.getString("linkedEmployeeId") == record.employeeId
+            ) {
+              "A company ledger link in this salary changed. Reopen and recalculate this salary."
+            }
+            val curGiven = relSnap.getLong("totalGivenPaise") ?: 0L
+            val curReceived = relSnap.getLong("totalReceivedPaise") ?: 0L
+            val curBalance = curReceived - curGiven
+            val stillValid = if (signedPaise > 0L) curBalance >= signedPaise else curBalance <= signedPaise
+            require(stillValid) {
+              "A company ledger balance changed after this payroll was approved. Reopen and recalculate this salary."
+            }
           }
         }
         val allocation = PayrollEngine.allocateAdvanceRecovery(advances, fresh.advanceRecovery)
@@ -3259,6 +3371,71 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
             ),
           )
         }
+        // Settle linked Company Ledger balances atomically with append-only entries so payroll never double-counts.
+        val actorDisplayName = currentActorDisplayName()
+        var settledLedgerNetPaise = 0L
+        ledgerReads.forEach { (snaps, refs, signedPaise) ->
+          val (relSnap, entrySnap) = snaps
+          val (relRef, entryRef) = refs
+          if (!entrySnap.exists()) {
+            val curGiven = relSnap.getLong("totalGivenPaise") ?: 0L
+            val curReceived = relSnap.getLong("totalReceivedPaise") ?: 0L
+            val curCount = relSnap.getLong("entryCount") ?: 0L
+            val isCompanyPaying = signedPaise > 0L
+            val amountPaise = kotlin.math.abs(signedPaise)
+            val direction = if (isCompanyPaying) LedgerDirection.GIVEN else LedgerDirection.RECEIVED
+            val totals = LedgerCalculator.applyDelta(
+              currentGivenPaise = curGiven,
+              currentReceivedPaise = curReceived,
+              currentEntryCount = curCount,
+              entryType = LedgerEntryType.ENTRY,
+              direction = direction,
+              amountPaise = amountPaise,
+            )
+            val noteText = if (isCompanyPaying) {
+              "Settled in ${monthLabel(record.periodKey)} salary (paid $today)"
+            } else {
+              "Deducted from ${monthLabel(record.periodKey)} salary (paid $today)"
+            }
+            tx.set(
+              entryRef,
+              LedgerEntry(
+                relationshipId = relRef.id,
+                ownerUid = uid,
+                entryType = LedgerEntryType.ENTRY.name,
+                direction = direction.name,
+                amountPaise = amountPaise,
+                categoryId = "salary",
+                categoryName = "Salary Settlement",
+                date = today,
+                note = noteText,
+                createdByUid = uid,
+                createdByName = actorDisplayName,
+              ).toCreateMap(),
+            )
+            tx.update(
+              relRef,
+              mapOf(
+                "totalGivenPaise" to totals.totalGivenPaise,
+                "totalReceivedPaise" to totals.totalReceivedPaise,
+                "netPaise" to totals.netPaise,
+                "entryCount" to totals.entryCount,
+                "updatedAt" to FieldValue.serverTimestamp(),
+              ),
+            )
+            tx.set(
+              relRef.collection("audit_events").document(),
+              LedgerAuditEvent(
+                relationshipId = relRef.id,
+                actorUid = uid,
+                actorName = actorDisplayName,
+                action = "PAYROLL_SETTLEMENT",
+                summary = "$noteText • ${LedgerCalculator.formatPaise(amountPaise)}",
+              ).toCreateMap(),
+            )
+            settledLedgerNetPaise += signedPaise
+          }
+        }
         if (!razorpayPaymentId.isNullOrBlank() && razorpayEnvironment != null) {
           tx.set(
             paymentTxCol(uid, companyId).document("SALARY_${record.id}"),
@@ -3300,6 +3477,9 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
           )
         }
         val rzpSuffix = if (!razorpayPaymentId.isNullOrBlank()) " (${razorpayEnvironment?.name ?: "TEST"} • $razorpayPaymentId)" else ""
+        val ledgerSummary = if (settledLedgerNetPaise != 0L) {
+          "; company ledger settled ${LedgerCalculator.formatPaise(settledLedgerNetPaise, includeSign = true)}"
+        } else ""
         tx.set(
           auditLogsCol(uid, companyId).document(),
           AuditLog(
@@ -3308,7 +3488,8 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
             action = "RECORD_PAYMENT",
             summary = "Paid ${formatInr(fresh.netPayable)} to ${record.employeeName} via $paymentMethod$rzpSuffix" +
               (if (allocation.isNotEmpty()) "; advance deducted ${formatInr(allocation.values.sum())}" else "") +
-              (if (expenseSnaps.isNotEmpty()) "; ${expenseSnaps.size} expense(s) settled" else ""),
+              (if (expenseSnaps.isNotEmpty()) "; ${expenseSnaps.size} expense(s) settled" else "") +
+              ledgerSummary,
             actorEmail = actor,
           ).toCreateMap(uid, companyId),
         )

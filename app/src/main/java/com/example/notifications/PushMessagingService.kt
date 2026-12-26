@@ -37,12 +37,38 @@ data class NotificationTarget(
   val companyId: String?,
   val periodKey: String?,
   val type: String? = null,
+  val entityId: String? = null,
+)
+
+data class ForegroundNotificationBanner(
+  val title: String,
+  val body: String,
+  val target: NotificationTarget,
 )
 
 object NotificationNavigation {
   const val CHANNEL_ID = "salarysaathi_events"
   private val _pending = MutableStateFlow<NotificationTarget?>(null)
   val pending: StateFlow<NotificationTarget?> = _pending
+
+  private val _foregroundBanner = MutableStateFlow<ForegroundNotificationBanner?>(null)
+  val foregroundBanner: StateFlow<ForegroundNotificationBanner?> = _foregroundBanner
+
+  @Volatile
+  var isAppInForeground: Boolean = false
+    private set
+
+  fun setAppInForeground(foreground: Boolean) {
+    isAppInForeground = foreground
+  }
+
+  fun showForegroundBanner(banner: ForegroundNotificationBanner) {
+    _foregroundBanner.value = banner
+  }
+
+  fun consumeForegroundBanner() {
+    _foregroundBanner.value = null
+  }
 
   fun fromIntent(intent: Intent?) {
     val route = intent?.getStringExtra("route") ?: return
@@ -52,6 +78,7 @@ object NotificationNavigation {
       companyId = intent.getStringExtra("companyId")?.takeIf { it.isNotBlank() },
       periodKey = intent.getStringExtra("periodKey")?.takeIf { it.isNotBlank() },
       type = intent.getStringExtra("type")?.takeIf { it.isNotBlank() },
+      entityId = intent.getStringExtra("entityId")?.takeIf { it.isNotBlank() },
     )
   }
 
@@ -63,7 +90,12 @@ object NotificationNavigation {
       companyId = n.companyId.takeIf { it.isNotBlank() },
       periodKey = n.periodKey?.takeIf { it.isNotBlank() },
       type = n.type.takeIf { it.isNotBlank() },
+      entityId = n.entityId.takeIf { it.isNotBlank() },
     )
+  }
+
+  fun openTarget(target: NotificationTarget) {
+    _pending.value = target
   }
 
   fun consume() {
@@ -141,6 +173,19 @@ class PushMessagingService : FirebaseMessagingService() {
   override fun onMessageReceived(message: RemoteMessage) {
     val title = message.notification?.title ?: message.data["title"] ?: return
     val body = message.notification?.body ?: message.data["body"].orEmpty()
+    val target = NotificationTarget(
+      notificationId = message.data["notificationId"]?.takeIf { it.isNotBlank() },
+      route = message.data["route"]?.takeIf { it.isNotBlank() } ?: "home",
+      companyId = message.data["companyId"]?.takeIf { it.isNotBlank() },
+      periodKey = message.data["periodKey"]?.takeIf { it.isNotBlank() },
+      type = message.data["type"]?.takeIf { it.isNotBlank() },
+      entityId = message.data["entityId"]?.takeIf { it.isNotBlank() },
+    )
+    // While the app is visible, show a non-duplicate in-app banner instead of stacking a shade alert.
+    if (NotificationNavigation.isAppInForeground) {
+      NotificationNavigation.showForegroundBanner(ForegroundNotificationBanner(title, body, target))
+      return
+    }
     NotificationNavigation.ensureChannel(this)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
       ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -159,7 +204,7 @@ class PushMessagingService : FirebaseMessagingService() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     val notification = NotificationCompat.Builder(this, NotificationNavigation.CHANNEL_ID)
-      .setSmallIcon(R.mipmap.ic_launcher)
+      .setSmallIcon(R.drawable.ic_notification)
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))

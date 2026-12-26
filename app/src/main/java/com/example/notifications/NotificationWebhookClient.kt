@@ -83,28 +83,56 @@ object NotificationWebhookClient {
           eventId?.let { put("eventId", it) }
         }
 
-        val conn = (URL("$baseUrl/api/notify").openConnection() as HttpURLConnection).apply {
-          requestMethod = "POST"
-          connectTimeout = 8_000
-          readTimeout = 12_000
-          doOutput = true
-          setRequestProperty("Content-Type", "application/json; charset=utf-8")
-          setRequestProperty("Authorization", "Bearer $token")
-        }
-        try {
-          OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
-            writer.write(payload.toString())
-          }
-          val code = conn.responseCode
-          if (code !in 200..299) {
-            Log.w(TAG, "Webhook returned HTTP $code for $kind/$docId")
-          }
-        } finally {
-          conn.disconnect()
-        }
+        postPayload(baseUrl, token, payload, "$kind/$docId")
       }.onFailure { err ->
         Log.w(TAG, "Webhook dispatch skipped/failed for $kind/$docId", err)
       }
+    }
+  }
+
+  /**
+   * Triggers server-verified notification dispatch for a Shared Personal or Business Ledger event.
+   * Sends only opaque IDs; the backend reads the authoritative audit event and relationship.
+   */
+  fun notifyLedgerAsync(relationshipId: String, auditEventId: String) {
+    val baseUrl = webhookUrlOrNull() ?: return
+    if (relationshipId.isBlank() || auditEventId.isBlank()) return
+
+    scope.launch {
+      runCatching {
+        val token = Firebase.auth.currentUser?.getIdToken(false)?.await()?.token
+        if (token.isNullOrBlank()) return@runCatching
+        val payload = JSONObject().apply {
+          put("kind", "ledger_audit_events")
+          put("relationshipId", relationshipId)
+          put("auditEventId", auditEventId)
+        }
+        postPayload(baseUrl, token, payload, "ledger/$relationshipId/$auditEventId")
+      }.onFailure { err ->
+        Log.w(TAG, "Ledger webhook dispatch skipped/failed for $relationshipId/$auditEventId", err)
+      }
+    }
+  }
+
+  private fun postPayload(baseUrl: String, token: String, payload: JSONObject, label: String) {
+    val conn = (URL("$baseUrl/api/notify").openConnection() as HttpURLConnection).apply {
+      requestMethod = "POST"
+      connectTimeout = 8_000
+      readTimeout = 12_000
+      doOutput = true
+      setRequestProperty("Content-Type", "application/json; charset=utf-8")
+      setRequestProperty("Authorization", "Bearer $token")
+    }
+    try {
+      OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
+        writer.write(payload.toString())
+      }
+      val code = conn.responseCode
+      if (code !in 200..299) {
+        Log.w(TAG, "Webhook returned HTTP $code for $label")
+      }
+    } finally {
+      conn.disconnect()
     }
   }
 }

@@ -41,10 +41,12 @@ class MainActivity : ComponentActivity(), PaymentResultWithDataListener {
 
   override fun onStart() {
     super.onStart()
+    NotificationNavigation.setAppInForeground(true)
     AdsManager.onAppForeground(this)
   }
 
   override fun onStop() {
+    NotificationNavigation.setAppInForeground(false)
     AdsManager.onAppBackground()
     super.onStop()
   }

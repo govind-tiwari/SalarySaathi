@@ -755,7 +755,7 @@ data class PayrollAdjustment(
     ).filterValues { it != null } as Map<String, Any>
 }
 
-/** In-app notification, written by Cloud Functions to users/{uid}/notifications. */
+/** In-app notification, written by the backend to users/{uid}/notifications. */
 @IgnoreExtraProperties
 data class AppNotification(
   @DocumentId val id: String = "",
@@ -764,9 +764,12 @@ data class AppNotification(
   val companyId: String = "",
   val companyName: String = "",
   val type: String = "",
+  val category: String = "",
+  val priority: String = "NORMAL",
+  val isConfirmation: Boolean = false,
   val title: String = "",
   val body: String = "",
-  /** One of: attendance, expenses, advances, payroll, home. */
+  /** One of: attendance, expenses, advances, payroll, ledger, staff, home. */
   val route: String = "home",
   val entityId: String = "",
   val periodKey: String? = null,
@@ -774,6 +777,36 @@ data class AppNotification(
   val readAt: Timestamp? = null,
   @ServerTimestamp val createdAt: Timestamp? = null,
 )
+
+/** Per-user push notification preferences stored at users/{uid}/preferences/notifications. */
+@IgnoreExtraProperties
+data class NotificationPreferences(
+  val ledgerUpdates: Boolean = true,
+  val teamReminders: Boolean = true,
+  val companyUpdates: Boolean = true,
+  val hideAmountsOnLockScreen: Boolean = false,
+  @ServerTimestamp val updatedAt: Timestamp? = null,
+) {
+  fun toWriteMap(): Map<String, Any> = mapOf(
+    "ledgerUpdates" to ledgerUpdates,
+    "teamReminders" to teamReminders,
+    "companyUpdates" to companyUpdates,
+    "hideAmountsOnLockScreen" to hideAmountsOnLockScreen,
+    "updatedAt" to FieldValue.serverTimestamp(),
+  )
+}
+
+/** Per-user optional feature toggles stored at users/{uid}/preferences/features. */
+@IgnoreExtraProperties
+data class FeaturePreferences(
+  val sharedLedgerEnabled: Boolean = false,
+  @ServerTimestamp val updatedAt: Timestamp? = null,
+) {
+  fun toWriteMap(): Map<String, Any> = mapOf(
+    "sharedLedgerEnabled" to sharedLedgerEnabled,
+    "updatedAt" to FieldValue.serverTimestamp(),
+  )
+}
 
 @IgnoreExtraProperties
 data class PayrollPeriod(
@@ -853,6 +886,10 @@ data class PayrollRecord(
   val otherDeductions: Double = 0.0,
   val previousPeriodAdjustment: Double = 0.0,
   val adjustmentReason: String? = null,
+  /** Signed Company Ledger settlement included in this salary (+ company owes staff, - staff owes company). */
+  val ledgerSettlement: Double = 0.0,
+  /** relationshipId -> signed paise settled by this payroll (+ company owed staff, - staff owed company). */
+  val ledgerSettlementAllocations: Map<String, Long> = emptyMap(),
   val netPayable: Double = 0.0,
   val carryForwardBalance: Double = 0.0,
   /** Expenses (both types) this record settles when it is paid. */
@@ -924,6 +961,8 @@ data class PayrollRecord(
       "otherDeductions" to roundMoney(otherDeductions),
       "previousPeriodAdjustment" to roundMoney(previousPeriodAdjustment),
       "adjustmentReason" to adjustmentReason?.takeIf { it.isNotBlank() },
+      "ledgerSettlement" to roundMoney(ledgerSettlement),
+      "ledgerSettlementAllocations" to ledgerSettlementAllocations,
       "netPayable" to roundMoney(netPayable),
       "carryForwardBalance" to roundMoney(carryForwardBalance),
       "expenseIds" to expenseIds,
@@ -964,6 +1003,8 @@ data class PayrollRecord(
       "otherDeductions" to roundMoney(otherDeductions),
       "previousPeriodAdjustment" to roundMoney(previousPeriodAdjustment),
       "adjustmentReason" to (adjustmentReason ?: ""),
+      "ledgerSettlement" to roundMoney(ledgerSettlement),
+      "ledgerSettlementAllocations" to ledgerSettlementAllocations,
       "netPayable" to roundMoney(netPayable),
       "carryForwardBalance" to roundMoney(carryForwardBalance),
       "expenseIds" to expenseIds,
