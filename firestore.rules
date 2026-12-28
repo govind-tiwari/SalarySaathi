@@ -143,33 +143,71 @@ service cloud.firestore {
              incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
     }
 
+    function canOwnerLinkCompanyEmployee(relationshipId) {
+      let data = request.resource.data;
+      let prev = resource.data;
+      let changed = data.diff(prev).affectedKeys();
+      let path = /databases/$(database)/documents/users/$(prev.ownerUid)/companies/$(prev.companyId)/members/$(data.linkedUid);
+      return request.auth != null &&
+             prev.ownerUid == request.auth.uid &&
+             prev.scopeType == 'COMPANY' &&
+             'companyId' in prev &&
+             data.shareStatus == 'CONNECTED' &&
+             'linkedUid' in data &&
+             'linkedEmployeeId' in data &&
+             !('pendingEmail' in data) &&
+             !('activeInviteCode' in data) &&
+             changed.hasOnly([
+               'shareStatus', 'linkedUid', 'linkedEmail', 'linkedAt',
+               'linkedEmployeeId', 'pendingEmail', 'activeInviteCode', 'updatedAt'
+             ]) &&
+             data.ownerUid == prev.ownerUid &&
+             data.scopeType == prev.scopeType &&
+             data.get('companyId', '') == prev.get('companyId', '') &&
+             data.createdAt == prev.createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time &&
+             data.linkedAt is timestamp && data.linkedAt <= request.time &&
+             isValidId(relationshipId) &&
+             isValidId(data.linkedUid) &&
+             isValidId(data.linkedEmployeeId) &&
+             (!('linkedEmail' in data) || (data.linkedEmail is string && data.linkedEmail.size() <= 150)) &&
+             exists(path) &&
+             get(path).data.status == 'ACTIVE' &&
+             get(path).data.employeeId == data.linkedEmployeeId;
+    }
+
     function canOwnerUpdateLedger(changed) {
-      return (incoming().entryCount == existing().entryCount + 1 &&
+      let data = request.resource.data;
+      let prev = resource.data;
+      return (data.entryCount == prev.entryCount + 1 &&
               changed.hasOnly(['totalGivenPaise', 'totalReceivedPaise', 'netPaise', 'entryCount', 'updatedAt']) &&
-              isValidLedgerTotals(incoming())) ||
-             (incoming().shareStatus in ['PRIVATE', 'INVITED', 'REVOKED'] &&
+              isValidLedgerTotals(data)) ||
+             (data.shareStatus in ['PRIVATE', 'INVITED', 'REVOKED'] &&
               changed.hasOnly(['shareStatus', 'pendingEmail', 'activeInviteCode', 'linkedUid', 'linkedEmail', 'linkedAt', 'updatedAt']) &&
-              (!('pendingEmail' in incoming()) || (incoming().pendingEmail is string && incoming().pendingEmail.size() >= 3 && incoming().pendingEmail.size() <= 150)) &&
-              (!('activeInviteCode' in incoming()) || isValidId(incoming().activeInviteCode)) &&
-              !('linkedUid' in incoming() && incoming().linkedUid != existing().get('linkedUid', '')) &&
-              !('linkedEmail' in incoming() && incoming().linkedEmail != existing().get('linkedEmail', ''))) ||
+              (!('pendingEmail' in data) || (data.pendingEmail is string && data.pendingEmail.size() >= 3 && data.pendingEmail.size() <= 150)) &&
+              (!('activeInviteCode' in data) || isValidId(data.activeInviteCode)) &&
+              !('linkedUid' in data && data.linkedUid != prev.get('linkedUid', '')) &&
+              !('linkedEmail' in data && data.linkedEmail != prev.get('linkedEmail', ''))) ||
              (changed.hasOnly([
                 'contactName', 'contactMobile', 'contactMobileNormalized',
                 'contactEmail', 'contactEmailNormalized', 'relationshipLabel',
                 'linkedEmployeeId', 'ownerDisplayName', 'updatedAt'
               ]) &&
-              isValidLedgerRelationshipMeta(incoming()));
+              isValidLedgerRelationshipMeta(data));
     }
 
     function canRecipientAcceptInviteCode(relationshipId) {
-      let code = existing().get('activeInviteCode', '');
+      let code = resource.data.get('activeInviteCode', '');
+      let path = /databases/$(database)/documents/ledger_invites/$(code);
+      let inv = get(path).data;
+      let invAfter = getAfter(path).data;
       return code is string && isValidId(code) &&
-             (!('linkedEmail' in incoming()) || (hasVerifiedEmail() && incoming().linkedEmail == request.auth.token.email.lower())) &&
-             get(/databases/$(database)/documents/ledger_invites/$(code)).data.status == 'OPEN' &&
-             get(/databases/$(database)/documents/ledger_invites/$(code)).data.relationshipId == relationshipId &&
-             get(/databases/$(database)/documents/ledger_invites/$(code)).data.expiresAt > request.time &&
-             getAfter(/databases/$(database)/documents/ledger_invites/$(code)).data.status == 'CLAIMED' &&
-             getAfter(/databases/$(database)/documents/ledger_invites/$(code)).data.claimedByUid == request.auth.uid;
+             (!('linkedEmail' in request.resource.data) || (hasVerifiedEmail() && request.resource.data.linkedEmail == request.auth.token.email.lower())) &&
+             inv.status == 'OPEN' &&
+             inv.relationshipId == relationshipId &&
+             inv.expiresAt > request.time &&
+             invAfter.status == 'CLAIMED' &&
+             invAfter.claimedByUid == request.auth.uid;
     }
 
     function canRecipientUpdateLedger(relationshipId, changed) {
@@ -1001,6 +1039,7 @@ service cloud.firestore {
                          exists(/databases/$(database)/documents/users/$(request.auth.uid)/companies/$(incoming().companyId))
                        );
 
+      allow update: if canOwnerLinkCompanyEmployee(relationshipId);
       allow update: if canUpdateLedgerRelationship(relationshipId);
 
       // Only allow removing an unlinked empty contact with zero financial history.

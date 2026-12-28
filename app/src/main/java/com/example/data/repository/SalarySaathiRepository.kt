@@ -12,6 +12,7 @@ import com.example.data.model.LedgerEntry
 import com.example.data.model.LedgerEntryType
 import com.example.data.model.LedgerRelationship
 import com.example.data.model.LedgerScopeType
+import com.example.data.model.LedgerShareStatus
 import com.example.data.model.NotificationPreferences
 import com.example.data.model.PayrollAdjustment
 import com.example.data.model.PayrollAdjustmentStatus
@@ -899,6 +900,29 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
 
       writeManagerUids(docsToSync, updatedManagers)
 
+      val candidateMobiles = listOf(resolvedEmp.mobile, request.requesterPhone)
+        .map { LedgerCalculator.normalizeMobile(it) }
+        .filter { it.length >= 7 }
+        .toSet()
+      val isMobileUnique = if (candidateMobiles.isEmpty()) {
+        true
+      } else {
+        val allEmps = runCatching {
+          employeesCol(ownerUid, company.id).get(Source.SERVER).await().toObjects(Employee::class.java)
+        }.getOrDefault(emptyList())
+        allEmps.none { emp -> emp.id != empId && LedgerCalculator.normalizeMobile(emp.mobile) in candidateMobiles }
+      }
+      syncCompanyLedgerForEmployee(
+        ownerUid = ownerUid,
+        companyId = company.id,
+        employeeId = empId,
+        employeeMobile = resolvedEmp.mobile,
+        staffUid = request.requesterUid,
+        staffEmail = request.requesterEmail,
+        fallbackMobile = request.requesterPhone,
+        isMobileUniqueAmongEmployees = isMobileUnique,
+      )
+
       empId
     } catch (e: CancellationException) {
       throw e
@@ -962,6 +986,135 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
         if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
         handleFirestoreError(e, OperationType.UPDATE, col.path)
       }
+    }
+  }
+
+  /**
+   * Connects the owner's COMPANY-scoped ledger relationships belonging to [employeeId] to the
+   * approved employee's login ([staffUid]) so they can view their give-and-take ledger from
+   * their own account. Safe to run repeatedly; never touches PERSONAL ledgers.
+   */
+  suspend fun syncCompanyLedgerForEmployee(
+    ownerUid: String,
+    companyId: String,
+    employeeId: String,
+    employeeMobile: String,
+    staffUid: String,
+    staffEmail: String? = null,
+    fallbackMobile: String? = null,
+    isMobileUniqueAmongEmployees: Boolean = true,
+  ): Int {
+    if (ownerUid.isBlank() || companyId.isBlank() || employeeId.isBlank() || staffUid.isBlank()) return 0
+    return try {
+      val snap = db.collection("ledger_relationships")
+        .whereEqualTo("ownerUid", ownerUid)
+        .whereEqualTo("scopeType", LedgerScopeType.COMPANY.name)
+        .whereEqualTo("companyId", companyId)
+        .get(Source.SERVER)
+        .await()
+      val relationships = snap.toObjects(LedgerRelationship::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+      val matches = LedgerCalculator.findCompanyLedgerMatchesForEmployee(
+        relationships = relationships,
+        companyId = companyId,
+        ownerUid = ownerUid,
+        employeeId = employeeId,
+        employeeMobile = employeeMobile,
+        fallbackMobile = fallbackMobile,
+        isMobileUniqueAmongEmployees = isMobileUniqueAmongEmployees,
+      )
+      val normEmail = LedgerCalculator.normalizeEmail(staffEmail)
+      var updatedCount = 0
+      val actorName = currentActorDisplayName()
+      for (rel in matches) {
+        val alreadyLinked =
+          rel.shareStatus == LedgerShareStatus.CONNECTED.name &&
+            rel.linkedUid == staffUid &&
+            rel.linkedEmployeeId == employeeId
+        if (alreadyLinked) continue
+        val updates = mutableMapOf<String, Any>(
+          "shareStatus" to LedgerShareStatus.CONNECTED.name,
+          "linkedUid" to staffUid,
+          "linkedEmployeeId" to employeeId,
+          "linkedAt" to FieldValue.serverTimestamp(),
+          "pendingEmail" to FieldValue.delete(),
+          "activeInviteCode" to FieldValue.delete(),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        )
+        if (normEmail != null) {
+          updates["linkedEmail"] = normEmail
+        } else {
+          updates["linkedEmail"] = FieldValue.delete()
+        }
+        val relRef = db.collection("ledger_relationships").document(rel.id)
+        val auditRef = relRef.collection("audit_events").document()
+        val batch = db.batch()
+        batch.update(relRef, updates)
+        batch.set(
+          auditRef,
+          LedgerAuditEvent(
+            relationshipId = rel.id,
+            actorUid = ownerUid,
+            actorName = actorName,
+            action = "EMPLOYEE_LINKED",
+            summary = "Linked ${rel.contactName} to their approved company account",
+          ).toCreateMap(),
+        )
+        batch.commit().await()
+        updatedCount++
+      }
+      updatedCount
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      // Live rules may lag behind client builds; linking must never block approval or workspace sync.
+      handleFirestoreError(e, OperationType.UPDATE, "ledger_relationships")
+      0
+    }
+  }
+
+  /** Revokes COMPANY-scoped ledger access when a member is removed from the company. */
+  private suspend fun revokeCompanyLedgerForMember(ownerUid: String, companyId: String, staffUid: String) {
+    if (ownerUid.isBlank() || companyId.isBlank() || staffUid.isBlank()) return
+    try {
+      val snap = db.collection("ledger_relationships")
+        .whereEqualTo("ownerUid", ownerUid)
+        .whereEqualTo("scopeType", LedgerScopeType.COMPANY.name)
+        .whereEqualTo("companyId", companyId)
+        .whereEqualTo("linkedUid", staffUid)
+        .get(Source.SERVER)
+        .await()
+      val actorName = currentActorDisplayName()
+      for (doc in snap.documents) {
+        val auditRef = doc.reference.collection("audit_events").document()
+        val batch = db.batch()
+        batch.update(
+          doc.reference,
+          mapOf(
+            "shareStatus" to LedgerShareStatus.REVOKED.name,
+            "linkedUid" to FieldValue.delete(),
+            "linkedEmail" to FieldValue.delete(),
+            "linkedAt" to FieldValue.delete(),
+            "pendingEmail" to FieldValue.delete(),
+            "activeInviteCode" to FieldValue.delete(),
+            "updatedAt" to FieldValue.serverTimestamp(),
+          ),
+        )
+        batch.set(
+          auditRef,
+          LedgerAuditEvent(
+            relationshipId = doc.id,
+            actorUid = ownerUid,
+            actorName = actorName,
+            action = "EMPLOYEE_UNLINKED",
+            summary = "Removed company ledger access after staff access ended",
+          ).toCreateMap(),
+        )
+        batch.commit().await()
+      }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      handleFirestoreError(e, OperationType.UPDATE, "ledger_relationships")
     }
   }
 
@@ -1043,6 +1196,9 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
         ).toCreateMap(uid, company.id)
       )
       batch.commit().await()
+      if (newRole == null) {
+        revokeCompanyLedgerForMember(uid, company.id, staffUid)
+      }
       if (membershipSnap?.exists() == true) {
         NotificationWebhookClient.notifyAsync(
           ownerUid = uid,
@@ -1241,6 +1397,17 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
             "UPDATE_EMPLOYEE",
             "Updated profile/salary for ${employee.name} (${employee.employeeCode})"
           )
+          val linkedStaffUid = employee.staffUid?.takeIf { it.isNotBlank() }
+          if (linkedStaffUid != null) {
+            syncCompanyLedgerForEmployee(
+              ownerUid = uid,
+              companyId = companyId,
+              employeeId = docRef.id,
+              employeeMobile = employee.mobile,
+              staffUid = linkedStaffUid,
+              isMobileUniqueAmongEmployees = false,
+            )
+          }
         }
         docRef.id
       } catch (e: CancellationException) {
@@ -1351,6 +1518,9 @@ class SalarySaathiRepository(private val db: FirebaseFirestore) {
           ).toCreateMap(uid, company.id)
         )
         finalBatch.commit().await()
+      }
+      if (staffUid != null) {
+        revokeCompanyLedgerForMember(uid, company.id, staffUid)
       }
       if (staffUid != null && membershipSnap?.exists() == true) {
         NotificationWebhookClient.notifyAsync(

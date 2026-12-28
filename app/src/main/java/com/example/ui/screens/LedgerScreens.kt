@@ -105,6 +105,19 @@ private enum class LedgerTabFilter {
   SHARED,
 }
 
+private fun LedgerRelationship.isAllowedForViewer(
+  currentUserId: String,
+  companyId: String?,
+  sharedLedgerEnabled: Boolean,
+): Boolean =
+  sharedLedgerEnabled ||
+    ownerUid == currentUserId ||
+    (scopeType == LedgerScopeType.COMPANY.name &&
+      !companyId.isNullOrBlank() &&
+      this.companyId == companyId &&
+      linkedUid == currentUserId &&
+      shareStatus == LedgerShareStatus.CONNECTED.name)
+
 /**
  * Shared Personal & Business Ledger hub.
  * Embeddable inside the Owner's Finance tab (embedded = true) or opened full-screen for
@@ -130,9 +143,9 @@ fun SharedLedgerHub(
   val inviteLookup by ledgerViewModel.inviteLookup.collectAsStateWithLifecycle()
   val inviteLookupError by ledgerViewModel.inviteLookupError.collectAsStateWithLifecycle()
 
-  val availableTabs = remember(isCompanyOwner, companyId, sharedLedgerEnabled) {
+  val availableTabs = remember(companyId, sharedLedgerEnabled) {
     buildList {
-      if (isCompanyOwner && !companyId.isNullOrBlank()) add(LedgerTabFilter.COMPANY)
+      if (!companyId.isNullOrBlank()) add(LedgerTabFilter.COMPANY)
       add(LedgerTabFilter.PERSONAL)
       if (sharedLedgerEnabled) add(LedgerTabFilter.SHARED)
     }
@@ -152,8 +165,9 @@ fun SharedLedgerHub(
   LaunchedEffect(companyId) {
     ledgerViewModel.setCompanyContext(companyId)
   }
-  LaunchedEffect(sharedLedgerEnabled, uiState.selectedRelationship?.id) {
-    if (!sharedLedgerEnabled && uiState.selectedRelationship != null && uiState.selectedRelationship?.ownerUid != currentUserId) {
+  LaunchedEffect(sharedLedgerEnabled, companyId, uiState.selectedRelationship?.id) {
+    val current = uiState.selectedRelationship
+    if (current != null && !current.isAllowedForViewer(currentUserId, companyId, sharedLedgerEnabled)) {
       ledgerViewModel.selectRelationship(null)
     }
   }
@@ -168,7 +182,7 @@ fun SharedLedgerHub(
   var disconnectTarget by remember { mutableStateOf<LedgerRelationship?>(null) }
 
   val selectedRel = uiState.selectedRelationship?.takeIf {
-    sharedLedgerEnabled || it.ownerUid == currentUserId
+    it.isAllowedForViewer(currentUserId, companyId, sharedLedgerEnabled)
   }
 
   // Intercept hardware Back cleanly: close open contact detail first, then full-screen hub.
@@ -186,18 +200,22 @@ fun SharedLedgerHub(
   val connectedMsg = stringResource(R.string.ledger_connected_msg)
   val disconnectedMsg = stringResource(R.string.ledger_disconnected_msg)
 
-  val relationshipsForTab = remember(uiState, activeTab, companyId) {
+  val relationshipsForTab = remember(uiState, activeTab, companyId, isCompanyOwner) {
     when (activeTab) {
-      LedgerTabFilter.COMPANY -> uiState.companyRelationships(companyId)
+      LedgerTabFilter.COMPANY -> {
+        if (isCompanyOwner) uiState.companyRelationships(companyId)
+        else uiState.sharedCompanyRelationships(companyId)
+      }
       LedgerTabFilter.PERSONAL -> uiState.personalRelationships
-      LedgerTabFilter.SHARED -> uiState.sharedWithMe
+      LedgerTabFilter.SHARED -> uiState.sharedPersonalRelationships(companyId)
     }
   }
-  val filteredList = remember(relationshipsForTab, searchQuery, activeTab) {
+  val filteredList = remember(relationshipsForTab, searchQuery, activeTab, isCompanyOwner) {
     val q = searchQuery.trim().lowercase(Locale.ROOT)
     if (q.isEmpty()) relationshipsForTab
     else relationshipsForTab.filter { rel ->
-      val title = if (activeTab == LedgerTabFilter.SHARED) rel.ownerDisplayName else rel.contactName
+      val isViewingOther = activeTab == LedgerTabFilter.SHARED || (activeTab == LedgerTabFilter.COMPANY && !isCompanyOwner)
+      val title = if (isViewingOther) rel.ownerDisplayName else rel.contactName
       title.lowercase(Locale.ROOT).contains(q) ||
         rel.contactMobile.lowercase(Locale.ROOT).contains(q) ||
         rel.contactEmail.orEmpty().lowercase(Locale.ROOT).contains(q)
@@ -234,6 +252,7 @@ fun SharedLedgerHub(
             filteredList = filteredList,
             activeSummary = activeSummary,
             currentUserId = currentUserId,
+            isCompanyOwner = isCompanyOwner,
             sharedLedgerEnabled = sharedLedgerEnabled,
             searchQuery = searchQuery,
             onSearchChange = { searchQuery = it },
@@ -323,6 +342,7 @@ fun SharedLedgerHub(
         filteredList = filteredList,
         activeSummary = activeSummary,
         currentUserId = currentUserId,
+        isCompanyOwner = isCompanyOwner,
         sharedLedgerEnabled = sharedLedgerEnabled,
         searchQuery = searchQuery,
         onSearchChange = { searchQuery = it },
@@ -363,6 +383,9 @@ fun SharedLedgerHub(
       companyEmployees = if (scope == LedgerScopeType.COMPANY) companyEmployees else emptyList(),
       isBusy = isBusy,
       onSave = { name, mobile, email, label, empId, done ->
+        val matchedEmp = if (scope == LedgerScopeType.COMPANY && !empId.isNullOrBlank()) {
+          companyEmployees.firstOrNull { it.id == empId }
+        } else null
         ledgerViewModel.createContact(
           scopeType = scope,
           companyId = if (scope == LedgerScopeType.COMPANY) companyId else null,
@@ -372,6 +395,7 @@ fun SharedLedgerHub(
           contactEmail = email,
           relationshipLabel = label,
           linkedEmployeeId = empId,
+          linkedStaffUid = matchedEmp?.staffUid,
         ) { newId, err ->
           if (err != null) {
             done(err)
@@ -532,6 +556,7 @@ private fun LedgerHubListPane(
   filteredList: List<LedgerRelationship>,
   activeSummary: LedgerCalculator.BalanceSummary,
   currentUserId: String,
+  isCompanyOwner: Boolean,
   sharedLedgerEnabled: Boolean,
   searchQuery: String,
   onSearchChange: (String) -> Unit,
@@ -665,10 +690,13 @@ private fun LedgerHubListPane(
         )
       }
 
+      val canAddInActiveTab = activeTab == LedgerTabFilter.PERSONAL || (activeTab == LedgerTabFilter.COMPANY && isCompanyOwner)
       if (activeTab == LedgerTabFilter.COMPANY) {
         item(key = "company_payroll_note") {
           Text(
-            text = stringResource(R.string.ledger_company_payroll_note),
+            text = stringResource(
+              if (isCompanyOwner) R.string.ledger_company_payroll_note else R.string.ledger_company_staff_note,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -676,37 +704,39 @@ private fun LedgerHubListPane(
         }
       }
 
-      item(key = "actions_row") {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          if (activeTab != LedgerTabFilter.SHARED) {
-            Button(
-              onClick = onAddContact,
-              shape = RoundedCornerShape(12.dp),
-              modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 48.dp)
-                .testTag("ledger_add_contact_button"),
-            ) {
-              Icon(Icons.Outlined.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(Modifier.width(6.dp))
-              Text(stringResource(R.string.ledger_add_contact), maxLines = 1, overflow = TextOverflow.Ellipsis)
+      if (canAddInActiveTab || sharedLedgerEnabled) {
+        item(key = "actions_row") {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            if (canAddInActiveTab) {
+              Button(
+                onClick = onAddContact,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("ledger_add_contact_button"),
+              ) {
+                Icon(Icons.Outlined.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ledger_add_contact), maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
             }
-          }
-          if (sharedLedgerEnabled) {
-            OutlinedButton(
-              onClick = onJoinByCode,
-              shape = RoundedCornerShape(12.dp),
-              modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 48.dp)
-                .testTag("ledger_join_code_button"),
-            ) {
-              Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(Modifier.width(6.dp))
-              Text(stringResource(R.string.ledger_join_code), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sharedLedgerEnabled) {
+              OutlinedButton(
+                onClick = onJoinByCode,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                  .weight(1f)
+                  .heightIn(min = 48.dp)
+                  .testTag("ledger_join_code_button"),
+              ) {
+                Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.ledger_join_code), maxLines = 1, overflow = TextOverflow.Ellipsis)
+              }
             }
           }
         }
@@ -741,24 +771,29 @@ private fun LedgerHubListPane(
         }
       } else if (filteredList.isEmpty()) {
         item(key = "empty_state") {
+          val isStaffCompanyEmpty = activeTab == LedgerTabFilter.COMPANY && !isCompanyOwner
           MinimalEmptyState(
             icon = Icons.Outlined.AccountBalanceWallet,
-            title = if (activeTab == LedgerTabFilter.SHARED) {
-              stringResource(R.string.ledger_shared_empty_title)
-            } else {
-              stringResource(R.string.ledger_empty_title)
+            title = when {
+              isStaffCompanyEmpty -> stringResource(R.string.ledger_company_staff_empty_title)
+              activeTab == LedgerTabFilter.SHARED -> stringResource(R.string.ledger_shared_empty_title)
+              else -> stringResource(R.string.ledger_empty_title)
             },
-            subtitle = if (activeTab == LedgerTabFilter.SHARED) {
-              stringResource(R.string.ledger_shared_empty_body)
-            } else {
-              stringResource(R.string.ledger_empty_body)
+            subtitle = when {
+              isStaffCompanyEmpty -> stringResource(R.string.ledger_company_staff_empty_body)
+              activeTab == LedgerTabFilter.SHARED -> stringResource(R.string.ledger_shared_empty_body)
+              else -> stringResource(R.string.ledger_empty_body)
             },
-            actionLabel = if (activeTab == LedgerTabFilter.SHARED) {
-              stringResource(R.string.ledger_join_code)
-            } else {
-              stringResource(R.string.ledger_add_contact)
+            actionLabel = when {
+              isStaffCompanyEmpty -> null
+              activeTab == LedgerTabFilter.SHARED -> stringResource(R.string.ledger_join_code)
+              else -> stringResource(R.string.ledger_add_contact)
             },
-            onAction = if (activeTab == LedgerTabFilter.SHARED) onJoinByCode else onAddContact,
+            onAction = when {
+              isStaffCompanyEmpty -> null
+              activeTab == LedgerTabFilter.SHARED -> onJoinByCode
+              else -> onAddContact
+            },
           )
         }
       } else {
@@ -861,7 +896,10 @@ private fun LedgerContactRow(
       relationship.contactMobile.takeIf { it.isNotBlank() },
     ).joinToString(" • ")
   } else {
-    stringResource(R.string.ledger_scope_shared)
+    stringResource(
+      if (relationship.scopeType == LedgerScopeType.COMPANY.name) R.string.ledger_scope_company
+      else R.string.ledger_scope_shared,
+    )
   }
   val pillTone = when (summary.direction) {
     LedgerCalculator.BalanceDirection.RECEIVABLE -> PillTone.SUCCESS
@@ -1045,7 +1083,10 @@ private fun LedgerDetailView(
           )
         } else {
           Text(
-            stringResource(R.string.ledger_readonly_note),
+            stringResource(
+              if (relationship.scopeType == LedgerScopeType.COMPANY.name) R.string.ledger_company_staff_readonly_note
+              else R.string.ledger_readonly_note,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -1058,7 +1099,7 @@ private fun LedgerDetailView(
             Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.ledger_share))
           }
         }
-      } else {
+      } else if (relationship.scopeType != LedgerScopeType.COMPANY.name) {
         IconButton(onClick = onDisconnect, modifier = Modifier.testTag("ledger_disconnect_button")) {
           Icon(
             Icons.Outlined.LinkOff,

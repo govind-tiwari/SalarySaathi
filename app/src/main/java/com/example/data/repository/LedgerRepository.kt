@@ -322,6 +322,8 @@ class LedgerRepository(
     contactEmail: String?,
     relationshipLabel: LedgerRelationshipLabel,
     linkedEmployeeId: String? = null,
+    linkedStaffUid: String? = null,
+    linkedStaffEmail: String? = null,
   ): Result<String> = runSafely(OperationType.CREATE, relationshipsCol.path) {
     val uid = requireUserId()
     val cleanName = contactName.trim()
@@ -338,6 +340,7 @@ class LedgerRepository(
     }
 
     val relRef = relationshipsCol.document()
+    val cleanEmpId = linkedEmployeeId?.takeIf { it.isNotBlank() }
     val model = LedgerRelationship(
       id = relRef.id,
       ownerUid = uid,
@@ -350,7 +353,7 @@ class LedgerRepository(
       contactEmail = cleanEmail,
       contactEmailNormalized = LedgerCalculator.normalizeEmail(cleanEmail),
       relationshipLabel = relationshipLabel.name,
-      linkedEmployeeId = linkedEmployeeId?.takeIf { it.isNotBlank() },
+      linkedEmployeeId = cleanEmpId,
       shareStatus = LedgerShareStatus.PRIVATE.name,
     )
     val auditRef = auditCol(relRef.id).document()
@@ -367,6 +370,38 @@ class LedgerRepository(
       ).toCreateMap(),
     )
     batch.commit().await()
+
+    val cleanStaffUid = linkedStaffUid?.takeIf { it.isNotBlank() }
+    if (scopeType == LedgerScopeType.COMPANY && !companyId.isNullOrBlank() && cleanEmpId != null && cleanStaffUid != null) {
+      runCatching {
+        val updates = mutableMapOf<String, Any>(
+          "shareStatus" to LedgerShareStatus.CONNECTED.name,
+          "linkedUid" to cleanStaffUid,
+          "linkedEmployeeId" to cleanEmpId,
+          "linkedAt" to FieldValue.serverTimestamp(),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        )
+        LedgerCalculator.normalizeEmail(linkedStaffEmail)?.let { updates["linkedEmail"] = it }
+        val linkAuditRef = auditCol(relRef.id).document()
+        val linkBatch = db.batch()
+        linkBatch.update(relRef, updates)
+        linkBatch.set(
+          linkAuditRef,
+          LedgerAuditEvent(
+            relationshipId = relRef.id,
+            actorUid = uid,
+            actorName = currentDisplayName(),
+            action = "EMPLOYEE_LINKED",
+            summary = "Linked $cleanName to their approved company account",
+          ).toCreateMap(),
+        )
+        linkBatch.commit().await()
+      }.onFailure { err ->
+        if (err is CancellationException) throw err
+        handleFirestoreError(err, OperationType.UPDATE, relRef.path)
+      }
+    }
+
     NotificationWebhookClient.notifyLedgerAsync(relRef.id, auditRef.id)
     relRef.id
   }

@@ -903,7 +903,7 @@ private fun AuthenticatedWorkspace(
                     companyId = company?.id,
                     companyName = company?.name,
                     companyEmployees = if (company != null && role == WorkspaceRole.OWNER) data.employees else emptyList(),
-                    defaultToPersonal = true,
+                    defaultToPersonal = company == null || role == WorkspaceRole.OWNER,
                     sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
                     onBack = { showPersonalLedger = false },
                     onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },

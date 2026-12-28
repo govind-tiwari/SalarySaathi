@@ -30,6 +30,7 @@ import com.example.data.model.PaymentTransaction
 import com.example.data.model.AppNotification
 import com.example.data.model.FeaturePreferences
 import com.example.data.model.LedgerRelationship
+import com.example.data.model.LedgerShareStatus
 import com.example.data.model.NotificationPreferences
 import com.example.data.model.PayrollAdjustment
 import com.example.domain.RangeDayPlan
@@ -49,6 +50,7 @@ import com.example.data.model.formatInr
 import com.example.data.model.monthLabel
 import com.example.data.repository.SalarySaathiRepository
 import com.example.domain.FormValidators
+import com.example.domain.LedgerCalculator
 import com.example.domain.PayrollAdjustments
 import com.example.domain.PayrollEngine
 import com.example.domain.hasReceivedSalaryPayment
@@ -664,7 +666,10 @@ class SalarySaathiViewModel(
           selectedAttendanceDate = attDate,
         )
       }
-        .onEach { applyReceivedSalaries(it) }
+        .onEach {
+          applyReceivedSalaries(it)
+          syncCompanyLedgerLinksIfNeeded(it)
+        }
         .map<CompanyWorkspaceData, UiState<CompanyWorkspaceData>> { UiState.Success(it) }
         .onStart { emit(UiState.Loading) }
         .catch { error ->
@@ -752,7 +757,57 @@ class SalarySaathiViewModel(
   /** Received salary payments that this app has already handled, by ledger entry. */
   private val handledSalaryPayments = mutableSetOf<String>()
   private val askedSalaryPayments = mutableSetOf<String>()
+  private val syncedCompanyLedgerLinks = mutableSetOf<String>()
   private var salaryRetriesLeft = 20
+
+  /** Backfills COMPANY ledger links for already-approved staff once per session so they can see their ledger immediately. */
+  private fun syncCompanyLedgerLinksIfNeeded(data: CompanyWorkspaceData) {
+    val company = data.selectedCompany ?: return
+    if (data.myRole != WorkspaceRole.OWNER || !data.employeesLoaded) return
+    if (FirebaseAuth.getInstance().currentUser?.uid != currentUserId) return
+    if (data.companyLedgerRelationships.isEmpty() || data.employees.isEmpty()) return
+
+    val mobileCounts = data.employees
+      .map { LedgerCalculator.normalizeMobile(it.mobile) }
+      .filter { it.length >= 7 }
+      .groupingBy { it }
+      .eachCount()
+    val memberEmailByUid = data.members.associate { it.memberUid to it.email }
+
+    for (emp in data.employees) {
+      val staffUid = emp.staffUid?.takeIf { it.isNotBlank() } ?: continue
+      val normMobile = LedgerCalculator.normalizeMobile(emp.mobile)
+      val isMobileUnique = normMobile.length < 7 || (mobileCounts[normMobile] ?: 0) <= 1
+      val matches = LedgerCalculator.findCompanyLedgerMatchesForEmployee(
+        relationships = data.companyLedgerRelationships,
+        companyId = company.id,
+        ownerUid = currentUserId,
+        employeeId = emp.id,
+        employeeMobile = emp.mobile,
+        isMobileUniqueAmongEmployees = isMobileUnique,
+      )
+      val needsLink = matches.filter { rel ->
+        rel.shareStatus != LedgerShareStatus.CONNECTED.name ||
+          rel.linkedUid != staffUid ||
+          rel.linkedEmployeeId != emp.id
+      }
+      if (needsLink.isEmpty()) continue
+      val syncKey = "${company.id}:${emp.id}:$staffUid:${needsLink.joinToString(",") { it.id }}"
+      if (!syncedCompanyLedgerLinks.add(syncKey)) continue
+      val staffEmail = memberEmailByUid[staffUid]
+      viewModelScope.launch {
+        repository.syncCompanyLedgerForEmployee(
+          ownerUid = currentUserId,
+          companyId = company.id,
+          employeeId = emp.id,
+          employeeMobile = emp.mobile,
+          staffUid = staffUid,
+          staffEmail = staffEmail,
+          isMobileUniqueAmongEmployees = isMobileUnique,
+        )
+      }
+    }
+  }
 
   /** Finishes salary payments that the server received while this app was closed. */
   private fun applyReceivedSalaries(data: CompanyWorkspaceData) {

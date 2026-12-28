@@ -337,4 +337,44 @@ class LedgerCalculatorTest {
     val totals = LedgerCalculator.calculateTotalsFromEntries(all)
     assertEquals(50_000L, totals.netPaise)
   }
+
+  @Test
+  fun findCompanyLedgerMatchesForEmployee_matchesExplicitOrUniqueMobileOnly() {
+    val explicit = relationship(50_000L, 0L, mobile = "9000000001")
+      .copy(id = "rel_explicit", companyId = "comp_1", linkedEmployeeId = "emp_1")
+    val byMobile = relationship(20_000L, 0L, mobile = "+91 98765 43210")
+      .copy(id = "rel_mobile", companyId = "comp_1", linkedEmployeeId = null)
+    val byFallbackMobile = relationship(10_000L, 0L, mobile = "9111122222")
+      .copy(id = "rel_fallback", companyId = "comp_1", linkedEmployeeId = null)
+    val otherEmployee = relationship(15_000L, 0L, mobile = "9876543210")
+      .copy(id = "rel_other_emp", companyId = "comp_1", linkedEmployeeId = "emp_2")
+    val personalSameMobile = relationship(30_000L, 0L, mobile = "9876543210")
+      .copy(id = "rel_personal", scopeType = LedgerScopeType.PERSONAL.name, companyId = null, linkedEmployeeId = null)
+    val otherCompanySameMobile = relationship(40_000L, 0L, mobile = "9876543210")
+      .copy(id = "rel_other_co", companyId = "comp_2", linkedEmployeeId = null)
+    val all = listOf(explicit, byMobile, byFallbackMobile, otherEmployee, personalSameMobile, otherCompanySameMobile)
+
+    val uniqueMatches = LedgerCalculator.findCompanyLedgerMatchesForEmployee(
+      relationships = all,
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+      employeeMobile = "9876543210",
+      fallbackMobile = "9111122222",
+      isMobileUniqueAmongEmployees = true,
+    ).map { it.id }.toSet()
+    assertEquals(setOf("rel_explicit", "rel_mobile", "rel_fallback"), uniqueMatches)
+
+    // When mobile is duplicated across multiple employees, only explicit linkedEmployeeId matches.
+    val ambiguousMatches = LedgerCalculator.findCompanyLedgerMatchesForEmployee(
+      relationships = all,
+      companyId = "comp_1",
+      ownerUid = "owner_1",
+      employeeId = "emp_1",
+      employeeMobile = "9876543210",
+      fallbackMobile = "9111122222",
+      isMobileUniqueAmongEmployees = false,
+    ).map { it.id }.toSet()
+    assertEquals(setOf("rel_explicit"), ambiguousMatches)
+  }
 }

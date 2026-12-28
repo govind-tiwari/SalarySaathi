@@ -41,6 +41,14 @@ data class LedgerUiState(
     if (companyId.isNullOrBlank()) emptyList()
     else ownedRelationships.filter { it.scopeType == LedgerScopeType.COMPANY.name && it.companyId == companyId }
 
+  fun sharedCompanyRelationships(companyId: String?): List<LedgerRelationship> =
+    if (companyId.isNullOrBlank()) emptyList()
+    else sharedWithMe.filter { it.scopeType == LedgerScopeType.COMPANY.name && it.companyId == companyId }
+
+  fun sharedPersonalRelationships(companyId: String?): List<LedgerRelationship> =
+    if (companyId.isNullOrBlank()) sharedWithMe
+    else sharedWithMe.filterNot { it.scopeType == LedgerScopeType.COMPANY.name && it.companyId == companyId }
+
   val personalRelationships: List<LedgerRelationship>
     get() = ownedRelationships.filter { it.scopeType == LedgerScopeType.PERSONAL.name }
 
@@ -191,6 +199,8 @@ class LedgerViewModel(
     contactEmail: String?,
     relationshipLabel: LedgerRelationshipLabel,
     linkedEmployeeId: String? = null,
+    linkedStaffUid: String? = null,
+    linkedStaffEmail: String? = null,
     onResult: (id: String?, error: String?) -> Unit,
   ) {
     viewModelScope.launch {
@@ -204,6 +214,8 @@ class LedgerViewModel(
         contactEmail = contactEmail,
         relationshipLabel = relationshipLabel,
         linkedEmployeeId = linkedEmployeeId,
+        linkedStaffUid = linkedStaffUid,
+        linkedStaffEmail = linkedStaffEmail,
       )
       _isBusy.value = false
       res.onSuccess { onResult(it, null) }

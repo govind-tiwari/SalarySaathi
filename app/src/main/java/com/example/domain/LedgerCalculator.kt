@@ -301,6 +301,46 @@ object LedgerCalculator {
     )
   }
 
+  /**
+   * Finds COMPANY-scoped ledger relationships owned by the company that belong to [employeeId]
+   * so the approved employee can view their give-and-take ledger from their own login.
+   *
+   * Matches explicit [LedgerRelationship.linkedEmployeeId] == [employeeId], or an unlinked
+   * COMPANY contact whose normalized mobile uniquely matches [employeeMobile] / [fallbackMobile]
+   * (length >= 7). Never matches PERSONAL ledgers or ambiguous duplicate phone numbers.
+   */
+  fun findCompanyLedgerMatchesForEmployee(
+    relationships: List<LedgerRelationship>,
+    companyId: String,
+    ownerUid: String,
+    employeeId: String,
+    employeeMobile: String,
+    fallbackMobile: String? = null,
+    isMobileUniqueAmongEmployees: Boolean = true,
+  ): List<LedgerRelationship> {
+    if (companyId.isBlank() || employeeId.isBlank()) return emptyList()
+    val candidateMobiles = if (isMobileUniqueAmongEmployees) {
+      listOfNotNull(employeeMobile, fallbackMobile)
+        .map { normalizeMobile(it) }
+        .filter { it.length >= 7 }
+        .toSet()
+    } else {
+      emptySet()
+    }
+    return relationships.filter { rel ->
+      rel.id.isNotBlank() &&
+        rel.scopeType == com.example.data.model.LedgerScopeType.COMPANY.name &&
+        rel.companyId == companyId &&
+        (ownerUid.isBlank() || rel.ownerUid == ownerUid) &&
+        (
+          rel.linkedEmployeeId == employeeId ||
+            (rel.linkedEmployeeId.isNullOrBlank() &&
+              candidateMobiles.isNotEmpty() &&
+              rel.contactMobileNormalized in candidateMobiles)
+          )
+    }
+  }
+
   /** Aggregates totals across multiple relationships from the active viewer's perspective. */
   fun aggregateBalances(items: List<Pair<LedgerRelationship, Boolean>>): BalanceSummary {
     var totalReceivable = 0L

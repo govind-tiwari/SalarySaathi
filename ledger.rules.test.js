@@ -463,3 +463,116 @@ test("7. feature preferences strict schema & payroll ledgerSettlement locking", 
     updatedAt: past(),
   }));
 });
+
+test("8. owner can link COMPANY ledger to active company member matching employeeId; PERSONAL and invalid links denied", async () => {
+  await seedCompany("owner1", "comp1");
+  const createdAt = past(20000);
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await db.doc("users/owner1/companies/comp1/members/staff1").set({
+      memberUid: "staff1",
+      userId: "owner1",
+      companyId: "comp1",
+      role: "STAFF",
+      status: "ACTIVE",
+      employeeId: "emp1",
+      displayName: "Ramesh",
+      email: "ramesh@example.com",
+    });
+    await db.doc("ledger_relationships/rel_co").set(
+      makeRelData({ scopeType: "COMPANY", companyId: "comp1", relationshipLabel: "EMPLOYEE", createdAt, updatedAt: createdAt })
+    );
+    await db.doc("ledger_relationships/rel_co/entries/e1").set({
+      relationshipId: "rel_co",
+      ownerUid: "owner1",
+      entryType: "ENTRY",
+      direction: "GIVEN",
+      amountPaise: 60000,
+      categoryId: "advance",
+      categoryName: "Advance",
+      date: "2026-12-25",
+      createdByUid: "owner1",
+      createdByName: "Acme Co",
+      createdAt,
+    });
+    await db.doc("ledger_relationships/rel_personal").set(
+      makeRelData({ scopeType: "PERSONAL", createdAt, updatedAt: createdAt })
+    );
+  });
+
+  const owner = testEnv.authenticatedContext("owner1", { email: "o@example.com", email_verified: true }).firestore();
+  const staff = testEnv.authenticatedContext("staff1", { email: "ramesh@example.com", email_verified: true }).firestore();
+
+  // Before linking, staff cannot read COMPANY ledger or entries
+  await assertFails(staff.doc("ledger_relationships/rel_co").get());
+  await assertFails(staff.collection("ledger_relationships/rel_co/entries").get());
+
+  // Cannot direct-link a PERSONAL ledger without recipient consent
+  await assertFails(owner.doc("ledger_relationships/rel_personal").update({
+    shareStatus: "CONNECTED",
+    linkedUid: "staff1",
+    linkedEmployeeId: "emp1",
+    linkedAt: past(),
+    updatedAt: past(),
+  }));
+
+  // Cannot direct-link a COMPANY ledger to a non-member
+  await assertFails(owner.doc("ledger_relationships/rel_co").update({
+    shareStatus: "CONNECTED",
+    linkedUid: "stranger1",
+    linkedEmployeeId: "emp1",
+    linkedAt: past(),
+    updatedAt: past(),
+  }));
+
+  // Cannot direct-link a COMPANY ledger with mismatched employeeId
+  await assertFails(owner.doc("ledger_relationships/rel_co").update({
+    shareStatus: "CONNECTED",
+    linkedUid: "staff1",
+    linkedEmployeeId: "emp_other",
+    linkedAt: past(),
+    updatedAt: past(),
+  }));
+
+  // Valid link to ACTIVE member matching employeeId succeeds atomically with EMPLOYEE_LINKED audit event
+  const linkBatch = owner.batch();
+  linkBatch.update(owner.doc("ledger_relationships/rel_co"), {
+    shareStatus: "CONNECTED",
+    linkedUid: "staff1",
+    linkedEmail: "ramesh@example.com",
+    linkedEmployeeId: "emp1",
+    linkedAt: past(),
+    updatedAt: past(),
+  });
+  linkBatch.set(
+    owner.doc("ledger_relationships/rel_co/audit_events/aud_link"),
+    makeAuditData("rel_co", "owner1", "EMPLOYEE_LINKED", "Linked Ramesh")
+  );
+  await assertSucceeds(linkBatch.commit());
+
+  // Linked staff can list/read relationship and entries, but cannot edit/delete entries
+  assert.equal((await assertSucceeds(
+    staff.collection("ledger_relationships")
+      .where("linkedUid", "==", "staff1")
+      .where("shareStatus", "==", "CONNECTED")
+      .get()
+  )).size, 1);
+  assert.equal((await assertSucceeds(staff.collection("ledger_relationships/rel_co/entries").get())).size, 1);
+  await assertFails(staff.doc("ledger_relationships/rel_co/entries/e1").update({ amountPaise: 100 }));
+  await assertFails(staff.doc("ledger_relationships/rel_co/entries/e1").delete());
+
+  // Owner revoking access blocks staff immediately (set() models FieldValue.delete() removing linkedUid/linkedEmail/linkedAt)
+  await assertSucceeds(owner.doc("ledger_relationships/rel_co").set(
+    makeRelData({
+      scopeType: "COMPANY",
+      companyId: "comp1",
+      relationshipLabel: "EMPLOYEE",
+      linkedEmployeeId: "emp1",
+      shareStatus: "REVOKED",
+      createdAt,
+      updatedAt: past(),
+    })
+  ));
+  await assertFails(staff.collection("ledger_relationships/rel_co/entries").get());
+});
+

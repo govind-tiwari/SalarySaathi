@@ -93,6 +93,10 @@
   <string name="ledger_shared_toggle_subtitle">Turn on to share ledgers with others or accept invite codes</string>
   <string name="ledger_tools_section_title">Ledger tools</string>
   <string name="ledger_company_payroll_note">Linked employee balances settle automatically in monthly payroll.</string>
+  <string name="ledger_company_staff_note">Your company ledger balance is shown here (read-only). Only the company owner can add or reverse entries.</string>
+  <string name="ledger_company_staff_readonly_note">Company ledger — only the owner can add or reverse entries.</string>
+  <string name="ledger_company_staff_empty_title">No company ledger linked yet</string>
+  <string name="ledger_company_staff_empty_body">When your company owner links your profile in the Company Ledger, your transactions will appear here.</string>
   <string name="ledger_no_visible_entries_title">No recent transactions</string>
   <string name="ledger_no_visible_entries_body">Reversed entries are hidden from this list after 7 days. Your balance and activity log stay intact.</string>
   <string name="ledger_reversed_hidden_note">Reversed entries older than 7 days are hidden from this list.</string>
