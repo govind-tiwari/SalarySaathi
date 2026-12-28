@@ -1,6 +1,32 @@
 'use strict';
 
-const CHANNEL_ID = 'salarysaathi_events';
+const CHANNEL_IDS = {
+  PAYROLL: 'salarysaathi_payroll',
+  APPROVALS: 'salarysaathi_approvals',
+  ATTENDANCE: 'salarysaathi_attendance',
+  SECURITY: 'salarysaathi_security',
+  LEDGER: 'salarysaathi_ledger',
+  REMINDERS: 'salarysaathi_reminders',
+  EVENTS: 'salarysaathi_events',
+};
+
+const CHANNEL_ID = CHANNEL_IDS.EVENTS;
+
+function channelIdForCategory(category) {
+  switch (category) {
+    case 'PAYROLL': return CHANNEL_IDS.PAYROLL;
+    case 'EXPENSE':
+    case 'ADVANCE':
+    case 'TEAM': return CHANNEL_IDS.APPROVALS;
+    case 'ATTENDANCE': return CHANNEL_IDS.ATTENDANCE;
+    case 'SECURITY':
+    case 'PAYMENT': return CHANNEL_IDS.SECURITY;
+    case 'LEDGER': return CHANNEL_IDS.LEDGER;
+    case 'REMINDER': return CHANNEL_IDS.REMINDERS;
+    default: return CHANNEL_IDS.EVENTS;
+  }
+}
+
 const TERMINAL = new Set(['SENT', 'NO_DEVICES', 'FAILED_PERMANENT', 'FAILED', 'IN_APP_ONLY', 'MUTED_BY_PREF']);
 const INVALID_TOKEN_CODES = new Set([
   'messaging/registration-token-not-registered',
@@ -28,21 +54,37 @@ function isMutedByPreference(n, prefs) {
 
 function buildMessage(token, notificationId, n, opts = {}) {
   const data = {
-    notificationId, type: n.type, route: n.route, companyId: n.companyId,
-    ownerUid: n.ownerUid, entityId: n.entityId, periodKey: n.periodKey,
+    notificationId,
+    type: n.type,
+    category: n.category || 'GENERAL',
+    priority: n.priority || 'HIGH',
+    route: n.route,
+    companyId: n.companyId,
+    ownerUid: n.ownerUid,
+    entityId: n.entityId,
+    periodKey: n.periodKey,
   };
   for (const k of Object.keys(data)) data[k] = data[k] == null ? '' : String(data[k]);
   const bodyText = opts.hideAmounts && n.lockScreenBody ? n.lockScreenBody : (n.body || '');
+  const androidPriority = !n.priority || n.priority === 'HIGH' ? 'high' : 'normal';
   return {
     token,
     notification: { title: n.title || '', body: bodyText },
     data,
-    android: { priority: 'high', notification: { channelId: CHANNEL_ID } },
+    android: {
+      priority: androidPriority,
+      notification: {
+        channelId: channelIdForCategory(n.category),
+        tag: notificationId,
+      },
+    },
   };
 }
 
 module.exports = {
   CHANNEL_ID,
+  CHANNEL_IDS,
+  channelIdForCategory,
   TERMINAL,
   INVALID_TOKEN_CODES,
   NON_MUTABLE_TYPES,

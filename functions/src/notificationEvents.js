@@ -202,30 +202,53 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
         if (s1 === 'PENDING_MANAGER') {
           const scoped = Array.isArray(after.managerUids) && after.managerUids.length > 0 ? after.managerUids : null;
           add('EXPENSE_SUBMITTED', ['OWNER', 'MANAGERS'], 'Expense submitted',
-            `${emp} submitted an expense of ${amt}.`, 'expenses',
-            scoped ? { scopedManagerUids: scoped } : {});
+            `${emp} submitted an expense of ${amt}.`, 'expenses', {
+              ...(scoped ? { scopedManagerUids: scoped } : {}),
+              actorConfirmation: {
+                title: 'Expense submitted',
+                body: `Your expense of ${amt} was submitted for approval.`,
+              },
+            });
         } else if (s1 === 'APPROVED') {
           add('EXPENSE_RECORDED', ['STAFF'], 'Expense recorded',
-            `${emp}, an expense of ${amt} was recorded for you.`, 'expenses');
+            `${emp}, an expense of ${amt} was recorded for you.`, 'expenses', {
+              actorConfirmation: {
+                title: 'Expense recorded',
+                body: `Expense of ${amt} recorded for ${emp}.`,
+              },
+            });
         }
         break;
       }
       if (s0 === s1) break;
       if (s0 === 'PENDING_MANAGER' && s1 === 'PENDING_OWNER') {
         add('EXPENSE_FORWARDED', ['OWNER'], 'Expense forwarded',
-          `${emp}'s expense of ${amt} was forwarded for your approval.`, 'expenses');
+          `${emp}'s expense of ${amt} was forwarded for your approval.`, 'expenses', {
+            actorConfirmation: {
+              title: 'Expense forwarded',
+              body: `Forwarded ${emp}'s expense of ${amt} to the owner.`,
+            },
+          });
       } else if (s1 === 'APPROVED' && /^(PENDING_|REJECTED$)/.test(s0 || '')) {
         add('EXPENSE_APPROVED', ['STAFF'], 'Expense approved',
-          `${emp}, your expense of ${amt} was approved.`, 'expenses');
+          `${emp}, your expense of ${amt} was approved.`, 'expenses', {
+            actorConfirmation: {
+              title: 'Expense approved',
+              body: `Approved ${emp}'s expense of ${amt}.`,
+            },
+          });
       } else if (s0 === 'APPROVED' && s1 === 'REIMBURSED') {
-        // In-app audit confirmation only; SALARY_PAID already sends the push mentioning settled expenses.
         add('EXPENSE_REIMBURSED', ['STAFF'], 'Expense reimbursed',
-          `${emp}, your expense of ${amt} was settled in payroll.`, 'expenses',
-          { pushMode: 'IN_APP_ONLY' });
+          `${emp}, your expense of ${amt} was settled in payroll.`, 'expenses');
       } else if (s1 === 'REJECTED') {
         const reason = after.rejectionReason ? ` Reason: ${after.rejectionReason}` : '';
         add('EXPENSE_REJECTED', ['STAFF'], 'Expense rejected',
-          `${emp}, your expense of ${amt} was rejected.${reason}`, 'expenses');
+          `${emp}, your expense of ${amt} was rejected.${reason}`, 'expenses', {
+            actorConfirmation: {
+              title: 'Expense rejected',
+              body: `Rejected ${emp}'s expense of ${amt}.`,
+            },
+          });
       }
       break;
     }
@@ -235,10 +258,20 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       if (created) {
         if (s1 === 'PENDING_OWNER') {
           add('ADVANCE_REQUESTED', ['OWNER'], 'Advance requested',
-            `${emp} requested an advance of ${money(after.requestedAmount ?? after.amount)}.`, 'advances');
+            `${emp} requested an advance of ${money(after.requestedAmount ?? after.amount)}.`, 'advances', {
+              actorConfirmation: {
+                title: 'Advance requested',
+                body: `Your advance request of ${money(after.requestedAmount ?? after.amount)} was submitted.`,
+              },
+            });
         } else if (s1 === 'ACTIVE') {
           add('ADVANCE_RECORDED', ['STAFF'], 'Advance recorded',
-            `${emp}, an advance of ${money(after.amount)} was recorded for you.`, 'advances');
+            `${emp}, an advance of ${money(after.amount)} was recorded for you.`, 'advances', {
+              actorConfirmation: {
+                title: 'Advance recorded',
+                body: `Advance of ${money(after.amount)} recorded for ${emp}.`,
+              },
+            });
         }
         break;
       }
@@ -248,11 +281,21 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
         const lower = Number.isFinite(req) && Number(after.amount) < req
           ? ` (requested ${money(req)})` : '';
         add('ADVANCE_APPROVED', ['STAFF'], 'Advance approved',
-          `${emp}, your advance of ${money(after.amount)} was approved${lower}.`, 'advances');
+          `${emp}, your advance of ${money(after.amount)} was approved${lower}.`, 'advances', {
+            actorConfirmation: {
+              title: 'Advance approved',
+              body: `Approved ${emp}'s advance of ${money(after.amount)}.`,
+            },
+          });
       } else if (s1 === 'REJECTED') {
         add('ADVANCE_REJECTED', ['STAFF'], 'Advance rejected',
           `${emp}, your advance request of ${money(after.requestedAmount ?? after.amount)} was rejected.${reasonText(after.rejectionReason)}`,
-          'advances');
+          'advances', {
+            actorConfirmation: {
+              title: 'Advance rejected',
+              body: `Rejected ${emp}'s advance request.`,
+            },
+          });
       }
       break;
     }
@@ -265,14 +308,29 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       if (s1 === 'PENDING_APPROVAL' && (created || s0 === 'REJECTED')) {
         const scoped = Array.isArray(after.managerUids) && after.managerUids.length > 0 ? after.managerUids : null;
         add('ATTENDANCE_SUBMITTED', ['OWNER', 'MANAGERS'], 'Attendance submitted',
-          `${emp} submitted attendance for ${date}.`, 'attendance',
-          scoped ? { scopedManagerUids: scoped } : {});
+          `${emp} submitted attendance for ${date}.`, 'attendance', {
+            ...(scoped ? { scopedManagerUids: scoped } : {}),
+            actorConfirmation: {
+              title: 'Attendance submitted',
+              body: `Your attendance for ${date} was submitted for approval.`,
+            },
+          });
       } else if (!created && s0 === 'PENDING_APPROVAL' && s1 === 'APPROVED') {
         add('ATTENDANCE_APPROVED', ['STAFF'], 'Attendance approved',
-          `${emp}, your attendance for ${date} was approved.`, 'attendance');
+          `${emp}, your attendance for ${date} was approved.`, 'attendance', {
+            actorConfirmation: {
+              title: 'Attendance approved',
+              body: `Approved ${emp}'s attendance for ${date}.`,
+            },
+          });
       } else if (!created && s0 === 'PENDING_APPROVAL' && s1 === 'REJECTED') {
         add('ATTENDANCE_REJECTED', ['STAFF'], 'Attendance rejected',
-          `${emp}, your attendance for ${date} was rejected.${reasonText(after.rejectionReason)}`, 'attendance');
+          `${emp}, your attendance for ${date} was rejected.${reasonText(after.rejectionReason)}`, 'attendance', {
+            actorConfirmation: {
+              title: 'Attendance rejected',
+              body: `Rejected ${emp}'s attendance for ${date}.`,
+            },
+          });
       } else if (s1 === 'APPROVED' && s0 !== 'PENDING_APPROVAL'
         // A range entry writes a new rangeAuditId; its single ATTENDANCE_BULK_UPDATED replaces per-day events.
         && !(after.rangeAuditId && after.rangeAuditId !== (before && before.rangeAuditId))
@@ -282,7 +340,12 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
         const label = (ATTENDANCE_LABELS[after.status] || after.status || '')
           + (overtimeChanged || after.overtimeHours > 0 ? ` with ${Number(after.overtimeHours) || 0} overtime hours` : '');
         add('ATTENDANCE_MARKED', ['STAFF'], 'Attendance marked',
-          `${emp}, your attendance for ${date} was marked ${label}.`, 'attendance');
+          `${emp}, your attendance for ${date} was marked ${label}.`, 'attendance', {
+            actorConfirmation: {
+              title: 'Attendance saved',
+              body: `Marked ${emp} as ${label} for ${date}.`,
+            },
+          });
       }
       break;
     }
@@ -304,10 +367,22 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
               after.reimbursements > 0 ? ` It includes ${money(after.reimbursements)} of expenses.` : ''}${
               after.advanceRecovery > 0 ? ` ${money(after.advanceRecovery)} was deducted for your advance.` : ''}${
               after.carryForwardBalance > 0 ? ` ${money(after.carryForwardBalance)} will be deducted from your next salary.` : ''}`,
-            'payroll', extra);
+            'payroll', {
+              ...extra,
+              actorConfirmation: {
+                title: 'Salary marked paid',
+                body: `Marked ${emp}'s salary of ${money(after.netPayable)} for ${label} as paid.`,
+              },
+            });
         } else if (p0 === 'PENDING' && p1 === 'APPROVED') {
           add('SALARY_APPROVED', ['STAFF'], 'Salary approved',
-            `${emp}, your salary for ${label} (${money(after.netPayable)}) was approved.`, 'payroll', extra);
+            `${emp}, your salary for ${label} (${money(after.netPayable)}) was approved.`, 'payroll', {
+              ...extra,
+              actorConfirmation: {
+                title: 'Salary approved',
+                body: `Approved ${emp}'s salary for ${label}.`,
+              },
+            });
           // A manager approved it, so the owner can pay now. One notice per month and day, not one per salary.
           if (after.approvedByUid && after.approvedByUid !== ownerUid) {
             add('SALARY_READY_TO_PAY', ['OWNER'], 'Salaries ready to pay',
@@ -322,7 +397,13 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
             { ...extra, excludeUid: after.staffUid }); // a manager cannot approve their own salary
         } else if (p1 === 'REVERSED') {
           add('SALARY_REVERSED', ['STAFF'], 'Salary reversed',
-            `${emp}, your salary for ${label} was reversed.${reasonText(after.adjustmentReason)}`, 'payroll', extra);
+            `${emp}, your salary for ${label} was reversed.${reasonText(after.adjustmentReason)}`, 'payroll', {
+              ...extra,
+              actorConfirmation: {
+                title: 'Salary reversed',
+                body: `Reversed ${emp}'s salary for ${label}.`,
+              },
+            });
         }
       } else if (p1 === 'PENDING' && Number(before.netPayable) !== Number(after.netPayable)) {
         add('SALARY_MODIFIED', ['STAFF'], 'Salary updated',
@@ -338,7 +419,13 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       const forPeriod = periodKey ? ` for ${periodLabel(periodKey)}` : '';
       add('SALARY_CORRECTION', ['STAFF'], 'Salary correction',
         `${emp}, a salary correction of ${signedMoney(after.amount)} was recorded${forPeriod}.${reason}`,
-        'payroll', { periodKey });
+        'payroll', {
+          periodKey,
+          actorConfirmation: {
+            title: 'Salary correction saved',
+            body: `Recorded ${signedMoney(after.amount)} correction for ${emp}${forPeriod}.`,
+          },
+        });
       break;
     }
     case 'payroll_periods': {
@@ -356,7 +443,12 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       const left = Number(after.balanceAfter) > 0
         ? `You still owe ${money(after.balanceAfter)}.` : 'Your advance is fully repaid.';
       add('ADVANCE_REPAID', ['STAFF'], 'Advance repayment recorded',
-        `${emp}, your advance repayment of ${money(after.amount)} was recorded. ${left}`, 'advances');
+        `${emp}, your advance repayment of ${money(after.amount)} was recorded. ${left}`, 'advances', {
+          actorConfirmation: {
+            title: 'Repayment recorded',
+            body: `Recorded ${money(after.amount)} advance repayment for ${emp}.`,
+          },
+        });
       break;
     }
     case 'whatsapp_logs': {
@@ -366,13 +458,25 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       if (!created && !(Number(after.attemptCount) > Number(before.attemptCount))) break;
       add('SALARY_SLIP_SHARED', ['STAFF'], 'Salary slip shared',
         `${emp}, your salary slip for ${periodLabel(after.periodKey)} was shared with you.`, 'payroll',
-        { periodKey: after.periodKey, staffEmployeeId: after.employeeId });
+        {
+          periodKey: after.periodKey,
+          staffEmployeeId: after.employeeId,
+          actorConfirmation: {
+            title: 'Salary slip shared',
+            body: `Shared ${emp}'s salary slip for ${periodLabel(after.periodKey)}.`,
+          },
+        });
       break;
     }
     case 'employees': {
       if (created && after.staffUid) {
         add('EMPLOYEE_ADDED', ['STAFF'], 'Added to business',
-          `${emp}, your profile is ready at {company}.`, 'home');
+          `${emp}, your profile is ready at {company}.`, 'home', {
+            actorConfirmation: {
+              title: 'Employee added',
+              body: `Added ${emp} to {company}.`,
+            },
+          });
         break;
       }
       if (!created && before.status !== undefined && before.status !== after.status && after.staffUid) {
@@ -396,12 +500,24 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       if (after.status === 'APPROVED' && before.status === 'APPROVED') {
         const manager = after.role === 'MANAGER';
         add('MEMBER_ROLE_CHANGED', ['REQUESTER'], 'Your role changed',
-          `You are now ${manager ? 'a manager' : 'staff'} at {company}.`, 'home', { requesterUid: docId });
+          `You are now ${manager ? 'a manager' : 'staff'} at {company}.`, 'home', {
+            requesterUid: docId,
+            actorConfirmation: {
+              title: 'Role updated',
+              body: `Updated member role to ${manager ? 'manager' : 'staff'} at {company}.`,
+            },
+          });
         break;
       }
       if (after.status !== 'REMOVED' || before.status === 'REMOVED') break;
       add('MEMBER_REMOVED', ['REQUESTER'], 'Removed from business',
-        'You were removed from {company}. You can no longer open its records.', 'home', { requesterUid: docId });
+        'You were removed from {company}. You can no longer open its records.', 'home', {
+          requesterUid: docId,
+          actorConfirmation: {
+            title: 'Member removed',
+            body: 'Removed member from {company}.',
+          },
+        });
       break;
     }
     case 'payment_transactions': {
@@ -434,13 +550,31 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       const hint = { requesterUid: after.requesterUid || docId, staffUid: null };
       if (s1 === 'PENDING') {
         add('JOIN_REQUEST_SUBMITTED', ['OWNER'], 'New join request',
-          `${who} asked to join {company} as ${role}.`, 'staff', hint);
+          `${who} asked to join {company} as ${role}.`, 'staff', {
+            ...hint,
+            actorConfirmation: {
+              title: 'Join request sent',
+              body: `Your request to join {company} as ${role} was sent.`,
+            },
+          });
       } else if (s0 === 'PENDING' && s1 === 'APPROVED') {
         add('JOIN_REQUEST_APPROVED', ['REQUESTER'], 'Join request approved',
-          `You joined {company} as ${role}.`, 'home', hint);
+          `You joined {company} as ${role}.`, 'home', {
+            ...hint,
+            actorConfirmation: {
+              title: 'Join request approved',
+              body: `${who} joined {company} as ${role}.`,
+            },
+          });
       } else if (s0 === 'PENDING' && s1 === 'REJECTED') {
         add('JOIN_REQUEST_REJECTED', ['REQUESTER'], 'Join request declined',
-          `Your request to join {company} was declined.${reasonText(after.rejectionReason)}`, 'home', hint);
+          `Your request to join {company} was declined.${reasonText(after.rejectionReason)}`, 'home', {
+            ...hint,
+            actorConfirmation: {
+              title: 'Join request declined',
+              body: `Declined ${who}'s request to join {company}.`,
+            },
+          });
       }
       break;
     }
@@ -449,7 +583,7 @@ function buildEvents({ kind, ownerUid, companyId, docId, before, after, eventId,
       if (after.action === 'REGISTER_COMPANY') {
         add('COMPANY_REGISTERED', ['OWNER'], 'Business registered',
           after.summary || 'Your business {company} is registered and ready.', 'home',
-          { allowActor: true, isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+          { allowActor: true, isConfirmation: true, pushMode: 'PUSH' });
         break;
       }
       if (after.action !== 'BULK_ATTENDANCE_RANGE') break;
@@ -503,7 +637,7 @@ function buildLedgerEvents({ relationshipId, relationship, auditEvent, auditEven
       route: 'ledger',
       entityId: relationshipId,
       isConfirmation,
-      pushMode: opts.pushMode || (isConfirmation ? 'IN_APP_ONLY' : 'PUSH'),
+      pushMode: opts.pushMode || 'PUSH',
       dedupeKey: sanitizeKey(`${type}_${auditEventId}_${recipientUid}`),
     });
   };
@@ -511,7 +645,7 @@ function buildLedgerEvents({ relationshipId, relationship, auditEvent, auditEven
   switch (auditEvent.action) {
     case 'CONTACT_CREATED':
       pushEvent('LEDGER_CONTACT_CREATED', ownerUid, 'Ledger contact added',
-        `Added ${contactName} to your ledger.`, { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+        `Added ${contactName} to your ledger.`, { isConfirmation: true, pushMode: 'PUSH' });
       break;
     case 'ENTRY_GIVEN':
     case 'ENTRY_RECEIVED':
@@ -522,7 +656,7 @@ function buildLedgerEvents({ relationshipId, relationship, auditEvent, auditEven
           });
       }
       pushEvent('LEDGER_ENTRY_RECORDED', ownerUid, 'Ledger entry saved', summary,
-        { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+        { isConfirmation: true, pushMode: 'PUSH' });
       break;
     case 'ENTRY_REVERSED':
       if (connected) {
@@ -532,7 +666,7 @@ function buildLedgerEvents({ relationshipId, relationship, auditEvent, auditEven
           });
       }
       pushEvent('LEDGER_ENTRY_REVERSED', ownerUid, 'Entry reversed', summary,
-        { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+        { isConfirmation: true, pushMode: 'PUSH' });
       break;
     case 'SHARE_EMAIL_INVITED':
       if (invitedUid && invitedUid !== ownerUid) {
@@ -547,7 +681,7 @@ function buildLedgerEvents({ relationshipId, relationship, auditEvent, auditEven
           `${actorName} accepted access to ${contactName}'s shared ledger.`);
         pushEvent('LEDGER_SHARE_ACCEPTED', auditEvent.actorUid, 'Shared ledger connected',
           `You are now connected to ${ownerName}'s shared ledger.`,
-          { isConfirmation: true, pushMode: 'IN_APP_ONLY' });
+          { isConfirmation: true, pushMode: 'PUSH' });
       }
       break;
     case 'SHARE_DECLINED':

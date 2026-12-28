@@ -4,10 +4,8 @@ const { FieldValue } = require('firebase-admin/firestore');
 const logger = require('firebase-functions/logger');
 
 const {
-  CHANNEL_ID,
   TERMINAL,
   INVALID_TOKEN_CODES,
-  NON_MUTABLE_TYPES,
   isMutedByPreference,
   buildMessage,
 } = require('./pushPolicy');

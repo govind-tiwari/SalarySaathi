@@ -48,6 +48,101 @@ data class ForegroundNotificationBanner(
 
 object NotificationNavigation {
   const val CHANNEL_ID = "salarysaathi_events"
+  const val CHANNEL_PAYROLL = "salarysaathi_payroll"
+  const val CHANNEL_APPROVALS = "salarysaathi_approvals"
+  const val CHANNEL_ATTENDANCE = "salarysaathi_attendance"
+  const val CHANNEL_SECURITY = "salarysaathi_security"
+  const val CHANNEL_LEDGER = "salarysaathi_ledger"
+  const val CHANNEL_REMINDERS = "salarysaathi_reminders"
+
+  private data class ChannelSpec(
+    val id: String,
+    val name: String,
+    val description: String,
+    val importance: Int,
+  )
+
+  private val channelSpecs: List<ChannelSpec> by lazy {
+    listOf(
+      ChannelSpec(
+        id = CHANNEL_ID,
+        name = "General & Company",
+        description = "General company updates and announcements",
+        importance = NotificationManager.IMPORTANCE_HIGH,
+      ),
+      ChannelSpec(
+        id = CHANNEL_PAYROLL,
+        name = "Payroll & Salaries",
+        description = "Salary credited, finalized, and reversal alerts",
+        importance = NotificationManager.IMPORTANCE_HIGH,
+      ),
+      ChannelSpec(
+        id = CHANNEL_APPROVALS,
+        name = "Approvals & Requests",
+        description = "Expense, advance, and team approval requests",
+        importance = NotificationManager.IMPORTANCE_HIGH,
+      ),
+      ChannelSpec(
+        id = CHANNEL_ATTENDANCE,
+        name = "Attendance Updates",
+        description = "Attendance marking and range update notifications",
+        importance = NotificationManager.IMPORTANCE_DEFAULT,
+      ),
+      ChannelSpec(
+        id = CHANNEL_SECURITY,
+        name = "Payments & Security",
+        description = "Payment alerts, bank detail changes, and account security",
+        importance = NotificationManager.IMPORTANCE_HIGH,
+      ),
+      ChannelSpec(
+        id = CHANNEL_LEDGER,
+        name = "Shared Ledger",
+        description = "Shared personal and business ledger updates",
+        importance = NotificationManager.IMPORTANCE_HIGH,
+      ),
+      ChannelSpec(
+        id = CHANNEL_REMINDERS,
+        name = "Reminders",
+        description = "Pending approvals and periodic reminders",
+        importance = NotificationManager.IMPORTANCE_DEFAULT,
+      ),
+    )
+  }
+
+  /** Maps a notification category (or type prefix fallback) to its Android notification channel ID. */
+  fun channelIdFor(category: String?, type: String?): String {
+    when (category?.trim()?.uppercase()) {
+      "PAYROLL" -> return CHANNEL_PAYROLL
+      "EXPENSE", "ADVANCE", "TEAM" -> return CHANNEL_APPROVALS
+      "ATTENDANCE" -> return CHANNEL_ATTENDANCE
+      "SECURITY", "PAYMENT" -> return CHANNEL_SECURITY
+      "LEDGER" -> return CHANNEL_LEDGER
+      "REMINDER" -> return CHANNEL_REMINDERS
+    }
+    val normalizedType = type?.trim()?.uppercase().orEmpty()
+    return when {
+      normalizedType.startsWith("SALARY_") -> CHANNEL_PAYROLL
+      normalizedType.startsWith("EXPENSE_") || normalizedType.startsWith("ADVANCE_") -> CHANNEL_APPROVALS
+      normalizedType.startsWith("ATTENDANCE_") -> CHANNEL_ATTENDANCE
+      normalizedType.startsWith("PAYMENT_") || normalizedType == "MEMBER_REMOVED" -> CHANNEL_SECURITY
+      normalizedType.startsWith("LEDGER_") -> CHANNEL_LEDGER
+      normalizedType.endsWith("_REMINDER") || normalizedType == "APPROVALS_PENDING" -> CHANNEL_REMINDERS
+      else -> CHANNEL_ID
+    }
+  }
+
+  internal fun notificationPriorityFor(channelId: String, rawPriority: String?): Int {
+    when (rawPriority?.trim()?.lowercase()) {
+      "high", "urgent", "max" -> return NotificationCompat.PRIORITY_HIGH
+      "low", "min" -> return NotificationCompat.PRIORITY_LOW
+      "default", "normal" -> return NotificationCompat.PRIORITY_DEFAULT
+    }
+    return when (channelId) {
+      CHANNEL_ATTENDANCE, CHANNEL_REMINDERS -> NotificationCompat.PRIORITY_DEFAULT
+      else -> NotificationCompat.PRIORITY_HIGH
+    }
+  }
+
   private val _pending = MutableStateFlow<NotificationTarget?>(null)
   val pending: StateFlow<NotificationTarget?> = _pending
 
@@ -104,13 +199,15 @@ object NotificationNavigation {
 
   fun ensureChannel(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-    val manager = context.getSystemService(NotificationManager::class.java)
-    if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-      manager.createNotificationChannel(
-        NotificationChannel(CHANNEL_ID, "Payroll & approvals", NotificationManager.IMPORTANCE_HIGH).apply {
-          description = "Salary, expense, advance and attendance updates"
-        }
-      )
+    val manager = context.getSystemService(NotificationManager::class.java) ?: return
+    channelSpecs.forEach { spec ->
+      if (manager.getNotificationChannel(spec.id) == null) {
+        manager.createNotificationChannel(
+          NotificationChannel(spec.id, spec.name, spec.importance).apply {
+            description = spec.description
+          }
+        )
+      }
     }
   }
 
@@ -151,7 +248,7 @@ object NotificationNavigation {
   private const val KEY_OLD_TOKEN = "old_token_left"
   private const val SIGN_OUT_STEP_MS = 2_000L
 
-  private fun appVersion(context: Context): String =
+  internal fun appVersion(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "unknown"
 }
 
@@ -165,7 +262,8 @@ class PushMessagingService : FirebaseMessagingService() {
   override fun onNewToken(token: String) {
     if (Firebase.auth.currentUser == null) return // registered after sign-in instead
     scope.launch {
-      SalarySaathiRepository(applicationContext).registerDeviceToken(token, "refresh")
+      SalarySaathiRepository(applicationContext)
+        .registerDeviceToken(token, NotificationNavigation.appVersion(applicationContext))
         .onFailure { Log.w("PushMessagingService", "Token refresh upload failed", it) }
     }
   }
@@ -173,19 +271,8 @@ class PushMessagingService : FirebaseMessagingService() {
   override fun onMessageReceived(message: RemoteMessage) {
     val title = message.notification?.title ?: message.data["title"] ?: return
     val body = message.notification?.body ?: message.data["body"].orEmpty()
-    val target = NotificationTarget(
-      notificationId = message.data["notificationId"]?.takeIf { it.isNotBlank() },
-      route = message.data["route"]?.takeIf { it.isNotBlank() } ?: "home",
-      companyId = message.data["companyId"]?.takeIf { it.isNotBlank() },
-      periodKey = message.data["periodKey"]?.takeIf { it.isNotBlank() },
-      type = message.data["type"]?.takeIf { it.isNotBlank() },
-      entityId = message.data["entityId"]?.takeIf { it.isNotBlank() },
-    )
-    // While the app is visible, show a non-duplicate in-app banner instead of stacking a shade alert.
-    if (NotificationNavigation.isAppInForeground) {
-      NotificationNavigation.showForegroundBanner(ForegroundNotificationBanner(title, body, target))
-      return
-    }
+    val channelId = NotificationNavigation.channelIdFor(message.data["category"], message.data["type"])
+    val priority = NotificationNavigation.notificationPriorityFor(channelId, message.data["priority"])
     NotificationNavigation.ensureChannel(this)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
       ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -203,11 +290,13 @@ class PushMessagingService : FirebaseMessagingService() {
       intent,
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
-    val notification = NotificationCompat.Builder(this, NotificationNavigation.CHANNEL_ID)
+    val notification = NotificationCompat.Builder(this, channelId)
       .setSmallIcon(R.drawable.ic_notification)
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+      .setGroup(channelId)
+      .setPriority(priority)
       .setAutoCancel(true)
       .setContentIntent(pending)
       .build()

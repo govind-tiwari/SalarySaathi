@@ -7,9 +7,11 @@ import com.google.firebase.auth.auth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
+import java.io.IOException
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -26,6 +28,7 @@ import java.net.URL
 object NotificationWebhookClient {
   private const val TAG = "NotifyWebhook"
   private const val PLACEHOLDER_PREFIX = "MY_NOTIFICATION_"
+  private val RETRY_DELAYS_MS = longArrayOf(1_000L, 2_500L)
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
   fun webhookUrlOrNull(): String? = sanitizeUrl(BuildConfig.NOTIFICATION_WEBHOOK_URL)
@@ -114,25 +117,45 @@ object NotificationWebhookClient {
     }
   }
 
-  private fun postPayload(baseUrl: String, token: String, payload: JSONObject, label: String) {
-    val conn = (URL("$baseUrl/api/notify").openConnection() as HttpURLConnection).apply {
-      requestMethod = "POST"
-      connectTimeout = 8_000
-      readTimeout = 12_000
-      doOutput = true
-      setRequestProperty("Content-Type", "application/json; charset=utf-8")
-      setRequestProperty("Authorization", "Bearer $token")
-    }
-    try {
-      OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
-        writer.write(payload.toString())
+  private suspend fun postPayload(baseUrl: String, token: String, payload: JSONObject, label: String) {
+    val maxAttempts = RETRY_DELAYS_MS.size + 1
+    for (attempt in 1..maxAttempts) {
+      val conn = (URL("$baseUrl/api/notify").openConnection() as HttpURLConnection).apply {
+        requestMethod = "POST"
+        connectTimeout = 8_000
+        readTimeout = 12_000
+        doOutput = true
+        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+        setRequestProperty("Authorization", "Bearer $token")
       }
-      val code = conn.responseCode
-      if (code !in 200..299) {
-        Log.w(TAG, "Webhook returned HTTP $code for $label")
+      var shouldRetry = false
+      try {
+        OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
+          writer.write(payload.toString())
+        }
+        val code = conn.responseCode
+        if (code in 200..299) {
+          return
+        }
+        shouldRetry = (code == 429 || code in 500..599) && attempt < maxAttempts
+        if (!shouldRetry) {
+          Log.w(TAG, "Webhook returned HTTP $code for $label (attempt $attempt/$maxAttempts)")
+          return
+        }
+        Log.w(TAG, "Webhook transient HTTP $code for $label (attempt $attempt/$maxAttempts), retrying")
+      } catch (e: IOException) {
+        shouldRetry = attempt < maxAttempts
+        if (!shouldRetry) {
+          Log.w(TAG, "Webhook I/O failure for $label (attempt $attempt/$maxAttempts)", e)
+          return
+        }
+        Log.w(TAG, "Webhook transient I/O failure for $label (attempt $attempt/$maxAttempts), retrying", e)
+      } finally {
+        conn.disconnect()
       }
-    } finally {
-      conn.disconnect()
+      if (shouldRetry) {
+        delay(RETRY_DELAYS_MS[attempt - 1])
+      }
     }
   }
 }

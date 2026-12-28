@@ -464,6 +464,8 @@ private fun AuthenticatedWorkspace(
   fun signOutNow() {
     scope.launch {
       NotificationNavigation.unregisterCurrentToken(context)
+      NotificationNavigation.consume()
+      NotificationNavigation.consumeForegroundBanner()
       GoogleAuthHelper.signOut(credentialManager, scope)
     }
   }
@@ -610,6 +612,8 @@ private fun AuthenticatedWorkspace(
                   viewModel.clearSessionExpired()
                   scope.launch {
                     NotificationNavigation.unregisterCurrentToken(context)
+                    NotificationNavigation.consume()
+                    NotificationNavigation.consumeForegroundBanner()
                     GoogleAuthHelper.signOut(credentialManager, scope)
                   }
                 },
@@ -874,6 +878,8 @@ private fun AuthenticatedWorkspace(
                       viewModel.clearSessionExpired()
                       scope.launch {
                         NotificationNavigation.unregisterCurrentToken(context)
+                        NotificationNavigation.consume()
+                        NotificationNavigation.consumeForegroundBanner()
                         GoogleAuthHelper.signOut(credentialManager, scope)
                       }
                     },
