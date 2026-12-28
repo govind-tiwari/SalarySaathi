@@ -297,4 +297,44 @@ class LedgerCalculatorTest {
     assertEquals(0L, settlement.netSettlementPaise)
     assertTrue(settlement.allocations.isEmpty())
   }
+
+  @Test
+  fun visibleEntries_hidesReversedAndReversalEntriesAfterOneWeek_keepsActiveAndBalances() {
+    val weekMs = LedgerCalculator.REVERSED_ENTRY_VISIBILITY_MS
+    val nowMs = 1_700_000_000_000L
+    fun ts(epochMs: Long) = com.google.firebase.Timestamp(java.util.Date(epochMs))
+
+    val activeOld = entry("active_old", LedgerDirection.GIVEN, 50_000L)
+      .copy(createdAt = ts(nowMs - weekMs * 10))
+    val recentOrig = entry("rev_recent_orig", LedgerDirection.GIVEN, 30_000L, reversedByEntryId = "rev_recent_pair")
+      .copy(createdAt = ts(nowMs - weekMs * 5), reversedAt = ts(nowMs - weekMs + 60_000L)) // reversed 6d23h59m ago
+    val recentPair = entry("rev_recent_pair", LedgerDirection.RECEIVED, 30_000L, type = LedgerEntryType.REVERSAL, reversesEntryId = "rev_recent_orig")
+      .copy(createdAt = ts(nowMs - weekMs + 60_000L))
+    val expiredOrig = entry("rev_old_orig", LedgerDirection.GIVEN, 20_000L, reversedByEntryId = "rev_old_pair")
+      .copy(createdAt = ts(nowMs - weekMs * 2), reversedAt = ts(nowMs - weekMs)) // exactly 7 days ago -> hidden
+    val expiredPair = entry("rev_old_pair", LedgerDirection.RECEIVED, 20_000L, type = LedgerEntryType.REVERSAL, reversesEntryId = "rev_old_orig")
+      .copy(createdAt = ts(nowMs - weekMs))
+    val pendingOrig = entry("rev_pending_orig", LedgerDirection.GIVEN, 10_000L, reversedByEntryId = "rev_pending_pair")
+      .copy(reversedAt = null) // server timestamp pending -> stays visible
+    val pendingPair = entry("rev_pending_pair", LedgerDirection.RECEIVED, 10_000L, type = LedgerEntryType.REVERSAL, reversesEntryId = "rev_pending_orig")
+      .copy(createdAt = null)
+    val fallbackExpiredOrig = entry("rev_fb_orig", LedgerDirection.GIVEN, 15_000L, reversedByEntryId = "rev_fb_pair")
+      .copy(reversedAt = null) // falls back to paired reversal createdAt
+    val fallbackExpiredPair = entry("rev_fb_pair", LedgerDirection.RECEIVED, 15_000L, type = LedgerEntryType.REVERSAL, reversesEntryId = "rev_fb_orig")
+      .copy(createdAt = ts(nowMs - weekMs - 1_000L))
+
+    val all = listOf(
+      activeOld, recentOrig, recentPair, expiredOrig, expiredPair,
+      pendingOrig, pendingPair, fallbackExpiredOrig, fallbackExpiredPair,
+    )
+    val visibleIds = LedgerCalculator.visibleEntries(all, nowMs).map { it.id }.toSet()
+    assertEquals(
+      setOf("active_old", "rev_recent_orig", "rev_recent_pair", "rev_pending_orig", "rev_pending_pair"),
+      visibleIds,
+    )
+    assertEquals(nowMs + 60_000L, LedgerCalculator.nextReversedExpiryMs(all, nowMs))
+    // Totals must still use all entries (expired reversed pairs cancel out cleanly).
+    val totals = LedgerCalculator.calculateTotalsFromEntries(all)
+    assertEquals(50_000L, totals.netPaise)
+  }
 }

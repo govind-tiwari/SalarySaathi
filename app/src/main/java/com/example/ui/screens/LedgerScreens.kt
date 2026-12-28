@@ -56,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -96,6 +97,7 @@ import com.example.ui.viewmodel.LedgerUiState
 import com.example.ui.viewmodel.LedgerViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private enum class LedgerTabFilter {
   COMPANY,
@@ -997,6 +999,17 @@ private fun LedgerDetailView(
   }
   val title = summary.counterpartyName
   var auditExpanded by remember { mutableStateOf(false) }
+  var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+  LaunchedEffect(entries, nowMs) {
+    val nextExpiry = LedgerCalculator.nextReversedExpiryMs(entries, nowMs) ?: return@LaunchedEffect
+    val waitMs = (nextExpiry - nowMs).coerceAtLeast(1L)
+    delay(waitMs)
+    nowMs = System.currentTimeMillis()
+  }
+  val visibleEntries = remember(entries, nowMs) {
+    LedgerCalculator.visibleEntries(entries, nowMs)
+  }
+  val hiddenReversedCount = entries.size - visibleEntries.size
 
   Column(modifier = modifier.fillMaxSize()) {
     Row(
@@ -1113,26 +1126,46 @@ private fun LedgerDetailView(
         MinimalSectionHeader(stringResource(R.string.ledger_history_header))
       }
 
-      if (entries.isEmpty()) {
+      if (visibleEntries.isEmpty()) {
         item(key = "empty_history") {
-          MinimalEmptyState(
-            icon = Icons.Outlined.AccountBalanceWallet,
-            title = "No entries yet",
-            subtitle = if (isViewerCreator) {
-              stringResource(R.string.ledger_history_empty)
-            } else {
-              "No transactions have been recorded in this shared ledger yet."
-            },
-          )
+          if (hiddenReversedCount > 0) {
+            MinimalEmptyState(
+              icon = Icons.Outlined.AccountBalanceWallet,
+              title = stringResource(R.string.ledger_no_visible_entries_title),
+              subtitle = stringResource(R.string.ledger_no_visible_entries_body),
+            )
+          } else {
+            MinimalEmptyState(
+              icon = Icons.Outlined.AccountBalanceWallet,
+              title = "No entries yet",
+              subtitle = if (isViewerCreator) {
+                stringResource(R.string.ledger_history_empty)
+              } else {
+                "No transactions have been recorded in this shared ledger yet."
+              },
+            )
+          }
         }
       } else {
-        items(entries, key = { it.id }) { entry ->
+        items(visibleEntries, key = { it.id }) { entry ->
           val display = LedgerCalculator.formatEntryForViewer(entry, title, isViewerCreator)
           LedgerEntryCard(
             display = display,
             canReverse = isViewerCreator && !entry.isReversal && !entry.isReversed,
             onReverse = { onReverseEntry(entry) },
           )
+        }
+        if (hiddenReversedCount > 0) {
+          item(key = "reversed_hidden_note") {
+            Text(
+              text = stringResource(R.string.ledger_reversed_hidden_note),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier
+                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .testTag("ledger_reversed_hidden_note"),
+            )
+          }
         }
       }
 

@@ -21,6 +21,8 @@ import kotlin.math.abs
 object LedgerCalculator {
   const val MAX_AMOUNT_PAISE: Long = 100_000_000_000L // ₹100 crore
   const val MIN_AMOUNT_PAISE: Long = 1L // ₹0.01
+  /** Reversed entries and their paired reversal entries stay visible in the Transactions UI for 1 week (7 days). */
+  const val REVERSED_ENTRY_VISIBILITY_MS: Long = 7L * 24L * 60L * 60L * 1000L
   private const val INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
   private const val INVITE_LENGTH = 10
   private val secureRandom = SecureRandom()
@@ -108,6 +110,58 @@ object LedgerCalculator {
       netPaise = safeGiven - safeReceived,
       entryCount = entries.size.toLong(),
     )
+  }
+
+  /**
+   * Filters ledger entries for UI display in the Transactions list.
+   * Reversed original entries and their paired REVERSAL entries stay visible for 1 week (7 days)
+   * after reversal, then are hidden from the transaction list. Stored records and balances are
+   * never deleted or modified.
+   */
+  fun visibleEntries(
+    entries: List<LedgerEntry>,
+    nowMs: Long = System.currentTimeMillis(),
+    retentionMs: Long = REVERSED_ENTRY_VISIBILITY_MS,
+  ): List<LedgerEntry> {
+    val entryById = entries.associateBy { it.id }
+    return entries.filter { entry ->
+      val reversalTimeMs = reversalTimestampMs(entry, entryById)
+      reversalTimeMs == null || (nowMs - reversalTimeMs) < retentionMs
+    }
+  }
+
+  /**
+   * Returns the earliest epoch millis when a currently visible reversed/reversal entry expires,
+   * or null if none are waiting to expire. Used by the UI to hide entries cleanly if left open.
+   */
+  fun nextReversedExpiryMs(
+    entries: List<LedgerEntry>,
+    nowMs: Long = System.currentTimeMillis(),
+    retentionMs: Long = REVERSED_ENTRY_VISIBILITY_MS,
+  ): Long? {
+    val entryById = entries.associateBy { it.id }
+    return entries
+      .mapNotNull { entry ->
+        val reversalTimeMs = reversalTimestampMs(entry, entryById) ?: return@mapNotNull null
+        val expiryMs = reversalTimeMs + retentionMs
+        expiryMs.takeIf { it > nowMs }
+      }
+      .minOrNull()
+  }
+
+  private fun reversalTimestampMs(
+    entry: LedgerEntry,
+    entryById: Map<String, LedgerEntry>,
+  ): Long? = when {
+    entry.isReversed -> {
+      entry.reversedAt?.toDate()?.time
+        ?: entry.reversedByEntryId?.let { entryById[it]?.createdAt?.toDate()?.time }
+    }
+    entry.isReversal -> {
+      entry.createdAt?.toDate()?.time
+        ?: entry.reversesEntryId?.let { entryById[it]?.reversedAt?.toDate()?.time }
+    }
+    else -> null
   }
 
   /** Computes the exact new parent totals after adding one normal entry or reversing one entry. */
