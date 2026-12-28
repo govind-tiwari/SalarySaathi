@@ -38,8 +38,11 @@
     public void onPaymentSuccess(...);
     public void onPaymentError(...);
 }
+-keepattributes JavascriptInterface
 -dontwarn com.razorpay.**
 -keep class com.razorpay.** {*;}
+-keep class com.razorpay.**.R$* { *; }
+-keep class com.example.payments.** { *; }
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }

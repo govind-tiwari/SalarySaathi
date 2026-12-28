@@ -202,8 +202,8 @@ object RazorpayBackendClient {
   private const val VERIFY_ATTEMPTS = 3
 
   /** The backend accepts only signed-in users. */
-  private suspend fun bearerToken(): String =
-    "Bearer " + checkNotNull(Firebase.auth.currentUser?.getIdToken(false)?.await()?.token) { "Sign in again to continue." }
+  private suspend fun bearerToken(forceRefresh: Boolean = false): String =
+    "Bearer " + checkNotNull(Firebase.auth.currentUser?.getIdToken(forceRefresh)?.await()?.token) { "Sign in again to continue." }
 
   suspend fun createOrderIfConfigured(
     amountPaise: Long,
@@ -213,42 +213,50 @@ object RazorpayBackendClient {
   ): Result<String?> = withContext(Dispatchers.IO) {
     val baseUrl = RazorpayConfig.backendOrderUrlOrNull() ?: return@withContext Result.success(null)
     runCatching {
-      val bearer = bearerToken()
-      val url = URL("$baseUrl/orders")
-      val conn = (url.openConnection() as HttpURLConnection).apply {
-        requestMethod = "POST"
-        connectTimeout = CONNECT_TIMEOUT_MS
-        readTimeout = READ_TIMEOUT_MS
-        doOutput = true
-        setRequestProperty("Content-Type", "application/json")
-        setRequestProperty("Authorization", bearer)
+      val payload = JSONObject().apply {
+        put("amount", amountPaise)
+        put("currency", "INR")
+        put("receipt", receipt.take(40))
+        put("environment", environment.name)
+        put("notes", JSONObject(notes))
+      }.toString()
+      var (code, body) = postJson("$baseUrl/orders", payload, bearerToken(forceRefresh = false))
+      if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
+        val refreshed = postJson("$baseUrl/orders", payload, bearerToken(forceRefresh = true))
+        code = refreshed.first
+        body = refreshed.second
       }
-      try {
-        val payload = JSONObject().apply {
-          put("amount", amountPaise)
-          put("currency", "INR")
-          put("receipt", receipt.take(40))
-          put("environment", environment.name)
-          put("notes", JSONObject(notes))
-        }
-        OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
-          writer.write(payload.toString())
-        }
-        val code = conn.responseCode
-        val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
-          ?.bufferedReader()
-          ?.use(BufferedReader::readText)
-          .orEmpty()
-        if (code !in 200..299) {
-          throw IllegalStateException("Order server returned HTTP $code: ${body.take(140)}")
-        }
-        val json = JSONObject(body)
-        json.optString("order_id").takeIf { it.isNotBlank() }
-          ?: json.optString("id").takeIf { it.isNotBlank() }
-          ?: throw IllegalStateException("Order server response missing order_id")
-      } finally {
-        conn.disconnect()
+      if (code !in 200..299) {
+        throw IllegalStateException("Order server returned HTTP $code: ${body.take(140)}")
       }
+      val json = JSONObject(body)
+      json.optString("order_id").takeIf { it.isNotBlank() }
+        ?: json.optString("id").takeIf { it.isNotBlank() }
+        ?: throw IllegalStateException("Order server response missing order_id")
+    }
+  }
+
+  private fun postJson(endpoint: String, payload: String, bearer: String): Pair<Int, String> {
+    val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+      requestMethod = "POST"
+      connectTimeout = CONNECT_TIMEOUT_MS
+      readTimeout = READ_TIMEOUT_MS
+      doOutput = true
+      setRequestProperty("Content-Type", "application/json")
+      setRequestProperty("Authorization", bearer)
+    }
+    return try {
+      OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
+        writer.write(payload)
+      }
+      val code = conn.responseCode
+      val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
+        ?.bufferedReader()
+        ?.use(BufferedReader::readText)
+        .orEmpty()
+      code to body
+    } finally {
+      conn.disconnect()
     }
   }
 
@@ -282,35 +290,21 @@ object RazorpayBackendClient {
     environment: RazorpayEnvironment,
   ): PaymentVerification =
     runCatching {
-      val bearer = bearerToken()
-      val url = URL("$baseUrl/verify")
-      val conn = (url.openConnection() as HttpURLConnection).apply {
-        requestMethod = "POST"
-        connectTimeout = CONNECT_TIMEOUT_MS
-        readTimeout = READ_TIMEOUT_MS
-        doOutput = true
-        setRequestProperty("Content-Type", "application/json")
-        setRequestProperty("Authorization", bearer)
+      val payload = JSONObject().apply {
+        put("razorpay_payment_id", paymentId)
+        put("razorpay_order_id", orderId)
+        put("razorpay_signature", signature)
+        put("environment", environment.name)
+      }.toString()
+      var (code, body) = postJson("$baseUrl/verify", payload, bearerToken(forceRefresh = false))
+      if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
+        val refreshed = postJson("$baseUrl/verify", payload, bearerToken(forceRefresh = true))
+        code = refreshed.first
+        body = refreshed.second
       }
-      try {
-        val payload = JSONObject().apply {
-          put("razorpay_payment_id", paymentId)
-          put("razorpay_order_id", orderId)
-          put("razorpay_signature", signature)
-          put("environment", environment.name)
-        }
-        OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload.toString()) }
-        val code = conn.responseCode
-        val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
-          ?.bufferedReader()
-          ?.use(BufferedReader::readText)
-          .orEmpty()
-        if (code >= 500) return@runCatching PaymentVerification("VERIFICATION_ERROR")
-        if (code !in 200..299) return@runCatching PaymentVerification("VERIFICATION_FAILED")
-        parseVerifyResponse(body)
-      } finally {
-        conn.disconnect()
-      }
+      if (code >= 500) return@runCatching PaymentVerification("VERIFICATION_ERROR")
+      if (code !in 200..299) return@runCatching PaymentVerification("VERIFICATION_FAILED")
+      parseVerifyResponse(body)
     }.getOrElse { if (it is CancellationException) throw it else PaymentVerification("VERIFICATION_ERROR") }
 
   /** A plan that cannot be read is left out, so the caller does not activate it. */

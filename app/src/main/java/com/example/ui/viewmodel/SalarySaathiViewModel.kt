@@ -1729,7 +1729,10 @@ class SalarySaathiViewModel(
     userEmail: String,
   ) {
     // Play build: paid-plan purchase is disabled. Salary payout checkout is separate and unaffected.
-    if (!BuildConfig.DEBUG) return
+    if (!BuildConfig.DEBUG) {
+      _feedbackMessage.value = appText(R.string.plan_purchase_unavailable)
+      return
+    }
     val env = RazorpayEnvironment.entries.firstOrNull { it.name == company.razorpayEnvironment }
       ?: RazorpayEnvironment.TEST
     if (targetTier.monthlyPriceInr <= 0.0) {

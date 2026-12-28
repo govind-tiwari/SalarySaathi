@@ -230,6 +230,20 @@ fun RazorpayBillingSheet(
         )
       }
 
+      } else if (activeEnv == RazorpayEnvironment.LIVE && !liveReady && testReady) {
+        MinimalCard(borderColor = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("razorpay_live_recovery_card")) {
+          Text(
+            stringResource(R.string.messages_payout_live_not_set_up),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          TextButton(
+            onClick = { pendingEnv = RazorpayEnvironment.TEST },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("razorpay_switch_to_test_recovery"),
+          ) {
+            Text(stringResource(R.string.sheets_switch_to_test))
+          }
+        }
       }
 
       if (!BuildConfig.DEBUG) {
