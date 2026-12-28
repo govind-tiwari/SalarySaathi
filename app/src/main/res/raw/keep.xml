@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/rzp_*,@raw/otpelf,@layout/rzp_*,@layout/sdk_integration_status,@layout/single_item,@drawable/rzp_*,@drawable/ic_alert,@drawable/ic_tick_mark,@xml/file_provider_path_checkout,@style/CheckoutTheme" />
