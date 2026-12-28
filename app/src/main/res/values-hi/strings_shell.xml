@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom bar and side rail labels -->
+    <string name="shell_nav_home">होम</string>
+    <string name="shell_nav_staff">स्टाफ</string>
+    <string name="shell_nav_attendance">हाज़िरी</string>
+    <string name="shell_nav_finance">फ़ाइनेंस</string>
+    <string name="shell_nav_payroll">पेरोल</string>
+    <string name="shell_nav_today">आज</string>
+    <string name="shell_nav_requests">अनुरोध</string>
+    <string name="shell_nav_history">इतिहास</string>
+    <string name="shell_nav_approvals">स्वीकृतियाँ</string>
+
+    <!-- Common -->
+    <string name="shell_back">पीछे</string>
+    <string name="shell_cancel">रद्द करें</string>
+    <string name="shell_sign_out">साइन आउट</string>
+    <string name="shell_sign_in_again">फिर से साइन इन करें</string>
+    <string name="shell_turn_on">चालू करें</string>
+    <string name="shell_select_company_first">पहले एक कंपनी चुनें।</string>
+
+    <!-- Sign-out dialogs -->
+    <string name="shell_sign_out_confirm_title">साइन आउट की पुष्टि करें</string>
+    <string name="shell_sign_out_confirm_message">क्या आप वाकई अपने खाते से साइन आउट करना चाहते हैं? सर्वर तक पहुँच चुके रिकॉर्ड सुरक्षित रहते हैं।</string>
+    <string name="shell_sign_out_checking">जाँच हो रही है...</string>
+    <string name="shell_unsent_title">बदलाव अभी भेजे नहीं गए</string>
+    <string name="shell_unsent_message">कुछ बदलाव केवल इस फ़ोन पर सेव हैं। अभी साइन आउट करने पर वे खो सकते हैं। ऑनलाइन आने और बदलाव भेजने तक साइन इन रहें।</string>
+    <string name="shell_unsent_sign_out_anyway">फिर भी साइन आउट करें</string>
+    <string name="shell_unsent_stay_signed_in">साइन इन रहें</string>
+
+    <!-- Workspace loading and error -->
+    <string name="shell_loading_title">SalarySaathi लोड हो रहा है...</string>
+    <string name="shell_loading_slow">सिंक होने में सामान्य से ज़्यादा समय लग रहा है। अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="shell_loading_try_again">फिर से कोशिश करें</string>
+    <string name="shell_loading_syncing">आपकी कंपनियाँ और पेरोल वर्कस्पेस सिंक हो रहे हैं...</string>
+    <string name="shell_error_session_expired_title">सत्र समाप्त हो गया</string>
+    <string name="shell_error_sync_title">वर्कस्पेस सिंक नहीं हो सका</string>
+    <string name="shell_error_session_expired_message">अपने पेरोल लेजर को सिंक रखना जारी रखने के लिए कृपया फिर से साइन इन करें।</string>
+    <string name="shell_error_sign_out_switch">साइन आउट करें और खाता बदलें</string>
+    <string name="shell_session_expired_banner">आपका साइन-इन सत्र समाप्त हो गया है। बदलाव सिंक रखने के लिए फिर से साइन इन करें।</string>
+
+    <!-- Add branch dialog -->
+    <string name="shell_branch_dialog_title">ब्रांच या कार्यस्थल जोड़ें</string>
+    <string name="shell_branch_name_label">ब्रांच या साइट का नाम *</string>
+    <string name="shell_branch_name_placeholder">जैसे, सेक्टर 62 साइट</string>
+    <string name="shell_branch_address_label">पता (वैकल्पिक)</string>
+    <string name="shell_branch_phone_label">संपर्क फ़ोन (वैकल्पिक)</string>
+    <string name="shell_branch_phone_placeholder">+91 9876543210</string>
+    <string name="shell_branch_add">ब्रांच जोड़ें</string>
+    <string name="shell_branch_edit_title">ब्रांच एडिट करें</string>
+    <string name="shell_branch_save">सेव करें</string>
+    <string name="shell_branch_delete">हटाएं</string>
+    <string name="shell_branch_delete_title">यह ब्रांच हटाएं?</string>
+    <string name="shell_branch_delete_message">यह %1$s को हटा देगा। जिस ब्रांच में अभी भी स्टाफ है, उसे हटाया नहीं जा सकता।</string>
+
+    <!-- Settings screen -->
+    <string name="shell_settings_title">सेटिंग्स</string>
+    <string name="shell_settings_account">खाता</string>
+    <string name="shell_settings_your_account">आपका खाता</string>
+    <string name="shell_settings_account_subtitle">%1$s • %2$s</string>
+    <string name="shell_settings_sign_out_subtitle">हम पहले आपसे पुष्टि पूछते हैं</string>
+    <string name="shell_settings_company">कंपनी</string>
+    <string name="shell_settings_no_company">अभी कोई कंपनी नहीं</string>
+    <string name="shell_settings_no_company_subtitle">किसी कंपनी से जुड़ें या अपनी कंपनी रजिस्टर करें</string>
+    <string name="shell_settings_current_company">वर्तमान कंपनी</string>
+    <string name="shell_settings_switch_company">इस कंपनी पर स्विच करने के लिए टैप करें</string>
+    <string name="shell_settings_join_company">दूसरी कंपनी से जुड़ें</string>
+    <string name="shell_settings_join_company_subtitle">मालिक से मिले इनवाइट कोड का उपयोग करें</string>
+    <string name="shell_settings_register_company">मेरी अपनी कंपनी रजिस्टर करें</string>
+    <string name="shell_settings_register_company_subtitle">एक नई कंपनी के मालिक बनें</string>
+    <string name="shell_settings_company_setup">कंपनी सेटअप</string>
+    <string name="shell_settings_edit_company">कंपनी एडिट करें</string>
+    <string name="shell_settings_edit_company_subtitle">नाम, पता और वेतन नियम</string>
+    <string name="shell_settings_branding">वेतन विवरण ब्रांडिंग</string>
+    <string name="shell_settings_branding_subtitle">लोगो, हेडर और फ़ुटर</string>
+    <string name="shell_settings_branches">ब्रांच</string>
+    <string name="shell_settings_unnamed_branch">बिना नाम वाली ब्रांच</string>
+    <string name="shell_settings_head_office">मुख्य कार्यालय</string>
+    <string name="shell_settings_add_branch_subtitle">एक और कार्यस्थल जोड़ें</string>
+    <string name="shell_settings_plan_billing">प्लान और बिलिंग</string>
+    <string name="shell_settings_appearance_help">दिखावट और मदद</string>
+    <string name="shell_settings_appearance_row">थीम, फ़ॉन्ट और टेक्स्ट आकार</string>
+    <string name="shell_settings_show_guide">गाइड फिर से दिखाएं</string>
+    <string name="shell_settings_show_guide_subtitle">मुख्य कामों का एक छोटा टूर</string>
+    <string name="shell_settings_invite_code">टीम इनवाइट कोड</string>
+    <string name="shell_settings_copy">कॉपी करें</string>
+    <string name="shell_settings_copied">कॉपी हो गया</string>
+    <string name="shell_settings_share">शेयर करें</string>
+    <string name="shell_invite_share_text">इनवाइट कोड %2$s से SalarySaathi पर %1$s से जुड़ें</string>
+    <string name="shell_invite_share_chooser">इनवाइट कोड शेयर करें</string>
+    <string name="shell_alerts_on">फ़ोन अलर्ट चालू हैं</string>
+    <string name="shell_alerts_off">फ़ोन अलर्ट बंद हैं</string>
+    <string name="shell_alerts_on_subtitle">नए अपडेट पर आपको सूचना मिलेगी</string>
+    <string name="shell_alerts_off_subtitle">आपको ऐप में हर अपडेट फिर भी दिखेगा</string>
+    <string name="shell_alerts_open_settings">सेटिंग्स खोलें</string>
+
+    <!-- Notification bell and panel -->
+    <string name="shell_notifications">सूचनाएँ</string>
+    <string name="shell_notifications_unread_description">सूचनाएँ, %1$d अपठित</string>
+    <string name="shell_notifications_badge_overflow">99+</string>
+    <string name="shell_notifications_mark_all_read">सभी को पढ़ा हुआ चिह्नित करें</string>
+    <string name="shell_notifications_push_off">फ़ोन अलर्ट बंद हैं। आपको हर अपडेट यहाँ फिर भी दिखेगा।</string>
+    <string name="shell_notifications_loading">सूचनाएँ लोड हो रही हैं…</string>
+    <string name="shell_notifications_load_error">सूचनाएँ लोड नहीं हो सकीं</string>
+    <string name="shell_notifications_filter_all">सभी (%1$d)</string>
+    <string name="shell_notifications_filter_unread">अपठित (%1$d)</string>
+    <string name="shell_notifications_caught_up">आपने सभी सूचनाएँ देख ली हैं</string>
+    <string name="shell_notifications_empty">अभी कोई सूचना नहीं</string>
+    <string name="shell_notifications_caught_up_subtitle">हर सूचना पढ़ी जा चुकी है। पुराने अपडेट देखने के लिए \'सभी\' पर जाएं।</string>
+    <string name="shell_notifications_empty_subtitle">स्वीकृति, वेतन और हाज़िरी अपडेट यहाँ दिखाई देते हैं।</string>
+    <string name="shell_notifications_show_all">सभी दिखाएं</string>
+    <string name="shell_notification_state_read">पढ़ा हुआ</string>
+    <string name="shell_notification_state_unread">अपठित</string>
+    <string name="shell_notifications_load_more">पुरानी सूचनाएँ लोड करें</string>
+    <string name="shell_notifications_confirmation">पुष्टि हो गई</string>
+    <string name="shell_notifications_open">खोलें</string>
+    <string name="shell_notifications_cat_attendance">हाज़िरी</string>
+    <string name="shell_notifications_cat_expense">खर्च</string>
+    <string name="shell_notifications_cat_advance">एडवांस</string>
+    <string name="shell_notifications_cat_payroll">पेरोल</string>
+    <string name="shell_notifications_cat_ledger">लेजर</string>
+    <string name="shell_notifications_cat_team">टीम</string>
+    <string name="shell_notifications_cat_payment">भुगतान</string>
+    <string name="shell_notifications_cat_security">सुरक्षा</string>
+    <string name="shell_notifications_cat_reminder">रिमाइंडर</string>
+    <string name="shell_notifications_cat_company">बिज़नेस</string>
+    <string name="shell_pref_ledger_title">शेयर किए गए लेजर अलर्ट</string>
+    <string name="shell_pref_ledger_subtitle">नई प्रविष्टियाँ, पलटे गए रिकॉर्ड, आमंत्रण और शेयर अपडेट</string>
+    <string name="shell_pref_reminders_title">दैनिक रिमाइंडर</string>
+    <string name="shell_pref_reminders_subtitle">हाज़िरी, लंबित स्वीकृतियाँ और पेरोल रिमाइंडर</string>
+    <string name="shell_pref_company_title">बिज़नेस अपडेट</string>
+    <string name="shell_pref_company_subtitle">बिज़नेस सेटअप और टीम गतिविधि अपडेट</string>
+    <string name="shell_pref_hide_amounts_title">लॉक स्क्रीन पर राशि छिपाएं</string>
+    <string name="shell_pref_hide_amounts_subtitle">₹ राशि केवल ऐप के अंदर रखें</string>
+    <string name="shell_pref_critical_note">पेरोल भुगतान, भुगतान त्रुटियाँ और सुरक्षा अलर्ट चालू रहते हैं।</string>
+</resources>

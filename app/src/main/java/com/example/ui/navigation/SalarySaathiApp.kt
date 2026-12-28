@@ -66,6 +66,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -79,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -110,6 +112,7 @@ import com.example.data.model.Branch
 import com.example.data.model.Employee
 import com.example.data.model.WorkspaceRole
 import com.example.data.model.currentDateIso
+import com.example.data.preferences.AppLanguage
 import com.example.data.preferences.UserAppearanceConfig
 import com.example.data.preferences.UserPreferencesStore
 import com.example.data.repository.LedgerRepository
@@ -132,6 +135,7 @@ import com.example.notifications.NotificationNavigation
 import kotlinx.coroutines.launch
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CompanyFormSheet
+import com.example.ui.screens.ContactSupportSheet
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.EmployeeLedgerScreen
 import com.example.ui.screens.EmployeesScreen
@@ -302,42 +306,61 @@ fun SalarySaathiApp(auth: FirebaseAuth = Firebase.auth) {
 
   // Load isolated per-user appearance preferences whenever the authenticated user changes
   var appearanceConfig by remember(activeUid) { mutableStateOf(prefsStore.load(activeUid)) }
+  val selectedLanguage = remember(appearanceConfig.selectedLanguageCode) {
+    AppLanguage.fromCode(appearanceConfig.selectedLanguageCode)
+  }
+  val baseConfiguration = LocalConfiguration.current
+  val localizedConfiguration = remember(baseConfiguration, selectedLanguage) {
+    AppLanguage.localizedConfiguration(baseConfiguration, selectedLanguage)
+  }
+  val localizedContext = remember(context, selectedLanguage, baseConfiguration) {
+    AppLanguage.localizedContext(context, selectedLanguage)
+  }
   val activeCustomFontFamily = remember(activeUid, appearanceConfig.selectedFontId, appearanceConfig.customFonts) {
     val customRec = appearanceConfig.customFonts.firstOrNull { it.id == appearanceConfig.selectedFontId }
     prefsStore.loadCustomFontFamily(activeUid, customRec)
   }
 
-  SalarySaathiTheme(
-    appearanceConfig = appearanceConfig,
-    customFontFamily = activeCustomFontFamily,
+  CompositionLocalProvider(
+    LocalConfiguration provides localizedConfiguration,
+    LocalContext provides localizedContext,
   ) {
-    FollowAppThemeNightMode {
-      Crossfade(
-        targetState = showSplash,
-        animationSpec = tween(durationMillis = 320),
-        label = "splash_transition",
-      ) { isSplashing ->
-        if (isSplashing) {
-          SplashScreen(onSplashFinished = {})
-        } else {
-          val user = currentUser
-          if (user == null) {
-            AuthScreen(onAuthSuccess = {})
+    SalarySaathiTheme(
+      appearanceConfig = appearanceConfig,
+      customFontFamily = activeCustomFontFamily,
+    ) {
+      FollowAppThemeNightMode {
+        Crossfade(
+          targetState = showSplash,
+          animationSpec = tween(durationMillis = 320),
+          label = "splash_transition",
+        ) { isSplashing ->
+          if (isSplashing) {
+            SplashScreen(onSplashFinished = {})
           } else {
-            val email = user.email ?: "member@salarysaathi.app"
-            val displayName = user.displayName?.takeIf { it.isNotBlank() } ?: email.substringBefore("@")
-            key(user.uid) {
-              AuthenticatedWorkspace(
-                currentUserId = user.uid,
-                userEmail = email,
-                userName = displayName,
-                appearanceConfig = appearanceConfig,
-                prefsStore = prefsStore,
-                onUpdateAppearance = { updated ->
-                  prefsStore.save(user.uid, updated)
-                  appearanceConfig = updated
-                },
-              )
+            val user = currentUser
+            if (user == null) {
+              AuthScreen(onAuthSuccess = {})
+            } else {
+              val email = user.email ?: "member@salarysaathi.app"
+              val displayName = user.displayName?.takeIf { it.isNotBlank() } ?: email.substringBefore("@")
+              key(user.uid) {
+                AuthenticatedWorkspace(
+                  currentUserId = user.uid,
+                  userEmail = email,
+                  userName = displayName,
+                  appearanceConfig = appearanceConfig,
+                  selectedLanguage = selectedLanguage,
+                  prefsStore = prefsStore,
+                  onUpdateAppearance = { updated ->
+                    prefsStore.save(user.uid, updated)
+                    appearanceConfig = updated
+                  },
+                  onSelectLanguage = { language ->
+                    appearanceConfig = prefsStore.setLanguage(user.uid, language)
+                  },
+                )
+              }
             }
           }
         }
@@ -352,8 +375,10 @@ private fun AuthenticatedWorkspace(
   userEmail: String,
   userName: String,
   appearanceConfig: UserAppearanceConfig,
+  selectedLanguage: AppLanguage,
   prefsStore: UserPreferencesStore,
   onUpdateAppearance: (UserAppearanceConfig) -> Unit,
+  onSelectLanguage: (AppLanguage) -> Unit,
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
@@ -444,6 +469,7 @@ private fun AuthenticatedWorkspace(
   var showReportsScreen by rememberSaveable { mutableStateOf(false) }
   var showRazorpayBillingSheet by rememberSaveable { mutableStateOf(false) }
   var showAppearanceSheet by rememberSaveable { mutableStateOf(false) }
+  var showContactSupportSheet by rememberSaveable { mutableStateOf(false) }
   var showSignOutConfirm by rememberSaveable { mutableStateOf(false) }
   var showUnsentWritesWarning by rememberSaveable { mutableStateOf(false) }
   var checkingUnsentWrites by remember { mutableStateOf(false) }
@@ -942,6 +968,9 @@ private fun AuthenticatedWorkspace(
                     onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
                     notificationPreferences = notificationPreferences,
                     onUpdateNotificationPreferences = viewModel::updateNotificationPreferences,
+                    selectedLanguage = selectedLanguage,
+                    onSelectLanguage = onSelectLanguage,
+                    onOpenSupport = { showContactSupportSheet = true },
                   )
 
                   company == null || role == WorkspaceRole.OWNER -> {
@@ -1487,7 +1516,7 @@ private fun AuthenticatedWorkspace(
       }
       val ownerIsIdleOnHome = reviewingJoinRequests && selectedTab == 0 && ledgerEmployee == null && !showReportsScreen &&
         !showRegisterCompanySheet && !showJoinCompanySheet && !showEditCompanySheet && !showAddBranchDialog &&
-        !showRazorpayBillingSheet && !showAppearanceSheet && !showSignOutConfirm && !showOnboardingTour &&
+        !showRazorpayBillingSheet && !showAppearanceSheet && !showContactSupportSheet && !showSignOutConfirm && !showOnboardingTour &&
         !showRangeSheet && !showBrandingSheet && !showNotificationPanel && !showSettings && !showPersonalLedger
       val activePendingJoinRequest = if (company != null && role == WorkspaceRole.OWNER && ownerIsIdleOnHome) {
         pendingToReview.firstOrNull()
@@ -1536,6 +1565,13 @@ private fun AuthenticatedWorkspace(
             showOnboardingTour = true
           },
           onDismiss = { showAppearanceSheet = false },
+        )
+      }
+
+      if (showContactSupportSheet) {
+        ContactSupportSheet(
+          selectedLanguage = selectedLanguage,
+          onDismiss = { showContactSupportSheet = false },
         )
       }
 

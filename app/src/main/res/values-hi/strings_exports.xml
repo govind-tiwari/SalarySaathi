@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="exports_title">Excel के लिए एक्सपोर्ट करें</string>
+  <string name="exports_privacy_note">इन फ़ाइलों में सैलरी और स्टाफ़ की जानकारी होती है। इन्हें केवल भरोसेमंद लोगों के साथ ही शेयर करें।</string>
+  <string name="exports_salary_sheet">सैलरी शीट, %1$s</string>
+  <string name="exports_salary_sheet_empty">%1$s के लिए अभी कोई सैलरी नहीं है। पहले पेरोल बनाएं।</string>
+  <string name="exports_attendance">हाज़िरी, %1$s</string>
+  <string name="exports_attendance_empty">%1$s के लिए कोई हाज़िरी दर्ज नहीं है।</string>
+  <string name="exports_staff_list">स्टाफ़ सूची</string>
+  <string name="exports_staff_list_empty">अभी कोई स्टाफ़ नहीं जोड़ा गया है।</string>
+  <string name="exports_advances">सभी एडवांस एक्सपोर्ट करें</string>
+  <string name="exports_advances_empty">एक्सपोर्ट करने के लिए अभी कोई एडवांस नहीं है।</string>
+  <string name="exports_chooser">फ़ाइल शेयर करें</string>
+  <string name="exports_failed">फ़ाइल नहीं बन सकी। अपने फ़ोन में खाली जगह देखें और फिर से कोशिश करें।</string>
+</resources>

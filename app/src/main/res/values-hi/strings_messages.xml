@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="messages_generic_error">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
+    <string name="messages_slow_save">अभी सेव हो रहा है: कनेक्शन धीमा या ऑफ़लाइन है। ऐप खुला रखें। पूरा होने पर आपको संदेश दिखेगा।</string>
+    <string name="messages_select_company_first">पहले कोई कंपनी चुनें।</string>
+
+    <!-- Razorpay results -->
+    <string name="messages_payment_not_confirmed">हम इस भुगतान की पुष्टि नहीं कर सके। इसे \'सत्यापन बाकी\' के रूप में सेव किया गया है। दोबारा भुगतान करने से पहले अपने Razorpay डैशबोर्ड में जांचें।</string>
+    <string name="messages_salary_paid_razorpay">Razorpay से %2$s को %1$s का भुगतान हुआ (%3$s)</string>
+    <string name="messages_payment_received_salary_changed">आपका Razorpay भुगतान मिल गया, लेकिन इस बीच सैलरी बदल गई। इसे \'सत्यापन बाकी\' के रूप में सेव किया गया है। इस स्टाफ़ को दोबारा भुगतान न करें; भुगतान लेजर जांचें।</string>
+    <string name="messages_payment_received_apply_later">आपका Razorpay भुगतान मिल गया, लेकिन कनेक्शन टूट गया। ऑनलाइन आने पर ऐप इस सैलरी को भुगतान किया हुआ मार्क कर देगा। दोबारा भुगतान न करें।</string>
+    <string name="messages_payout_already_received">इस सैलरी के लिए Razorpay भुगतान पहले ही मिल चुका है। अपने Razorpay डैशबोर्ड में जांचें। यदि आपने रिफ़ंड कर दिया है, तो किसी अन्य तरीके से भुगतान करें।</string>
+    <string name="messages_payment_not_completed">भुगतान पूरा नहीं हुआ: %1$s</string>
+    <string name="messages_razorpay_switched">Razorpay गेटवे को %1$s पर बदला गया</string>
+    <string name="messages_plan_pick_paid">Razorpay से भुगतान के लिए स्टार्टर या बिज़नेस प्लान चुनें।</string>
+    <string name="messages_plan_test_not_set_up">टेस्ट भुगतान के लिए अभी ऑनलाइन भुगतान सेट नहीं है। अपने एडमिन से Razorpay सेट करने को कहें।</string>
+    <string name="messages_plan_live_not_set_up">असली भुगतान के लिए अभी ऑनलाइन भुगतान सेट नहीं है। टेस्ट भुगतान पर जाएं या अपने एडमिन से Razorpay सेट करने को कहें।</string>
+    <string name="messages_plan_cannot_verify">आप अभी प्लान नहीं खरीद सकते, क्योंकि भुगतान जांच सेट नहीं है। अपने एडमिन से Razorpay सेट करने को कहें।</string>
+    <string name="messages_plan_payment_refused">हम इस भुगतान की पुष्टि नहीं कर सके, इसलिए कोई प्लान शुरू नहीं हुआ। दोबारा भुगतान न करें। पेमेंट ID %1$s के साथ सपोर्ट से संपर्क करें।</string>
+    <string name="messages_staff_still_loading">आपकी स्टाफ़ सूची अभी लोड हो रही है। थोड़ा रुकें, फिर कोशिश करें।</string>
+    <string name="messages_plan_still_checking">हम अभी इस भुगतान की जांच कर रहे हैं। दोबारा भुगतान न करें। बाद में कोशिश करें।</string>
+    <string name="messages_payout_minimum">Razorpay लेन-देन की न्यूनतम राशि ₹1.00 है।</string>
+    <string name="messages_payout_test_not_set_up">टेस्ट भुगतान के लिए अभी ऑनलाइन भुगतान सेट नहीं है। आप अभी भी UPI, बैंक या नकद से सैलरी को भुगतान किया हुआ मार्क कर सकते हैं।</string>
+    <string name="messages_payout_live_not_set_up">असली भुगतान के लिए अभी ऑनलाइन भुगतान सेट नहीं है। टेस्ट भुगतान पर जाएं या भुगतान मैनुअल रूप से दर्ज करें।</string>
+
+    <!-- Company, join requests and branches -->
+    <string name="messages_company_registered">कंपनी सफलतापूर्वक रजिस्टर हो गई</string>
+    <string name="messages_company_saved">कंपनी सेटिंग्स सेव हो गईं</string>
+    <string name="messages_join_code_not_found">इनवाइट कोड %1$s वाली कोई कंपनी नहीं मिली। कंपनी मालिक से कोड जांचें और फिर कोशिश करें।</string>
+    <string name="messages_join_request_sent">%1$s के मालिक को जॉइन अनुरोध भेजा गया</string>
+    <string name="messages_join_request_approved">%1$s को %2$s के रूप में जोड़ा गया</string>
+    <string name="messages_join_request_cancelled">%1$s से जुड़ने का अनुरोध रद्द किया गया</string>
+    <string name="messages_join_request_declined">%1$s का जॉइन अनुरोध अस्वीकार किया गया</string>
+    <string name="messages_branch_added">ब्रांच %1$s जोड़ी गई</string>
+    <string name="messages_branding_saved">दस्तावेज़ ब्रांडिंग सेव हो गई</string>
+
+    <!-- Staff -->
+    <string name="messages_employee_added">%1$s को टीम में जोड़ा गया</string>
+    <string name="messages_employee_updated">%1$s अपडेट हो गया</string>
+    <string name="messages_employee_archived">%1$s को सक्रिय स्टाफ़ से हटाया गया (वित्तीय इतिहास सुरक्षित है)</string>
+    <string name="messages_employee_deleted">%1$s और सभी रिकॉर्ड स्थायी रूप से हटा दिए गए</string>
+    <string name="messages_staff_missing">यह स्टाफ़ सदस्य अब मौजूद नहीं है।</string>
+
+    <!-- Attendance -->
+    <string name="messages_attendance_updated">%1$s की हाज़िरी अपडेट हो गई</string>
+    <string name="messages_attendance_sent">हाज़िरी मंज़ूरी के लिए भेजी गई</string>
+    <string name="messages_attendance_approved">%1$s की हाज़िरी मंज़ूर हो गई</string>
+    <string name="messages_attendance_rejected">हाज़िरी अस्वीकार की गई</string>
+    <string name="messages_no_active_employees">हाज़िरी लगाने के लिए कोई सक्रिय स्टाफ़ नहीं है।</string>
+    <string name="messages_attendance">हाज़िरी</string>
+    <string name="messages_counts_for">%1$s: %2$s</string>
+    <string name="messages_count_added">%1$d जोड़ा गया</string>
+    <string name="messages_count_updated">%1$d अपडेट हुआ</string>
+    <string name="messages_count_skipped">%1$d छोड़ा गया</string>
+    <plurals name="messages_count_skipped_locked">
+        <item quantity="one">%d लॉक होने के कारण छोड़ा गया</item>
+        <item quantity="other">%d लॉक होने के कारण छोड़े गए</item>
+    </plurals>
+    <plurals name="messages_staff_count">
+        <item quantity="one">%d स्टाफ़ सदस्य</item>
+        <item quantity="other">%d स्टाफ़ सदस्य</item>
+    </plurals>
+
+    <!-- Advances and expenses -->
+    <string name="messages_advance_recorded">%1$s के लिए एडवांस दर्ज हो गया</string>
+    <string name="messages_advance_requested">एडवांस अनुरोध मालिक को भेज दिया गया है। मंज़ूरी के बाद इसे अगले महीने की सैलरी के साथ दिया जाएगा।</string>
+    <string name="messages_advance_rejected">एडवांस अनुरोध अस्वीकार किया गया</string>
+    <string name="messages_advance_approved_this_month">एडवांस मंज़ूर (कटौती इस महीने से शुरू हो सकती है)</string>
+    <string name="messages_advance_approved_next_month">एडवांस मंज़ूर (कटौती अगले महीने से शुरू होगी)</string>
+    <string name="messages_repayment_recorded">%1$s के लिए भुगतान दर्ज हुआ</string>
+    <string name="messages_expense_saved">ख़र्च सेव हो गया</string>
+    <string name="messages_expense_sent">ख़र्च मंज़ूरी के लिए भेजा गया। इसका निपटान %1$s के पेरोल में होगा।</string>
+    <string name="messages_expense_forwarded">अंतिम मंज़ूरी के लिए मालिक को भेजा गया</string>
+    <string name="messages_expense_rejected_by_manager">मैनेजर ने ख़र्च अस्वीकार किया</string>
+    <string name="messages_expense_approved">ख़र्च मंज़ूर हुआ। इसका निपटान %1$s के पेरोल में होगा।</string>
+    <string name="messages_expense_rejected">ख़र्च अस्वीकार किया गया</string>
+
+    <!-- Payroll -->
+    <string name="messages_payroll_needs_staff">पेरोल बनाने से पहले कम से कम एक सक्रिय स्टाफ़ सदस्य जोड़ें।</string>
+    <plurals name="messages_payroll_draft_calculated">
+        <item quantity="one">%d स्टाफ़ सदस्य का ड्राफ़्ट पेरोल बन गया</item>
+        <item quantity="other">%d स्टाफ़ सदस्यों का ड्राफ़्ट पेरोल बन गया</item>
+    </plurals>
+    <string name="messages_payroll_adjustment_saved">%1$s का पेरोल समायोजन सेव हो गया</string>
+    <string name="messages_check_salary_values">सैलरी के मान जांचें।</string>
+    <string name="messages_leaving_date_missing">%1$s निष्क्रिय है और उसका अंतिम कार्यदिवस नहीं दिया गया है। पहले स्टाफ़ फ़ॉर्म में अंतिम कार्यदिवस सेट करें, फिर सैलरी स्लिप बनाएं।</string>
+    <string name="messages_slip_saved_automatic">%1$s की ऑटोमैटिक सैलरी स्लिप सेव हो गई</string>
+    <string name="messages_slip_saved_custom">%1$s की कस्टम सैलरी स्लिप सेव हो गई</string>
+    <string name="messages_no_drafts">मंज़ूरी के लिए कोई ड्राफ़्ट सैलरी नहीं है।</string>
+    <plurals name="messages_salaries_approved">
+        <item quantity="one">%d सैलरी मंज़ूर हो गई (भुगतान बाकी)</item>
+        <item quantity="other">%d सैलरी मंज़ूर हो गईं (भुगतान बाकी)</item>
+    </plurals>
+    <string name="messages_salary_approved">%1$s की सैलरी मंज़ूर हो गई</string>
+    <string name="messages_salary_reopened">%1$s की सैलरी दोबारा खोली गई</string>
+    <string name="messages_correction_saved">सुधार सेव हो गया; यह %1$s के अगले पेरोल में लागू होगा</string>
+    <string name="messages_payment_recorded">%1$s का भुगतान दर्ज हो गया</string>
+    <string name="messages_payslip_saved">%1$s की पेस्लिप सेव हो गई</string>
+    <string name="messages_payslip_saved_status">%1$s की पेस्लिप सेव हो गई (%2$s)</string>
+    <string name="messages_payslip_resent">%1$s को पेस्लिप दोबारा भेजी गई</string>
+
+    <!-- WhatsApp status words -->
+    <string name="messages_whatsapp_status_not_sent">नहीं भेजा गया</string>
+    <string name="messages_whatsapp_status_queued">WhatsApp में खुला</string>
+    <string name="messages_whatsapp_status_sent">भेजा गया</string>
+    <string name="messages_whatsapp_status_delivered">पहुँच गया</string>
+    <string name="messages_whatsapp_status_failed">विफल</string>
+
+    <!-- Payslip message sent to staff through WhatsApp -->
+    <string name="messages_whatsapp_greeting">नमस्ते %1$s,</string>
+    <string name="messages_whatsapp_payslip_ready">*%2$s* से आपकी *%1$s* की सैलरी पेस्लिप तैयार है।</string>
+    <string name="messages_whatsapp_payable_days">• देय दिन: %1$s</string>
+    <string name="messages_whatsapp_gross_earnings">• कुल कमाई: %1$s</string>
+    <string name="messages_whatsapp_reimbursements">• प्रतिपूर्ति: +%1$s</string>
+    <string name="messages_whatsapp_deductions">• कटौतियाँ और एडवांस: −%1$s</string>
+    <string name="messages_whatsapp_net_pay">*कुल देय सैलरी: %1$s* (%2$s)</string>
+    <string name="messages_whatsapp_pdf_attached">आपकी PDF पेस्लिप साथ में संलग्न है।</string>
+    <string name="messages_whatsapp_chooser_send">पेस्लिप PDF भेजें</string>
+    <string name="messages_whatsapp_chooser_share">पेस्लिप PDF शेयर करें</string>
+
+    <!-- Owner actions on saved records -->
+    <string name="messages_branch_updated">ब्रांच %1$s अपडेट हो गई</string>
+    <string name="messages_branch_deleted">ब्रांच %1$s हटा दी गई</string>
+    <string name="messages_access_removed">%1$s अब ऐप में इस व्यवसाय को नहीं खोल सकते</string>
+    <string name="messages_role_changed">%1$s की भूमिका अब %2$s है</string>
+    <string name="messages_attendance_cleared">%1$s की हाज़िरी हटा दी गई</string>
+    <string name="messages_advance_cancelled">%1$s का एडवांस रद्द कर दिया गया</string>
+    <string name="messages_expense_deleted">%1$s का ख़र्च हटा दिया गया</string>
+    <string name="messages_draft_deleted">%1$s की ड्राफ़्ट सैलरी हटा दी गई</string>
+</resources>

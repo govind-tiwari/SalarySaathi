@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="font_error_unsupported">यह फ़ॉन्ट फ़ाइल सपोर्टेड नहीं है। कोई .ttf या .otf फ़ाइल चुनें।</string>
+  <string name="font_error_cannot_load">यह फ़ॉन्ट फ़ाइल लोड नहीं हो सकी। कोई दूसरी .ttf या .otf फ़ाइल चुनें।</string>
+  <string name="font_error_cannot_open">फ़ॉन्ट फ़ाइल खोली नहीं जा सकी। फ़ाइल दोबारा चुनें।</string>
+  <string name="font_default_name">कस्टम फ़ॉन्ट</string>
+</resources>

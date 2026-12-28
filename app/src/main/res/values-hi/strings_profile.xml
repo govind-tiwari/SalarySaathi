@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="profile_call_cd">%1$s को कॉल करें</string>
+  <string name="profile_whatsapp_cd">%1$s के साथ WhatsApp चैट खोलें</string>
+  <string name="profile_call_error">इस नंबर के लिए फ़ोन ऐप नहीं खुल सका।</string>
+  <string name="profile_whatsapp_error">WhatsApp नहीं खुल सका। नंबर जाँचें और देखें कि WhatsApp इंस्टॉल है या नहीं।</string>
+
+  <string name="profile_invite">ऐप पर आमंत्रित करें</string>
+  <string name="profile_biodata">बायोडाटा PDF</string>
+  <string name="profile_biodata_error">बायोडाटा PDF नहीं बन सकी। फिर से कोशिश करें।</string>
+  <string name="profile_biodata_chooser">बायोडाटा PDF शेयर करें</string>
+
+  <string name="profile_attendance_export">%1$s एक्सपोर्ट करें (CSV)</string>
+  <string name="profile_attendance_export_empty">एक्सपोर्ट करने के लिए इस महीने में कोई हाज़िरी नहीं है।</string>
+  <string name="profile_attendance_export_error">हाज़िरी एक्सपोर्ट नहीं हो सकी। फिर से कोशिश करें।</string>
+
+  <string name="profile_personal_title">व्यक्तिगत विवरण</string>
+  <string name="profile_emergency_title">आपातकालीन संपर्क</string>
+  <string name="profile_work_title">काम का विवरण</string>
+  <string name="profile_contact_title">संपर्क विवरण</string>
+
+  <string name="profile_date_of_birth">जन्म तिथि</string>
+  <string name="profile_gender">लिंग</string>
+  <string name="profile_marital_status">वैवाहिक स्थिति</string>
+  <string name="profile_blood_group">ब्लड ग्रुप</string>
+  <string name="profile_name">नाम</string>
+  <string name="profile_relation">रिश्ता</string>
+  <string name="profile_phone">फ़ोन</string>
+  <string name="profile_mobile">मोबाइल</string>
+  <string name="profile_whatsapp">WhatsApp</string>
+  <string name="profile_staff_id">स्टाफ आईडी</string>
+  <string name="profile_designation">पद</string>
+  <string name="profile_department">विभाग</string>
+  <string name="profile_branch">ब्रांच</string>
+  <string name="profile_joining_date">जॉइनिंग तारीख</string>
+  <string name="profile_leaving_date">आखिरी काम का दिन</string>
+  <string name="profile_biodata_title">बायोडाटा</string>
+  <string name="profile_made_on">%1$s को बनाया गया</string>
+</resources>

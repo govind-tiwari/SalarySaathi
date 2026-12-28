@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Common buttons -->
+  <string name="common_select">चुनें</string>
+  <string name="common_cancel">रद्द करें</string>
+  <string name="common_close">बंद करें</string>
+  <string name="common_next">आगे</string>
+  <string name="common_back">वापस</string>
+  <string name="common_skip">छोड़ें</string>
+  <string name="common_try_again">फिर से कोशिश करें</string>
+
+  <!-- Date and time pickers -->
+  <string name="common_open_calendar_picker_for">%1$s के लिए कैलेंडर खोलें</string>
+  <string name="common_open_time_picker_for">%1$s के लिए समय चुनें</string>
+  <string name="common_choose_field">%1$s चुनें</string>
+  <string name="common_select_time">समय चुनें</string>
+  <string name="common_set_time">समय सेट करें</string>
+  <string name="common_select_payroll_month">पेरोल महीना चुनें</string>
+  <string name="common_previous_year">पिछला साल</string>
+  <string name="common_next_year">अगला साल</string>
+  <string-array name="common_month_short_names">
+    <item>जन</item>
+    <item>फ़र</item>
+    <item>मार्च</item>
+    <item>अप्रै</item>
+    <item>मई</item>
+    <item>जून</item>
+    <item>जुल</item>
+    <item>अग</item>
+    <item>सित</item>
+    <item>अक्टू</item>
+    <item>नव</item>
+    <item>दिस</item>
+  </string-array>
+
+  <!-- Attendance monthly calendar -->
+  <string name="common_previous_month">पिछला महीना</string>
+  <string name="common_next_month">अगला महीना</string>
+  <string name="common_calendar_tap_any_date">देखने के लिए किसी भी तारीख़ पर टैप करें</string>
+  <string name="common_calendar_active_staff">%1$d सक्रिय स्टाफ़</string>
+  <string name="common_calendar_legend_present">उपस्थित (%1$d)</string>
+  <string name="common_calendar_legend_half">आधा (%1$d)</string>
+  <string name="common_calendar_legend_absent">अनुपस्थित (%1$d)</string>
+  <string name="common_calendar_legend_not_marked">दर्ज नहीं (%1$d)</string>
+  <string name="common_calendar_legend_off">साप्ताहिक छुट्टी या अवकाश</string>
+  <string-array name="common_weekday_initials">
+    <item>र</item>
+    <item>सो</item>
+    <item>मं</item>
+    <item>बु</item>
+    <item>गु</item>
+    <item>शु</item>
+    <item>श</item>
+  </string-array>
+  <string name="common_calendar_day_today">आज</string>
+  <string name="common_calendar_day_present">उपस्थित</string>
+  <string name="common_calendar_day_half_day">आधा दिन</string>
+  <string name="common_calendar_day_absent">अनुपस्थित</string>
+  <string name="common_calendar_day_not_filled">दर्ज नहीं</string>
+  <string name="common_calendar_day_approval_pending">मंज़ूरी बाकी</string>
+  <string name="common_state_selected">चुना गया</string>
+  <string name="common_state_not_selected">चुना नहीं गया</string>
+
+  <!-- Minimal components -->
+  <string name="common_settings">सेटिंग्स</string>
+  <string name="common_hide_section">%1$s छिपाएं</string>
+  <string name="common_show_section">%1$s दिखाएं</string>
+
+  <!-- Feedback and dialogs -->
+  <string name="common_error">त्रुटि</string>
+  <string name="common_dismiss_error">त्रुटि हटाएं</string>
+
+  <!-- Onboarding tour -->
+  <string name="common_onboarding_step_counter">चरण %1$d / %2$d</string>
+  <string name="common_onboarding_change_theme">थीम और अक्षर का आकार बदलें</string>
+  <string name="common_onboarding_get_started">शुरू करें</string>
+
+  <!-- Offline banner -->
+  <string name="common_offline_banner">इंटरनेट नहीं है। आप काम जारी रख सकते हैं; ऑनलाइन आने पर बदलाव भेज दिए जाएंगे।</string>
+
+  <!-- Finance widgets -->
+  <string name="common_salary_settlement">सैलरी निपटान</string>
+  <string name="common_settle_this_month">इस महीने की सैलरी में निपटाएं</string>
+  <string name="common_settlement_after_approval">यह राशि केवल मंज़ूरी के बाद और केवल एक बार लागू होती है।</string>
+  <string name="common_history">इतिहास</string>
+  <!-- Attendance monthly calendar: off-day mark, spoken off-day words, legend without counts (all-staff view) -->
+  <string name="common_calendar_off_mark">छुट्टी</string>
+  <string name="common_calendar_day_weekly_off">साप्ताहिक छुट्टी</string>
+  <string name="common_calendar_day_holiday">अवकाश</string>
+  <string name="common_calendar_legend_present_plain">उपस्थित</string>
+  <string name="common_calendar_legend_half_plain">आधा</string>
+  <string name="common_calendar_legend_absent_plain">अनुपस्थित</string>
+  <string name="common_calendar_legend_not_marked_plain">दर्ज नहीं</string>
+  <!-- Attendance monthly calendar, all-staff view: spoken count of staff for each status on one day -->
+  <plurals name="common_calendar_count_present">
+    <item quantity="one">%d उपस्थित</item>
+    <item quantity="other">%d उपस्थित</item>
+  </plurals>
+  <plurals name="common_calendar_count_half_day">
+    <item quantity="one">%d आधा दिन</item>
+    <item quantity="other">%d आधा दिन</item>
+  </plurals>
+  <plurals name="common_calendar_count_absent">
+    <item quantity="one">%d अनुपस्थित</item>
+    <item quantity="other">%d अनुपस्थित</item>
+  </plurals>
+  <plurals name="common_calendar_count_not_marked">
+    <item quantity="one">%d दर्ज नहीं</item>
+    <item quantity="other">%d दर्ज नहीं</item>
+  </plurals>
+  <plurals name="common_calendar_count_weekly_off">
+    <item quantity="one">%d साप्ताहिक छुट्टी पर</item>
+    <item quantity="other">%d साप्ताहिक छुट्टी पर</item>
+  </plurals>
+  <plurals name="common_calendar_count_holiday">
+    <item quantity="one">%d अवकाश पर</item>
+    <item quantity="other">%d अवकाश पर</item>
+  </plurals>
+</resources>

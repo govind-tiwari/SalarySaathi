@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plan state: Home card, Staff tab, Settings and plan sheet -->
+    <string name="plan_pill_cd">%1$s प्लान। प्लान और बिलिंग खोलें।</string>
+    <string name="plan_member">%1$s सदस्य</string>
+    <string name="plan_free_usage">फ़्री प्लान: %2$d में से %1$d स्टाफ</string>
+    <string name="plan_ended_title">आपका %1$s प्लान समाप्त हो गया</string>
+    <plurals name="plan_ends_title">
+        <item quantity="one">आपका %2$s प्लान %1$d दिन में समाप्त होगा</item>
+        <item quantity="other">आपका %2$s प्लान %1$d दिनों में समाप्त होगा</item>
+    </plurals>
+    <string name="plan_paid_usage">%2$d में से %1$d स्टाफ • %3$s तक मान्य</string>
+    <plurals name="plan_can_add">
+        <item quantity="one">आप %1$d और कर्मचारी जोड़ सकते हैं।</item>
+        <item quantity="other">आप %1$d और कर्मचारी जोड़ सकते हैं।</item>
+    </plurals>
+    <string name="plan_all_used">सभी %1$d स्टाफ स्थान उपयोग हो चुके हैं।</string>
+    <string name="plan_over_limit">आपके पास %1$d सक्रिय स्टाफ हैं। इस प्लान में %2$d की सीमा है, इसलिए आप और नहीं जोड़ सकते।</string>
+    <string name="plan_records_safe">आपका स्टाफ और रिकॉर्ड सुरक्षित हैं।</string>
+    <string name="plan_staff_line">%2$d में से %1$d स्टाफ स्थान उपयोग</string>
+    <string name="plan_upgrade">अपग्रेड करें</string>
+    <string name="plan_see_plans">प्लान देखें</string>
+    <string name="plan_manage">प्रबंधित करें</string>
+    <string name="plan_renew">नवीनीकरण करें</string>
+    <string name="plan_details">प्लान विवरण</string>
+    <string name="plan_purchase_unavailable">इस वर्ज़न में प्लान खरीदना उपलब्ध नहीं है।</string>
+
+    <!-- Limit prompt -->
+    <string name="plan_limit_title">आपके %1$d स्टाफ स्थान भर चुके हैं</string>
+    <string name="plan_limit_next">%3$s में %2$d तक स्टाफ के लिए %1$s प्लान लें।</string>
+    <string name="plan_limit_biggest">आपके पास सबसे बड़ा प्लान है। नया स्टाफ जोड़ने के लिए पहले किसी कर्मचारी को निष्क्रिय करें।</string>
+    <string name="plan_limit_not_now">अभी नहीं</string>
+    <string name="plan_limit_ok">ठीक है</string>
+
+    <!-- Plan sheet -->
+    <string name="plan_current">वर्तमान प्लान</string>
+    <string name="plan_after_business">आपका %1$s प्लान समाप्त होने के बाद आप यह प्लान चुन सकते हैं।</string>
+    <string name="plan_pay_one_month">1 महीने के लिए %1$s का भुगतान करें</string>
+    <string name="plan_note_new">%1$s तक मान्य। कोई अपने आप भुगतान नहीं होता।</string>
+    <string name="plan_note_renew">आपके प्लान में एक महीना जुड़ जाता है। नई समाप्ति तिथि: %1$s। कोई अपने आप भुगतान नहीं होता।</string>
+    <string name="plan_note_upgrade">आज से नया महीना शुरू होकर %1$s को समाप्त होगा। आपके %2$s प्लान के बचे हुए दिन इसमें नहीं जुड़ेंगे।</string>
+
+    <!-- Payment states -->
+    <string name="plan_pending_title">हम आपके भुगतान की जाँच कर रहे हैं</string>
+    <string name="plan_pending_body">भुगतान की पुष्टि होते ही आपका प्लान शुरू हो जाएगा। कृपया दोबारा भुगतान न करें।</string>
+    <string name="plan_pending_check">फिर से जाँचें</string>
+    <string name="plan_pending_checking">जाँच हो रही है…</string>
+    <string name="plan_failed_title">आपका पिछला भुगतान पूरा नहीं हुआ</string>
+    <string name="plan_failed_body">कोई प्लान शुरू नहीं किया गया।</string>
+    <string name="plan_pay_again_title">दूसरी बार भुगतान करें?</string>
+    <string name="plan_pay_again_message">हम अभी भी आपके पिछले भुगतान की जाँच कर रहे हैं। अगर उसकी पुष्टि हो जाती है, तो आपका दो बार भुगतान हो जाएगा।</string>
+    <string name="plan_pay_again_confirm">दोबारा भुगतान करें</string>
+    <string name="plan_profile_cd">सेटिंग्स। %1$s सदस्य।</string>
+
+    <!-- After payment -->
+    <string name="plan_success_title">आप %1$s सदस्य हैं</string>
+    <string name="plan_success_body">आप %2$s तक अधिकतम %1$d सक्रिय स्टाफ रख सकते हैं।</string>
+    <string name="plan_success_add_staff">स्टाफ जोड़ें</string>
+    <string name="plan_success_done">हो गया</string>
+</resources>

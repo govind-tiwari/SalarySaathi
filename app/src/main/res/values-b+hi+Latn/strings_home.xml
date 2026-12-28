@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="home_dot_pair">%1$s • %2$s</string>
+    <string name="home_name_with_detail">%1$s (%2$s)</string>
+    <string name="home_cancel">Cancel</string>
+    <string name="home_close">Close</string>
+    <string name="home_monthly">Monthly</string>
+    <string name="home_join_company">Company join karein</string>
+
+    <!-- Dashboard: header -->
+    <string name="home_switch_business">Business badlein</string>
+    <string name="home_switch_company">Company badlein</string>
+    <string name="home_staff_and_sites">%1$d staff • %2$s</string>
+    <plurals name="home_sites">
+        <item quantity="one">%d site</item>
+        <item quantity="other">%d sites</item>
+    </plurals>
+    <string name="home_register_new_company">Nayi company register karein</string>
+
+    <!-- Dashboard: needs your action -->
+    <string name="home_needs_your_action">Aapka action baaki hai</string>
+    <plurals name="home_join_wanting">
+        <item quantity="one">%d vyakti join karna chahta hai</item>
+        <item quantity="other">%d log join karna chahte hain</item>
+    </plurals>
+    <string name="home_join_wanting_subtitle">Review karein aur role chunein</string>
+    <plurals name="home_unmarked_today">
+        <item quantity="one">Aaj %d staff member ki attendance baaki hai</item>
+        <item quantity="other">Aaj %d staff members ki attendance baaki hai</item>
+    </plurals>
+    <string name="home_mark_todays_attendance">Aaj ki attendance lagayein</string>
+    <plurals name="home_checkins_waiting">
+        <item quantity="one">%d check-in approval ke liye pending hai</item>
+        <item quantity="other">%d check-ins approval ke liye pending hain</item>
+    </plurals>
+    <string name="home_checkins_subtitle">Attendance mein approve ya reject karein</string>
+    <plurals name="home_expenses_waiting">
+        <item quantity="one">%d expense claim pending hai</item>
+        <item quantity="other">%d expense claims pending hain</item>
+    </plurals>
+    <plurals name="home_advances_waiting">
+        <item quantity="one">%d advance request pending hai</item>
+        <item quantity="other">%d advance requests pending hain</item>
+    </plurals>
+    <string name="home_review_in_finance">Finance mein review karein</string>
+    <string name="home_payroll_not_finished">%1$s ka payroll poora nahi hua</string>
+    <string name="home_open_payroll_for">%1$s ka payroll kholein</string>
+
+    <!-- Dashboard: quick actions -->
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="home_add_staff">Staff add karein</string>
+    <string name="home_active_count">%1$d active</string>
+    <string name="home_mark_attendance">Attendance lagayein</string>
+    <string name="home_calendar_and_overtime">Calendar aur overtime</string>
+    <string name="home_give_advance">Advance dein</string>
+    <string name="home_add_expense">Expense add karein</string>
+    <string name="home_all_clear">All clear</string>
+    <string name="home_pending_count">%1$d pending</string>
+
+    <!-- Dashboard: this month -->
+    <string name="home_status_paid">Paid</string>
+    <string name="home_status_approved">Approved</string>
+    <string name="home_status_draft">Draft</string>
+    <string name="home_status_not_run">Chalaya nahi</string>
+    <string name="home_net_pay_this_month">Is mahine ki net pay</string>
+    <string name="home_not_calculated_yet">Abhi calculate nahi hua</string>
+    <string name="home_metric_active">Active</string>
+    <string name="home_metric_daily">Daily</string>
+    <string name="home_calculate_payroll">Payroll calculate karein</string>
+    <string name="home_open_payroll_and_payslips">Payroll aur payslips kholein</string>
+
+    <!-- Dashboard: recent activity -->
+    <string name="home_recent_activity">Recent activity</string>
+    <string name="home_entity_advance">Advance</string>
+    <string name="home_entity_attendance">Attendance</string>
+    <string name="home_entity_company">Company</string>
+    <string name="home_entity_employee">Staff</string>
+    <string name="home_entity_expense">Expense</string>
+    <string name="home_entity_member">Member</string>
+    <string name="home_entity_payroll">Payroll</string>
+    <string name="home_entity_razorpay">Razorpay</string>
+    <string name="home_entity_whatsapp">WhatsApp</string>
+    <string name="home_action_add_branch">branch add</string>
+    <string name="home_action_add_employee">staff add</string>
+    <string name="home_action_adjust_payroll">payroll adjust</string>
+    <string name="home_action_apply_selfie_attendance">selfie attendance apply</string>
+    <string name="home_action_approve_advance">advance approve</string>
+    <string name="home_action_approve_attendance">attendance approve</string>
+    <string name="home_action_approve_expense">expense approve</string>
+    <string name="home_action_approve_join_request">join request approve</string>
+    <string name="home_action_approve_salary">salary approve</string>
+    <string name="home_action_archive_employee_keep_finance">staff archive, finance records rakhe</string>
+    <string name="home_action_auto_salary_slip">auto salary slip</string>
+    <string name="home_action_bulk_attendance">bulk attendance</string>
+    <string name="home_action_bulk_attendance_range">bulk attendance range</string>
+    <string name="home_action_correct_attendance">attendance correct</string>
+    <string name="home_action_custom_salary_slip">custom salary slip</string>
+    <string name="home_action_delete_employee_full">staff aur saare records delete</string>
+    <string name="home_action_disburse_advance">advance pay</string>
+    <string name="home_action_dispatch_payslip">payslip send</string>
+    <string name="home_action_generate_payroll">payroll generate</string>
+    <string name="home_action_manager_approve_expense">manager ne expense approve kiya</string>
+    <string name="home_action_manager_reject_expense">manager ne expense reject kiya</string>
+    <string name="home_action_manual_repayment">manual repayment</string>
+    <string name="home_action_razorpay_payment_failed">Razorpay payment fail</string>
+    <string name="home_action_razorpay_payment_unverified">Razorpay payment unverified</string>
+    <string name="home_action_razorpay_plan_upgrade">Razorpay plan upgrade</string>
+    <string name="home_action_reapply_selfie_attendance">selfie attendance dobara apply</string>
+    <string name="home_action_record_payment">payment record</string>
+    <string name="home_action_register_company">company register</string>
+    <string name="home_action_reject_advance">advance reject</string>
+    <string name="home_action_reject_attendance">attendance reject</string>
+    <string name="home_action_reject_expense">expense reject</string>
+    <string name="home_action_reopen_salary">salary reopen</string>
+    <string name="home_action_request_advance">advance request</string>
+    <string name="home_action_resend_payslip">payslip resend</string>
+    <string name="home_action_reverse_payroll">payroll reverse</string>
+    <string name="home_action_salary_correction">salary correction</string>
+    <string name="home_action_salary_payment_unmatched">salary payment unmatched</string>
+    <string name="home_action_submit_expense">expense submit</string>
+    <string name="home_action_switch_razorpay_env">Razorpay mode switch</string>
+    <string name="home_action_update_branding">branding update</string>
+    <string name="home_action_update_company">company update</string>
+    <string name="home_action_update_employee">staff update</string>
+
+    <!-- Dashboard: first-run checklist -->
+    <string name="home_get_started">Shuru karein</string>
+    <string name="home_checklist_add_staff">Apna pehla staff member add karein</string>
+    <string name="home_checklist_share_code">Invite code share karein</string>
+    <string name="home_checklist_share_hint">Staff apne phone se join karne ke liye ise use karte hain</string>
+    <string name="home_checklist_code_creating">Aapka code ban raha hai</string>
+    <string name="home_not_done_yet">Abhi nahi hua</string>
+    <string name="home_done">Done</string>
+
+    <!-- Dashboard: no company -->
+    <string name="home_cancel_request_title">Apni request cancel karein?</string>
+    <string name="home_cancel_request_message">%1$s ko aapki request ab nahi dikhegi. Aap baad mein nayi bhej sakte hain.</string>
+    <string name="home_cancel_request">Request cancel karein</string>
+    <string name="home_keep_request">Request rakhein</string>
+    <string name="home_welcome">Welcome</string>
+    <string name="home_waiting_title">%1$s ke approval ka intezaar hai</string>
+    <string name="home_waiting_body">Aapne %1$s join karne ke liye request bheji hai. Owner ke approve karte hi aapko notice milega.</string>
+    <string name="home_role_as_manager">manager ke roop mein</string>
+    <string name="home_role_as_staff">staff ke roop mein</string>
+    <string name="home_refresh">Refresh</string>
+    <string name="home_declined_title">%1$s ne aapki request approve nahi ki</string>
+    <string name="home_removed_title">Ab aapke paas %1$s ka access nahi hai</string>
+    <string name="home_declined_body">Apne employer se code check karein, phir dobara try karein.</string>
+    <string name="home_try_another_code">Doosra code try karein</string>
+    <string name="home_how_to_use">Aap SalarySaathi kaise use karna chahte hain?</string>
+    <string name="home_other_options">Other options</string>
+    <string name="home_join_employer_title">Apne employer ko join karein</string>
+    <string name="home_join_employer_body">Apne employer ka invite code daalein. Phir aap check-in aur requests bhej sakte hain.</string>
+    <string name="home_enter_invite_code">Invite code daalein</string>
+    <string name="home_register_business">Apna business register karein</string>
+    <string name="home_register_business_body">Staff, attendance aur salaries manage karne ke liye apni company add karein.</string>
+
+    <!-- Join company sheet -->
+    <string name="home_join_intro">Join karne ki request bhejne ke liye company owner se mila invite code daalein.</string>
+    <string name="home_invite_code_label">Invite code *</string>
+    <string name="home_invite_code_placeholder">e.g. SS48291</string>
+    <string name="home_find">Find</string>
+    <string name="home_lookup_failed">Company nahi mil saki</string>
+    <string name="home_found">Mil gayi</string>
+    <string name="home_your_full_name">Aapka poora naam *</string>
+    <string name="home_mobile_label">Mobile ya WhatsApp number *</string>
+    <string name="home_mobile_placeholder">+91 98XXXXXXXX</string>
+    <string name="home_role_note_label">Role ya note (optional)</string>
+    <string name="home_role_note_placeholder">e.g. Site supervisor ya electrician</string>
+    <string name="home_send_request">Request bhejein</string>
+    <string name="home_your_requests">Aapki requests aur companies</string>
+    <string name="home_membership_meta">Code %1$s • Joining %2$s</string>
+    <string name="home_status_rejected">Rejected</string>
+    <string name="home_status_pending">Pending</string>
+    <string name="home_status_removed">Removed</string>
+
+    <!-- Join request approval dialog -->
+    <string name="home_decline_title">Request decline karein?</string>
+    <string name="home_decline_message">%1$s ko %2$s ka access nahi milega. Ve baad mein nayi request bhej sakte hain.</string>
+    <string name="home_decline">Decline</string>
+    <string name="home_join_request">Join request</string>
+    <string name="home_note">Note: %1$s</string>
+    <string name="home_wants_to_join">%1$s join karna chahte hain</string>
+    <string name="home_give_role">Role dein</string>
+    <string name="home_role_staff">Staff</string>
+    <string name="home_role_manager">Manager</string>
+    <string name="home_manager_hint">Owner se pehle staff check-ins aur expense claims approve kar sakte hain.</string>
+    <string name="home_staff_hint">Roz check-in kar sakte hain, expense claim kar sakte hain aur advance maang sakte hain.</string>
+    <string name="home_link_existing">Existing staff member se link karein (optional)</string>
+    <string name="home_add_as_new">Naye ke roop mein add karein</string>
+    <string name="home_pay_type">Pay type</string>
+    <string name="home_daily_wage">Daily wage</string>
+    <string name="home_daily_wage_label">Daily wage (₹) *</string>
+    <string name="home_monthly_salary_label">Monthly salary (₹) *</string>
+    <string name="home_approve">Approve</string>
+    <string name="home_later">Baad mein</string>
+
+    <!-- Company form sheet -->
+    <string name="home_register_company_title">Company register karein</string>
+    <string name="home_company_settings">Company settings</string>
+    <string name="home_register_intro">Kuch seconds mein shuru karne ke liye apni core business details daalein.</string>
+    <string name="home_settings_intro">Apni company profile aur monthly payroll rules update karein.</string>
+    <string name="home_company_name_label">Company ka naam *</string>
+    <string name="home_company_name_placeholder">e.g. Sharma Constructions</string>
+    <string name="home_business_type">Business type</string>
+    <string name="home_business_construction">Construction aur contracting</string>
+    <string name="home_business_retail">Retail shop ya trading</string>
+    <string name="home_business_service">Service company</string>
+    <string name="home_business_manufacturing">Manufacturing ya workshop</string>
+    <string name="home_business_logistics">Logistics aur transport</string>
+    <string name="home_business_phone_label">Business phone *</string>
+    <string name="home_business_phone_placeholder">+91 9876543210</string>
+    <string name="home_main_branch">Main branch</string>
+    <string name="home_payroll_rules_section">Payroll rules aur baaki details</string>
+    <string name="home_whatsapp_number">WhatsApp business number</string>
+    <string name="home_whatsapp_placeholder">Payslip share karne ke liye</string>
+    <string name="home_business_address">Business address</string>
+    <string name="home_address_placeholder">Shop ya office address, city</string>
+    <string name="home_working_days">Mahine mein working days</string>
+    <string name="home_ot_multiplier">Overtime pay (× normal)</string>
+    <string name="home_ot_multiplier_helper">1.5 ka matlab normal hourly pay ka 1.5 guna hota hai.</string>
+    <string name="home_gstin_label">GSTIN (optional)</string>
+    <string name="home_gstin_placeholder">e.g. 27AAPFU0939F1ZV</string>
+    <string name="home_epf_title" formatted="false">EPF on karein (12%)</string>
+    <string name="home_epf_body" formatted="false">Staff salary se 12% EPF kaat-ta hai (₹15,000 tak ki basic pay par).</string>
+    <string name="home_register_company_button">Company register karein</string>
+    <string name="home_save_changes">Changes save karein</string>
+
+    <!-- Sign-in screen -->
+    <string name="home_auth_logo">SalarySaathi logo</string>
+    <string name="home_auth_brand">SalarySaathi</string>
+    <string name="home_auth_headline">Har team ke liye\nsimple payroll.</string>
+    <string name="home_auth_subhead">Daily attendance, advance, expenses aur salary slips ek hi jagah track karein.</string>
+    <string name="home_auth_attendance_title">One-tap attendance</string>
+    <string name="home_auth_attendance_body">Selfie aur GPS check-in ke saath color-coded calendar</string>
+    <string name="home_auth_advances_title">Advance aur expenses</string>
+    <string name="home_auth_advances_body">Clear approvals aur automatic monthly adjustment</string>
+    <string name="home_auth_payslips_title">Instant PDF payslips</string>
+    <string name="home_auth_payslips_body">Salary slips seedhe WhatsApp par share karein</string>
+    <string name="home_auth_sign_in_operation">Google se sign in karein</string>
+    <string name="home_auth_signing_in">Sign in ho raha hai…</string>
+    <string name="home_auth_continue_google">Google ke saath continue karein</string>
+    <string name="home_auth_private_note">Aapke records aapke account mein save rehte hain</string>
+    <string name="home_auth_error_missing_client_id">Is build ke liye Google Sign-In configured nahi hai.</string>
+    <string name="home_auth_error_no_activity">Active screen ke bina Google Sign-In nahi khul sakta.</string>
+    <string name="home_auth_error_unexpected_credential">Unexpected sign-in response mila. Kripya dobara try karein.</string>
+    <string name="home_auth_error_no_account">Is device par koi Google account sign in nahi hai. Android Settings → Passwords &amp; accounts → Add Google account kholein, phir dobara try karein.</string>
+    <string name="home_auth_error_credential_lookup">Google Sign-In is device par koi account match nahi kar saka. Check karein ki Android Settings mein Google account active hai, ya Firebase mein app ka Play App Signing SHA-1 verify karein.</string>
+    <string name="home_auth_error_provider_unavailable">Is device par Google Play Services Credential Manager unavailable ya purana hai. Google Play Services update karein aur dobara try karein.</string>
+    <string name="home_auth_error_unsupported">Is device par Google Sign-In ke liye Google Play Services zaroori hai.</string>
+    <string name="home_auth_error_generic">Google Sign-In poora nahi ho saka. Apna connection check karein aur dobara try karein.</string>
+</resources>

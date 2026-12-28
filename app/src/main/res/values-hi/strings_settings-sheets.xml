@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="sheets_dot_pair">%1$s • %2$s</string>
+    <string name="sheets_dot_triple">%1$s • %2$s • %3$s</string>
+    <string name="sheets_name_with_detail">%1$s (%2$s)</string>
+    <string name="sheets_percent">%1$d%%</string>
+    <string name="sheets_cancel">रद्द करें</string>
+    <string name="sheets_close">बंद करें</string>
+    <string name="sheets_back">पीछे</string>
+
+    <!-- Appearance settings -->
+    <string name="sheets_appearance_title">दिखावट और मदद</string>
+    <string name="sheets_appearance_saved_on_device">केवल इस डिवाइस पर सेव है।</string>
+    <string name="sheets_done">हो गया</string>
+    <string name="sheets_tab_themes">थीम</string>
+    <string name="sheets_tab_fonts">फ़ॉन्ट</string>
+    <string name="sheets_tab_size">आकार</string>
+    <string name="sheets_built_in_themes">अंतर्निर्मित थीम</string>
+    <string name="sheets_selected">चयनित</string>
+    <string name="sheets_your_custom_themes">आपकी कस्टम थीम</string>
+    <string name="sheets_create_theme">थीम बनाएं</string>
+    <string name="sheets_custom_themes_empty">कस्टम बैकग्राउंड, कार्ड, मुख्य रंग, टेक्स्ट, बॉर्डर और एक्सेंट रंगों के साथ अपना रंग पैलेट बनाएं।</string>
+    <string name="sheets_create_custom_theme">कस्टम थीम बनाएं</string>
+    <string name="sheets_edit_custom_theme">कस्टम थीम एडिट करें</string>
+    <string name="sheets_dark_custom_theme">डार्क कस्टम थीम</string>
+    <string name="sheets_light_custom_theme">लाइट कस्टम थीम</string>
+    <string name="sheets_edit_item">%1$s एडिट करें</string>
+    <string name="sheets_delete_item">%1$s हटाएं</string>
+    <string name="sheets_remove_item">%1$s निकालें</string>
+    <string name="sheets_font_preview">फ़ॉन्ट पूर्वावलोकन</string>
+    <string name="sheets_apply_font">फ़ॉन्ट लागू करें</string>
+    <string name="sheets_active">सक्रिय</string>
+    <string name="sheets_font_preview_title">Sharma Constructions — ₹42,500</string>
+    <string name="sheets_font_preview_body">दैनिक हाज़िरी, एडवांस और तुरंत PDF पेस्लिप फ़ोन और टैबलेट पर साफ़ और पढ़ने में आसान रहते हैं।</string>
+    <string name="sheets_built_in_fonts">अंतर्निर्मित फ़ॉन्ट</string>
+    <string name="sheets_applied">लागू</string>
+    <string name="sheets_previewing">पूर्वावलोकन</string>
+    <string name="sheets_uploaded_fonts">आपके अपलोड किए गए फ़ॉन्ट (.ttf या .otf)</string>
+    <string name="sheets_upload_font_file">फ़ॉन्ट फ़ाइल अपलोड करें (.ttf या .otf, अधिकतम 5 MB)</string>
+    <string name="sheets_font_file_info">%1$s • %2$d KB</string>
+    <string name="sheets_text_size">टेक्स्ट आकार</string>
+    <string name="sheets_fine_tune_size">आकार बारीकी से सेट करें</string>
+    <string name="sheets_text_preview">टेक्स्ट पूर्वावलोकन</string>
+    <string name="sheets_text_preview_amount">देय नेट वेतन: ₹18,450</string>
+    <string name="sheets_text_preview_body">सभी लेबल, बटन, हाज़िरी कैलेंडर और फ़ॉर्म बिना कटे आसानी से स्केल होते हैं।</string>
+    <string name="sheets_app_tour_and_defaults">ऐप टूर और डिफ़ॉल्ट</string>
+    <string name="sheets_app_tour">ऐप टूर</string>
+    <string name="sheets_reset_defaults">डिफ़ॉल्ट रीसेट करें</string>
+    <string name="sheets_delete_theme_title">कस्टम थीम हटाएं</string>
+    <string name="sheets_delete_theme_message">क्या आप वाकई इस कस्टम थीम को स्थायी रूप से हटाना चाहते हैं? अगर यह अभी सक्रिय है, तो SalarySaathi डिफ़ॉल्ट थीम Field Ink पर वापस चला जाएगा।</string>
+    <string name="sheets_delete">हटाएं</string>
+    <string name="sheets_remove_font_title">कस्टम फ़ॉन्ट हटाएं</string>
+    <string name="sheets_remove_font_message">क्या आप वाकई इस अपलोड किए गए फ़ॉन्ट को अपने खाते से हटाना चाहते हैं? अगर यह सक्रिय है, तो डिफ़ॉल्ट फ़ॉन्ट लागू हो जाएगा।</string>
+    <string name="sheets_remove">हटाएं</string>
+    <string name="sheets_reset_appearance_title">दिखावट सेटिंग्स रीसेट करें</string>
+    <string name="sheets_reset_appearance_message">थीम, फ़ॉन्ट और टेक्स्ट आकार को SalarySaathi डिफ़ॉल्ट पर वापस लाएं? आपकी सेव की गई कस्टम थीम और अपलोड किए गए फ़ॉन्ट उपलब्ध रहेंगे।</string>
+    <string name="sheets_reset">रीसेट करें</string>
+
+    <!-- Custom theme editor -->
+    <string name="sheets_theme_name">थीम का नाम</string>
+    <string name="sheets_theme_name_example">Royal Indigo</string>
+    <string name="sheets_theme_name_label">थीम का नाम *</string>
+    <string name="sheets_theme_name_placeholder">जैसे, Royal Indigo</string>
+    <string name="sheets_color_primary">मुख्य रंग</string>
+    <string name="sheets_color_secondary">द्वितीयक रंग</string>
+    <string name="sheets_color_background">बैकग्राउंड रंग</string>
+    <string name="sheets_color_card">कार्ड रंग</string>
+    <string name="sheets_color_text">टेक्स्ट रंग</string>
+    <string name="sheets_color_border">बॉर्डर रंग</string>
+    <string name="sheets_color_accent">एक्सेंट रंग</string>
+    <string name="sheets_theme_preview">थीम पूर्वावलोकन</string>
+    <string name="sheets_contrast_label">कंट्रास्ट %1$.1f:1 %2$s</string>
+    <string name="sheets_contrast_aa">✓ AA</string>
+    <string name="sheets_contrast_low">कम</string>
+    <string name="sheets_monthly_payroll">मासिक पेरोल</string>
+    <string name="sheets_theme_preview_amount">₹64,200</string>
+    <string name="sheets_pay">भुगतान करें</string>
+    <string name="sheets_dark_theme">डार्क थीम</string>
+    <string name="sheets_dark_theme_hint">डार्क बैकग्राउंड के लिए एरर/कंटेनर टोन समायोजित करता है</string>
+    <string name="sheets_contrast_blocked">टेक्स्ट पढ़ने में बहुत मुश्किल है (%1$.1f:1)। सेव करने के लिए कम से कम 3:1 कंट्रास्ट वाला टेक्स्ट रंग चुनें।</string>
+    <string name="sheets_contrast_warning">टेक्स्ट पढ़ने में मुश्किल हो सकता है (%1$.1f:1)। हम कम से कम 4.5:1 की सलाह देते हैं।</string>
+    <string name="sheets_save_and_apply">सेव और लागू करें</string>
+    <string name="sheets_colour_swatch">रंग %1$s</string>
+
+    <!-- Branding -->
+    <string name="sheets_branding_title">वेतन विवरण ब्रांडिंग</string>
+    <string name="sheets_branding_intro">यह अब से %1$s के लिए बनने वाले वेतन विवरणों पर लागू होता है। भुगतान किए गए वेतन डेटा में कोई बदलाव नहीं होगा।</string>
+    <string name="sheets_branding_header_label">हेडर (कंपनी का नाम उपयोग करने के लिए खाली छोड़ें)</string>
+    <string name="sheets_branding_footer_label">फ़ुटर</string>
+    <string name="sheets_upload_logo">लोगो अपलोड करें</string>
+    <string name="sheets_replace_logo">लोगो बदलें</string>
+    <string name="sheets_remove_logo">लोगो हटाएं</string>
+    <string name="sheets_logo_hint">PNG या JPEG, अधिकतम %1$d KB। बड़ी इमेज अपने आप रीसाइज़ हो जाती हैं।</string>
+    <string name="sheets_logo_read_error">यह इमेज पढ़ी नहीं जा सकी। PNG या JPEG फ़ाइल चुनें।</string>
+    <string name="sheets_preview">पूर्वावलोकन</string>
+    <string name="sheets_company_logo">कंपनी लोगो</string>
+    <string name="sheets_branding_sample">सैलरी स्लिप • सैंपल स्टाफ • नेट वेतन ₹25,000</string>
+    <string name="sheets_saving">सेव हो रहा है...</string>
+    <string name="sheets_save_branding">ब्रांडिंग सेव करें</string>
+
+    <!-- Plan and billing -->
+    <string name="sheets_switch_to_real_title">असली भुगतान पर स्विच करें?</string>
+    <string name="sheets_switch_to_test_title">टेस्ट भुगतान पर स्विच करें?</string>
+    <string name="sheets_switch_to_real_message">असली भुगतान में वास्तविक पैसा लगता है। इसका उपयोग तभी करें जब आप असली भुगतान लेने के लिए तैयार हों।</string>
+    <string name="sheets_switch_to_test_message">टेस्ट भुगतान अभ्यास के लिए हैं। इसमें कोई असली पैसा नहीं कटता।</string>
+    <string name="sheets_switch_to_live">लाइव पर स्विच करें</string>
+    <string name="sheets_switch_to_test">टेस्ट पर स्विच करें</string>
+    <string name="sheets_plan_and_billing">प्लान और बिलिंग</string>
+    <string name="sheets_payment_mode">भुगतान मोड</string>
+    <string name="sheets_test_payments">टेस्ट भुगतान</string>
+    <string name="sheets_real_payments">असली भुगतान</string>
+    <string name="sheets_ready">तैयार</string>
+    <string name="sheets_not_set_up">सेट अप नहीं है</string>
+    <string name="sheets_status_test_payments">टेस्ट भुगतान: %1$s</string>
+    <string name="sheets_status_real_payments">असली भुगतान: %1$s</string>
+    <string name="sheets_status_verification">भुगतान सत्यापन: %1$s</string>
+    <string name="sheets_available">उपलब्ध</string>
+    <string name="sheets_not_set_up_yet">अभी सेट अप नहीं है</string>
+    <string name="sheets_real_not_set_up">अभी सेट अप नहीं है। इसे चालू करने के लिए सपोर्ट से संपर्क करें।</string>
+    <string name="sheets_connected">कनेक्टेड</string>
+    <string name="sheets_not_connected">कनेक्ट नहीं है। असली भुगतान के लिए ज़रूरी है।</string>
+    <string name="sheets_choose_plan">प्लान चुनें</string>
+    <string name="sheets_plan_features">अधिकतम %1$d स्टाफ • PDF पेस्लिप, हाज़िरी और WhatsApp</string>
+    <string name="sheets_payments_unavailable">अभी भुगतान उपलब्ध नहीं हैं। कृपया सपोर्ट से संपर्क करें।</string>
+    <string name="sheets_recent_payments">हाल के भुगतान</string>
+    <string name="sheets_tx_paid">भुगतान किया गया</string>
+    <string name="sheets_tx_checking">जाँच हो रही है</string>
+    <string name="sheets_tx_failed">विफल</string>
+
+    <!-- Reports and logs -->
+    <string name="sheets_reports_title">रिपोर्ट और लॉग</string>
+    <string name="sheets_report_summary">सारांश</string>
+    <string name="sheets_report_advances">एडवांस</string>
+    <string name="sheets_report_whatsapp">WhatsApp (%1$d)</string>
+    <string name="sheets_report_audit">ऑडिट (%1$d)</string>
+    <string name="sheets_previous_month">पिछला महीना</string>
+    <string name="sheets_next_month">अगला महीना</string>
+    <string name="sheets_payroll_summary">पेरोल सारांश • %1$s</string>
+    <string name="sheets_staff_paid">स्टाफ को भुगतान</string>
+    <string name="sheets_total_earned">कुल कमाई</string>
+    <string name="sheets_reimbursements">खर्च की भरपाई</string>
+    <string name="sheets_advance_cuts">एडवांस कटौती</string>
+    <string name="sheets_correction">पिछले महीने से सुधार</string>
+    <string name="sheets_other_cuts">अन्य कटौतियाँ (खर्च, लोन, EPF)</string>
+    <string name="sheets_net_pay">नेट भुगतान</string>
+    <string name="sheets_epf_report">EPF रिपोर्ट</string>
+    <string name="sheets_epf_enabled">EPF चालू है</string>
+    <string name="sheets_epf_yes" formatted="false">हाँ (12%)</string>
+    <string name="sheets_epf_disabled">नहीं</string>
+    <string name="sheets_staff_share">स्टाफ का हिस्सा</string>
+    <string name="sheets_your_share">आपका हिस्सा (अनुमानित)</string>
+    <string name="sheets_total_epf">कुल EPF देयता</string>
+    <string name="sheets_bills_to_repay">चुकाने वाले बिल</string>
+    <string name="sheets_approved_not_paid">स्वीकृत, भुगतान नहीं हुआ (%1$d)</string>
+    <string name="sheets_waiting_for_approval">स्वीकृति की प्रतीक्षा में (%1$d)</string>
+    <string name="sheets_advances_due">बकाया एडवांस</string>
+    <string name="sheets_open_advances">खुले एडवांस</string>
+    <string name="sheets_total_due">कुल बकाया</string>
+    <string name="sheets_no_active_advances">कोई सक्रिय एडवांस नहीं</string>
+    <string name="sheets_no_active_advances_hint">सभी कर्मचारियों के एडवांस वापस हो चुके हैं।</string>
+    <string name="sheets_disbursed">दिया गया %1$s • %2$s</string>
+    <string name="sheets_no_whatsapp">कोई WhatsApp डिलीवरी नहीं</string>
+    <string name="sheets_no_whatsapp_hint">भेजी गई पेस्लिप और रीट्राई की स्थिति यहाँ दिखाई देगी।</string>
+    <string name="sheets_whatsapp_attempts">%1$s • प्रयास: %2$d</string>
+    <string name="sheets_opened_in_whatsapp">WhatsApp में खोला गया</string>
+    <string name="sheets_payslip_missing">यह पेस्लिप रिकॉर्ड अब उपलब्ध नहीं है, इसलिए इसे भेजा नहीं जा सकता।</string>
+    <string name="sheets_retry">फिर से कोशिश करें</string>
+    <string name="sheets_send_again">फिर से भेजें</string>
+    <string name="sheets_no_audit">कोई ऑडिट इवेंट नहीं</string>
+    <string name="sheets_no_audit_hint">हर पेरोल, स्टाफ और स्वीकृति कार्रवाई अपने आप लॉग होती है।</string>
+
+    <!-- Splash -->
+    <string name="sheets_splash_tagline">आसान स्टाफ और पेरोल</string>
+</resources>

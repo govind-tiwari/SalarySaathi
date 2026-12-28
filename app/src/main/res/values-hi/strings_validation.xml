@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Field errors (domain/FormValidators.kt). %1$s is the field label. -->
+  <string name="validation_required">%1$s ज़रूरी है। कृपया मान लिखें।</string>
+  <string name="validation_required_example">%1$s ज़रूरी है। कृपया मान लिखें। उदाहरण के लिए, %2$s।</string>
+  <plurals name="validation_too_short">
+    <item quantity="one">%1$s बहुत छोटा है (कम से कम %2$d अक्षर)। कम से कम %2$d अक्षर लिखें।</item>
+    <item quantity="other">%1$s बहुत छोटा है (कम से कम %2$d अक्षर)। कम से कम %2$d अक्षर लिखें।</item>
+  </plurals>
+  <string name="validation_too_long">%1$s अधिकतम %2$d अक्षरों से बड़ा है। इसे %2$d अक्षरों या उससे कम करें।</string>
+  <string name="validation_optional_too_long">%1$s बहुत लंबा है (अधिकतम %2$d अक्षर)। टेक्स्ट छोटा करें और फिर से कोशिश करें।</string>
+  <string name="validation_phone_required">%1$s ज़रूरी है। सही 10 अंकों का मोबाइल नंबर लिखें, उदाहरण के लिए, +91 9876543210।</string>
+  <string name="validation_phone_bad_characters">%1$s में अमान्य अक्षर हैं। केवल अंक और वैकल्पिक + देश कोड लिखें, उदाहरण के लिए, +91 9876543210।</string>
+  <plurals name="validation_phone_incomplete">
+    <item quantity="one">%1$s में दिया गया नंबर अधूरा है (%2$d अंक)। 10 अंकों का मोबाइल नंबर लिखें, उदाहरण के लिए, 9876543210।</item>
+    <item quantity="other">%1$s में दिया गया नंबर अधूरा है (%2$d अंक)। 10 अंकों का मोबाइल नंबर लिखें, उदाहरण के लिए, 9876543210।</item>
+  </plurals>
+  <string name="validation_phone_too_long">%1$s में दिए गए नंबर में बहुत ज़्यादा अंक हैं (%2$d)। 10 से 15 अंकों का नंबर लिखें।</string>
+  <string name="validation_email_required">%1$s ज़रूरी है। ईमेल पता लिखें, उदाहरण के लिए, user@example.com।</string>
+  <string name="validation_email_invalid">सही %1$s लिखें, उदाहरण के लिए, user@example.com।</string>
+  <string name="validation_url_required">%1$s ज़रूरी है। सही वेब पता लिखें, उदाहरण के लिए, https://example.com।</string>
+  <string name="validation_url_invalid">%1$s https:// या http:// से शुरू होना चाहिए, उदाहरण के लिए, https://example.com।</string>
+  <string name="validation_amount_required">%1$s ज़रूरी है। 0 से बड़ी राशि लिखें, उदाहरण के लिए, %2$s।</string>
+  <string name="validation_not_a_number">%1$s एक सही संख्या होनी चाहिए, उदाहरण के लिए, %2$s।</string>
+  <string name="validation_amount_too_low">%1$s कम से कम %2$s होना चाहिए। बड़ी राशि लिखें।</string>
+  <string name="validation_amount_too_high">%1$s अधिकतम %2$s हो सकता है। लिखे गए अंक जाँचें।</string>
+  <string name="validation_negative">%1$s ऋणात्मक नहीं हो सकता। 0 या धनात्मक मान लिखें।</string>
+  <!-- %2$s is a money amount, for example ₹50,000 -->
+  <string name="validation_value_too_high">%1$s अधिकतम %2$s हो सकता है।</string>
+  <string name="validation_whole_number_required">%1$s ज़रूरी है। %2$d और %3$d के बीच की पूर्ण संख्या लिखें।</string>
+  <string name="validation_whole_number_invalid">%1$s %2$d और %3$d के बीच की पूर्ण संख्या होनी चाहिए।</string>
+  <string name="validation_whole_number_out_of_range">%1$s %2$d और %3$d के बीच होना चाहिए (दर्ज किया: %4$d)।</string>
+  <string name="validation_decimal_required">%1$s ज़रूरी है। %2$s और %3$s के बीच की संख्या लिखें।</string>
+  <string name="validation_decimal_invalid">%1$s एक सही दशमलव संख्या होनी चाहिए, उदाहरण के लिए, 1.5।</string>
+  <string name="validation_decimal_out_of_range">%1$s %2$s और %3$s के बीच होना चाहिए (दर्ज किया: %4$s)।</string>
+  <string name="validation_gstin_invalid">GSTIN 15 अक्षरों का सही कोड होना चाहिए, उदाहरण के लिए, 27AAPFU0939F1ZV।</string>
+  <string name="validation_ifsc_invalid">IFSC कोड 11 अक्षरों का होना चाहिए (4 अक्षर, 0, फिर 6 अक्षर), उदाहरण के लिए, SBIN0001234।</string>
+  <string name="validation_bank_account_invalid">बैंक खाता संख्या में बिना स्पेस केवल 9 से 18 अंक होने चाहिए।</string>
+  <string name="validation_upi_invalid">@ हैंडल के साथ सही UPI आईडी लिखें, उदाहरण के लिए, ramesh@okicici या 9876543210@ybl।</string>
+  <string name="validation_join_code_required">इनवाइट कोड ज़रूरी है। कंपनी मालिक से कोड मांगें, उदाहरण के लिए, SS48291।</string>
+  <string name="validation_join_code_invalid">इनवाइट कोड 4 से 16 अक्षरों या अंकों का होना चाहिए (बिना स्पेस), उदाहरण के लिए, SS48291।</string>
+  <string name="validation_hex_color_invalid">%1$s # से शुरू होने वाला 6 अंकों का हेक्स रंग होना चाहिए, उदाहरण के लिए, #1E3A8A।</string>
+  <string name="validation_date_format">तारीख YYYY-MM-DD फ़ॉर्मेट में होनी चाहिए, उदाहरण के लिए, 2026-04-01।</string>
+  <!-- %1$s end label, %2$s end date, %3$s start label, %4$s start date -->
+  <string name="validation_date_order">%1$s %2$s (%3$s) को या उसके बाद होनी चाहिए।</string>
+  <string name="validation_installment_invalid">मासिक किस्त एक सही संख्या होनी चाहिए, उदाहरण के लिए, 1000।</string>
+  <string name="validation_installment_not_positive">मासिक किस्त ₹0 से अधिक होनी चाहिए।</string>
+  <string name="validation_installment_too_high">मासिक किस्त (%1$s) कुल एडवांस राशि (%2$s) से अधिक नहीं हो सकती।</string>
+  <string name="validation_repayment_required">वापसी राशि ज़रूरी है। %1$s तक की राशि लिखें।</string>
+  <string name="validation_repayment_invalid">वापसी राशि एक सही संख्या होनी चाहिए, उदाहरण के लिए, 500।</string>
+  <string name="validation_repayment_not_positive">वापसी राशि ₹0 से अधिक होनी चाहिए।</string>
+  <string name="validation_repayment_too_high">वापसी राशि (%1$s) बकाया एडवांस शेष (%2$s) से अधिक है।</string>
+  <string name="validation_font_web">वेब फ़ॉन्ट (.woff या .woff2) Android पर काम नहीं करते। इसकी जगह .ttf या .otf फ़ॉन्ट फ़ाइल अपलोड करें।</string>
+  <string name="validation_font_unsupported">असमर्थित फ़ाइल फ़ॉर्मेट (.%1$s)। कृपया .ttf या .otf फ़ॉन्ट फ़ाइल अपलोड करें।</string>
+  <string name="validation_font_empty">चुनी गई फ़ॉन्ट फ़ाइल खाली है। सही .ttf या .otf फ़ॉन्ट फ़ाइल चुनें।</string>
+  <string name="validation_font_too_large">चुनी गई फ़ॉन्ट फ़ाइल अधिकतम %1$dMB की सीमा से बड़ी है। छोटी फ़ॉन्ट फ़ाइल चुनें और फिर से कोशिश करें।</string>
+  <string name="validation_font_invalid">चुनी गई फ़ाइल सही TrueType (.ttf) या OpenType (.otf) फ़ॉन्ट नहीं है। खराब या निष्पादन योग्य फ़ाइलों की अनुमति नहीं है।</string>
+  <string name="validation_image_empty">चुनी गई इमेज फ़ाइल खाली है। दूसरी फ़ोटो चुनें और फिर से कोशिश करें।</string>
+  <string name="validation_image_too_large">चुनी गई इमेज 10MB की सीमा से बड़ी है। छोटी फ़ोटो चुनें और फिर से कोशिश करें।</string>
+  <string name="validation_pay_type_required">दिहाड़ी या मासिक वेतन चुनें।</string>
+  <string name="validation_bank_account_needed">IFSC कोड देने पर बैंक खाता संख्या ज़रूरी है।</string>
+  <string name="validation_select_staff_advance">एडवांस सेव करने से पहले एक कर्मचारी चुनें।</string>
+  <string name="validation_select_staff_expense">खर्च सेव करने से पहले एक कर्मचारी चुनें।</string>
+
+  <!-- Field labels and examples used inside the field errors -->
+  <string name="validation_label_email">ईमेल पता</string>
+  <string name="validation_label_url">वेब पता</string>
+  <string name="validation_label_company_name">कंपनी का नाम</string>
+  <string name="validation_label_business_phone">बिज़नेस फ़ोन</string>
+  <string name="validation_label_whatsapp_business">WhatsApp बिज़नेस नंबर</string>
+  <string name="validation_label_primary_branch">मुख्य ब्रांच</string>
+  <string name="validation_label_working_days">महीने के कार्य दिवस</string>
+  <string name="validation_label_full_name">पूरा नाम</string>
+  <string name="validation_label_mobile">मोबाइल या WhatsApp नंबर</string>
+  <string name="validation_label_daily_wage">दिहाड़ी</string>
+  <string name="validation_label_monthly_salary">मासिक वेतन</string>
+  <string name="validation_label_staff_id">स्टाफ आईडी</string>
+  <string name="validation_label_separate_whatsapp">अन्य WhatsApp नंबर</string>
+  <string name="validation_label_joining_date">जॉइनिंग तारीख</string>
+  <string name="validation_label_salary_start_date">वेतन शुरू होने की तारीख</string>
+  <string name="validation_label_advance_amount">एडवांस राशि</string>
+  <string name="validation_label_note">नोट</string>
+  <string name="validation_label_expense_description">खर्च का विवरण</string>
+  <string name="validation_label_expense_amount">खर्च की राशि</string>
+  <string name="validation_label_role_note">भूमिका या नोट</string>
+  <string name="validation_label_branch_name">ब्रांच या साइट का नाम</string>
+  <string name="validation_label_contact_phone">संपर्क फ़ोन</string>
+  <string name="validation_example_company_name">Sharma Constructions</string>
+  <string name="validation_example_branch">मुख्य कार्यालय</string>
+  <string name="validation_example_staff_name">राजू कुमार</string>
+  <string name="validation_example_staff_id">EMP-001</string>
+  <string name="validation_example_expense">जनरेटर डीज़ल</string>
+  <string name="validation_example_join_name">सुरेश यादव</string>
+  <string name="validation_example_site_name">सेक्टर 62 साइट</string>
+
+  <!-- Error banners (utils/AppErrorHandler.kt). %1$s is the action, for example "save company". -->
+  <string name="validation_error_banner">%1$s: %2$s</string>
+  <string name="validation_error_title_unable">%1$s नहीं हो सका</string>
+  <string name="validation_error_server_unavailable">कनेक्ट नहीं हो सका। अपना इंटरनेट जाँचें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_request_timed_out">अनुरोध का समय समाप्त</string>
+  <string name="validation_error_server_slow">सर्वर से जवाब आने में ज़्यादा समय लगा, इसलिए %1$s नहीं हो सका। नेटवर्क स्पीड जाँचें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_access_denied">एक्सेस अस्वीकृत</string>
+  <string name="validation_error_access_denied">आपकी वर्तमान भूमिका को इस रिकॉर्ड की अनुमति नहीं है या कोई ज़रूरी मान स्वीकार नहीं हुआ, इसलिए %1$s नहीं हो सका। अपना एक्सेस और दर्ज मान जाँचकर फिर से कोशिश करें।</string>
+  <string name="validation_error_title_session_expired">सत्र समाप्त हो गया</string>
+  <string name="validation_error_session_expired">आपका साइन-इन सत्र अब सक्रिय नहीं है, इसलिए %1$s नहीं हो सका। साइन आउट करें और Google से फिर से जुड़ें।</string>
+  <string name="validation_error_title_not_found">रिकॉर्ड नहीं मिला</string>
+  <string name="validation_error_not_found">वांछित रिकॉर्ड अब मौजूद नहीं है या हटाया जा चुका है, इसलिए %1$s नहीं हो सका। ताज़ा डेटा देखने के लिए स्क्रीन रिफ्रेश करें।</string>
+  <string name="validation_error_title_duplicate">डुप्लीकेट रिकॉर्ड</string>
+  <string name="validation_error_duplicate">मिलता-जुलता रिकॉर्ड पहले से मौजूद है, इसलिए %1$s नहीं हो सका। नया बनाने के बजाय मौजूदा प्रविष्टि जाँचें।</string>
+  <string name="validation_error_title_invalid_data">दर्ज किए गए मान जाँचें</string>
+  <string name="validation_error_invalid_data">एक या अधिक मान स्वीकार नहीं हुए, इसलिए %1$s नहीं हो सका। चिह्नित फ़ील्ड जाँचें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_busy">सेवा अस्थायी रूप से व्यस्त है</string>
+  <string name="validation_error_busy">बहुत ज़्यादा अनुरोधों के कारण %1$s नहीं हो सका। थोड़ी देर रुककर फिर से कोशिश करें।</string>
+  <string name="validation_error_database">यह काम पूरा नहीं हो सका। आपने जो लिखा था वह सुरक्षित है। कृपया फिर से कोशिश करें।</string>
+  <string name="validation_error_title_no_internet">इंटरनेट कनेक्शन नहीं है</string>
+  <string name="validation_error_no_internet">सर्वर से संपर्क नहीं हो सका, इसलिए %1$s नहीं हो सका। अपना Wi-Fi या मोबाइल डेटा जाँचें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_connection_timed_out">कनेक्शन का समय समाप्त</string>
+  <string name="validation_error_connection_timed_out">अनुरोध का समय समाप्त हो गया, इसलिए %1$s नहीं हो सका। बेहतर सिग्नल में जाएं और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_secure_connection">सुरक्षित कनेक्शन विफल</string>
+  <string name="validation_error_secure_connection">सुरक्षित कनेक्शन समस्या के कारण %1$s नहीं हो सका। अपने डिवाइस की तारीख, समय और नेटवर्क जाँचकर फिर से कोशिश करें।</string>
+  <string name="validation_error_title_sign_in_required">फिर से साइन इन करें</string>
+  <string name="validation_error_sign_in_required">आपका Google खाता सत्यापित नहीं हो सका, इसलिए %1$s नहीं हो सका। फिर से साइन इन करें और कोशिश करें।</string>
+  <string name="validation_error_title_file_not_opened">फ़ाइल नहीं खुल सकी</string>
+  <string name="validation_error_file_not_opened">चुनी गई फ़ाइल गायब है या खुल नहीं रही, इसलिए %1$s नहीं हो सका। फ़ाइल फिर से चुनें और कोशिश करें।</string>
+  <string name="validation_error_title_permission_needed">अनुमति ज़रूरी है</string>
+  <string name="validation_error_permission_needed">Android ने अनुरोधित संसाधन तक पहुंच अस्वीकार कर दी, इसलिए %1$s नहीं हो सका। पूछने पर अनुमति दें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_file_too_large">फ़ाइल बहुत बड़ी है</string>
+  <string name="validation_error_file_too_large">चुनी गई फ़ाइल अधिकतम समर्थित आकार से बड़ी है। छोटी फ़ाइल चुनें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_unsupported_file">असमर्थित फ़ाइल फ़ॉर्मेट</string>
+  <string name="validation_error_unsupported_file">चुना गया फ़ाइल फ़ॉर्मेट समर्थित नहीं है। समर्थित फ़ाइल प्रकार चुनें और फिर से कोशिश करें।</string>
+  <string name="validation_error_title_storage_or_network">स्टोरेज या नेटवर्क त्रुटि</string>
+  <string name="validation_error_storage_or_network">स्टोरेज या नेटवर्क त्रुटि के कारण %1$s नहीं हो सका। खाली स्टोरेज और नेटवर्क कनेक्शन जाँचकर फिर से कोशिश करें।</string>
+  <string name="validation_error_title_check_input">अपना इनपुट जाँचें</string>
+  <string name="validation_error_invalid_input">एक या अधिक दर्ज मान अमान्य हैं। फ़ॉर्म फ़ील्ड जाँचें और फिर से कोशिश करें।</string>
+  <string name="validation_error_unexpected">%1$s करने की कोशिश में एक अनपेक्षित त्रुटि हुई। आपके बदलाव सुरक्षित हैं। कृपया फिर से कोशिश करें।</string>
+</resources>

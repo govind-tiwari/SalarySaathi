@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared -->
+  <string name="payroll_saving">Save ho raha hai...</string>
+  <string name="payroll_cancel">Cancel</string>
+  <string name="payroll_previous_month">Pichla mahina</string>
+  <string name="payroll_next_month">Agla mahina</string>
+  <string name="payroll_reason_required">Reason *</string>
+  <string name="payroll_add_to_pay">Salary mein jodein</string>
+  <string name="payroll_recover_from_pay">Salary se kaatein</string>
+  <string name="payroll_whatsapp">WhatsApp</string>
+  <string name="payroll_send_again">Dobara bhejein</string>
+
+  <!-- Salary status labels -->
+  <string name="payroll_status_draft">Draft</string>
+  <string name="payroll_status_approved">Approved</string>
+  <string name="payroll_status_paid">Paid</string>
+  <string name="payroll_status_reversed">Reversed</string>
+
+  <!-- Payroll screen header -->
+  <string name="payroll_title">Payroll</string>
+  <string name="payroll_period_not_run">Abhi nahi chala</string>
+  <string name="payroll_period_all_paid">Sab paid</string>
+  <string name="payroll_period_some_paid">%2$d mein se %1$d paid</string>
+  <string name="payroll_reports_description">Reports aur delivery logs</string>
+  <string name="payroll_select_month_description">Payroll ka mahina chunein</string>
+  <plurals name="payroll_missing_attendance">
+    <item quantity="one">%2$s ke liye %1$d staff member ki attendance nahi lagi hai: %3$s.</item>
+    <item quantity="other">%2$s ke liye %1$d staff members ki attendance nahi lagi hai: %3$s.</item>
+  </plurals>
+  <string name="payroll_names_and_more">%1$s aur %2$d aur</string>
+  <string name="payroll_open_attendance">Attendance kholein</string>
+  <string name="payroll_generate_payroll">Payroll generate karein</string>
+  <string name="payroll_recalculate">Recalculate karein</string>
+  <string name="payroll_approve_count">%1$d approve karein</string>
+  <string name="payroll_salary_slip_one_person">Ek staff ki salary slip</string>
+  <string name="payroll_empty_title">%1$s ke liye koi payroll nahi hai</string>
+  <string name="payroll_empty_subtitle">Salary, overtime, reimbursements aur advance recovery automatically calculate karne ke liye payroll generate karein.</string>
+
+  <!-- Totals -->
+  <string name="payroll_total_gross">Gross</string>
+  <string name="payroll_total_reimbursements">Reimbursements</string>
+  <string name="payroll_total_advance_recovery">Advance recovery</string>
+  <string name="payroll_total_other_deductions">Other deductions</string>
+  <string name="payroll_total_correction">Correction</string>
+  <string name="payroll_total_ledger_settlement">Ledger settlement</string>
+  <string name="payroll_total_net_pay">Net pay</string>
+
+  <!-- Confirm dialogs -->
+  <string name="payroll_recalc_title">Payroll recalculate karein?</string>
+  <string name="payroll_recalc_message">%1$s ki draft salaries attendance se dobara calculate hongi. Aapke manual adjustments hat jayenge.</string>
+  <plurals name="payroll_approve_all_title">
+    <item quantity="one">%1$d salary approve karein?</item>
+    <item quantity="other">%1$d salaries approve karein?</item>
+  </plurals>
+  <string name="payroll_approve_all_message">Total net pay %1$s. Approved salaries reopen karne tak lock rahengi.</string>
+  <plurals name="payroll_approve_all">
+    <item quantity="one">Approve</item>
+    <item quantity="other">Sab approve karein</item>
+  </plurals>
+  <string name="payroll_reopen_title">Salary reopen karein</string>
+  <string name="payroll_reopen_message">%1$s ki salary wapas draft mein chali jayegi taaki aap ise theek kar sakein. Baaki staff par koi asar nahi padega.</string>
+  <string name="payroll_reopen">Reopen</string>
+
+  <!-- Record card -->
+  <plurals name="payroll_payable_days">
+    <item quantity="one">%1$s payable din</item>
+    <item quantity="other">%1$s payable din</item>
+  </plurals>
+  <string name="payroll_custom">Custom</string>
+  <string name="payroll_carry_forward">Carry forward balance: %1$s. Is mahine deductions salary se zyada the. Yeh amount agle mahine ki salary se katega.</string>
+  <string name="payroll_part_gross">Gross %1$s</string>
+  <string name="payroll_part_reimbursements">Reimbursements %1$s</string>
+  <string name="payroll_part_deductions">Deductions %1$s</string>
+  <string name="payroll_part_correction">Correction %1$s</string>
+  <string name="payroll_part_ledger_settlement">Ledger %1$s</string>
+  <string name="payroll_hide_breakdown">Breakdown chhupayein</string>
+  <string name="payroll_view_breakdown">Breakdown dekhein</string>
+  <string name="payroll_adjust">Adjust</string>
+  <string name="payroll_approve">Approve</string>
+  <string name="payroll_mark_paid">Paid mark karein</string>
+  <string name="payroll_payslip">Payslip</string>
+  <string name="payroll_retry">Retry</string>
+  <string name="payroll_whatsapp_status">WhatsApp: %1$s</string>
+  <string name="payroll_paid_on">Paid %1$s</string>
+  <string name="payroll_razorpay_payment">Razorpay payment: %1$s</string>
+  <string name="payroll_correction">Correction</string>
+  <string name="payroll_correction_included">%1$s ka correction shamil hai: %2$s (%3$s)</string>
+  <string name="payroll_correction_applied">Correction %1$s → aage ke payroll mein apply hua (%2$s)</string>
+  <string name="payroll_correction_pending">Correction %1$s → pending hai, agle payroll mein apply hoga (%2$s)</string>
+
+  <!-- Correction dialog -->
+  <string name="payroll_correction_title">Salary correction</string>
+  <string name="payroll_correction_message">%1$s ki %2$s ki salary paid hai aur wahi rahegi. Yeh correction agle payroll mein add hoga aur hamesha ke liye save rahega.</string>
+  <string name="payroll_amount_label">Amount (₹)</string>
+  <string name="payroll_save_correction">Correction save karein</string>
+
+  <!-- Adjustment dialog -->
+  <string name="payroll_adjust_title">Adjustments • %1$s</string>
+  <string name="payroll_bonus_label">Bonus (₹)</string>
+  <string name="payroll_incentive_label">Incentive (₹)</string>
+  <string name="payroll_other_additions_label">Other additions (₹)</string>
+  <string name="payroll_advance_recovery_label">Advance recovery (₹)</string>
+  <string name="payroll_up_to">%1$s tak</string>
+  <string name="payroll_loan_recovery_label">Loan recovery (₹)</string>
+  <string name="payroll_other_deductions_label">Other deductions (₹)</string>
+  <string name="payroll_correction_label">Correction (₹)</string>
+  <string name="payroll_carried_from_last_month">Pichle mahine se aage laya gaya</string>
+  <string name="payroll_amounts_invalid">Har amount field mein sahi number likhein. Kuch na ho to 0 dalein.</string>
+  <string name="payroll_apply">Apply</string>
+
+  <!-- Mark paid dialog -->
+  <string name="payroll_record_payment">Payment record karein</string>
+  <string name="payroll_razorpay_opens">%1$s ke liye Razorpay checkout khulega.</string>
+  <string name="payroll_pay_with_razorpay">Razorpay se pay karein</string>
+  <string name="payroll_confirm_paid">Paid confirm karein</string>
+
+  <!-- Reverse dialog -->
+  <string name="payroll_reverse_title">Payroll reverse karein</string>
+  <string name="payroll_reverse_message">%1$s ka locked payroll reverse karna audit log mein hamesha ke liye save hota hai.</string>
+  <string name="payroll_reverse">Reverse</string>
+  <string name="payroll_reversal_reason">Reverse karne ka reason</string>
+  <string name="payroll_reversal_example">Attendance correction</string>
+  <string name="payroll_reversal_placeholder">jaise Attendance correction</string>
+
+  <!-- Payslip preview -->
+  <string name="payroll_logo_description">%1$s logo</string>
+  <string name="payroll_payslip_month">Payslip • %1$s</string>
+  <string name="payroll_present_days">%1$s present</string>
+  <plurals name="payroll_half_days">
+    <item quantity="one">%1$d half day</item>
+    <item quantity="other">%1$d half days</item>
+  </plurals>
+  <string name="payroll_absent_days">%1$d absent</string>
+  <plurals name="payroll_overtime_hours">
+    <item quantity="one">%1$s ghanta overtime</item>
+    <item quantity="other">%1$s ghante overtime</item>
+  </plurals>
+  <string name="payroll_line_base_pay">Base pay</string>
+  <string name="payroll_line_overtime">Overtime</string>
+  <string name="payroll_line_additions">Bonus, incentive aur other additions</string>
+  <string name="payroll_line_gross">Gross earnings</string>
+  <string name="payroll_line_reimbursements">Reimbursements</string>
+  <string name="payroll_line_expense_deductions">Expense deductions</string>
+  <string name="payroll_line_correction">Pichle mahine ka correction</string>
+  <string name="payroll_line_ledger_settlement">Company ledger settlement</string>
+  <string name="payroll_line_advance_recovery">Advance recovery</string>
+  <string name="payroll_line_loan_other">Loan aur other deductions</string>
+  <string name="payroll_line_epf">EPF</string>
+  <string name="payroll_line_net_pay">Net pay</string>
+  <string name="payroll_advance_summary">Advance summary</string>
+  <string name="payroll_deducted_in_payslip">Is payslip mein kata</string>
+  <string name="payroll_deducted_in_payslip_on">%1$s ko is payslip mein kata</string>
+  <string name="payroll_balance_after_salary">Is salary ke baad bacha balance</string>
+  <string name="payroll_balance_after_deduction">Cutne ke baad bacha balance</string>
+  <string name="payroll_advance_line">%1$s: Kata %2$s → Baaki %3$s</string>
+  <string name="payroll_open_pdf">PDF kholein</string>
+
+  <!-- Salary slip sheet -->
+  <string name="payroll_slip_enter_number">%1$s ke liye number dalein.</string>
+  <string name="payroll_slip_discard_title">Changes hatayein?</string>
+  <string name="payroll_slip_discard_message">Aapne salary values badli hain. Yeh sheet band karne par yeh kho jayengi.</string>
+  <string name="payroll_slip_discard">Discard</string>
+  <string name="payroll_slip_keep_editing">Edit jaari rakhein</string>
+  <string name="payroll_slip_replace_title">Draft slip replace karein?</string>
+  <string name="payroll_slip_replace_message">%2$s ke liye %1$s ki ek draft salary pehle se hai. Nayi slip ise replace kar degi.</string>
+  <string name="payroll_slip_replace">Replace</string>
+  <string name="payroll_slip_title">Salary slip banayein</string>
+  <string name="payroll_slip_select_employee">Staff member chunein</string>
+  <string name="payroll_slip_automatic">Automatic</string>
+  <string name="payroll_slip_custom">Custom</string>
+  <string name="payroll_slip_custom_help">Values attendance, expenses aur advances se pehle se bhari hain. Aapki values sirf is slip par apply hongi; saved attendance aur expense records nahi badlenge.</string>
+  <string name="payroll_slip_auto_help">Recorded attendance, approved expenses, advances aur salary structure se calculate kiya gaya.</string>
+  <string name="payroll_slip_locked">%1$s ki is mahine ki salary pehle se %2$s mark hai. Nayi slip banane se pehle Payroll screen par ise reopen karein.</string>
+  <string name="payroll_slip_changed">Aapne badla (system: %1$s)</string>
+  <string name="payroll_slip_from_records">Records se</string>
+  <string name="payroll_slip_net_payable">Net payable: %1$s</string>
+  <string name="payroll_slip_generate">Slip banayein</string>
+  <string name="payroll_slip_replace_draft">Draft slip replace karein</string>
+  <string name="payroll_adjust_new_net_pay">Naya net pay: %1$s</string>
+  <string name="payroll_adjust_recovery_too_high">Aap zyada se zyada %1$s recover kar sakte hain</string>
+  <string name="payroll_delete_draft">Draft delete karein</string>
+  <string name="payroll_delete_draft_title">Yeh draft salary delete karein?</string>
+  <string name="payroll_delete_draft_message">Isse %2$s ki %1$s ki draft salary delete ho jayegi. Attendance, advances aur expenses nahi badlenge. Active staff ke liye Recalculate ise dobara bana dega. Chhod chuke staff ya custom slip ke liye Salary slip use karein.</string>
+</resources>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared -->
+  <string name="finance_back">वापस</string>
+  <string name="finance_advances">एडवांस</string>
+  <string name="finance_expenses">ख़र्च</string>
+  <string name="finance_approve">मंज़ूर करें</string>
+  <string name="finance_decline">अस्वीकार करें</string>
+  <string name="finance_reject">अस्वीकार करें</string>
+  <string name="finance_cancel">रद्द करें</string>
+  <string name="finance_save">सेव करें</string>
+  <string name="finance_saving">सेव हो रहा है...</string>
+  <string name="finance_show_all">सभी दिखाएं</string>
+  <string name="finance_amount_required_label">राशि (₹) *</string>
+  <string name="finance_reason_for_rejection_label">अस्वीकार करने का कारण *</string>
+  <string name="finance_name_and_amount">%1$s • %2$s</string>
+
+  <!-- Employee ledger -->
+  <string name="finance_ledger_code_daily_wage">%1$s • %2$s प्रति दिन</string>
+  <string name="finance_ledger_code_monthly_salary">%1$s • %2$s प्रति माह</string>
+  <string name="finance_ledger_joined_effective">शामिल %1$s • लागू %2$s</string>
+  <string name="finance_ledger_net_paid">कुल भुगतान</string>
+  <string name="finance_ledger_advance_due">बाकी एडवांस</string>
+  <string name="finance_ledger_reimbursed">वापस मिला</string>
+  <string name="finance_ledger_tab_salary">सैलरी</string>
+  <string name="finance_ledger_tab_attendance">हाज़िरी</string>
+  <string name="finance_ledger_no_payroll_title">अभी कोई पेरोल रिकॉर्ड नहीं है</string>
+  <string name="finance_ledger_no_payroll_subtitle">%1$s के लिए बनाई गई पेस्लिप यहाँ दिखेंगी।</string>
+  <!-- No-break space (\u00A0) and word joiner (\u2060) keep each label with its amount on one line at 360 dp. -->
+  <string name="finance_ledger_payroll_earned">कमाई\u00A0%1$s • बिल\u00A0वापसी\u00A0%2$s</string>
+  <string name="finance_ledger_payroll_expenses_cut">\u0020• ख़र्च\u00A0कटौती\u00A0−\u2060%1$s</string>
+  <string name="finance_ledger_payroll_advance_cut">\u0020• एडवांस\u00A0कटौती\u00A0−\u2060%1$s</string>
+  <string name="finance_ledger_payroll_correction">\u0020• सुधार\u00A0%1$s</string>
+  <string name="finance_ledger_payroll_other_cut">\u0020• अन्य\u00A0कटौती\u00A0−\u2060%1$s</string>
+  <string name="finance_ledger_net_pay">कुल देय सैलरी</string>
+  <string name="finance_ledger_paid_via">%2$s से %1$s भुगतान • WhatsApp: %3$s</string>
+  <string name="finance_ledger_whatsapp_sends">WhatsApp भेज</string>
+  <string name="finance_ledger_whatsapp_attempts">%1$s • प्रयास: %2$d</string>
+  <string name="finance_ledger_no_advances_title">कोई एडवांस दर्ज नहीं है</string>
+  <string name="finance_ledger_no_advances_subtitle">दिए गए एडवांस और पेरोल कटौतियाँ यहाँ दिखेंगी।</string>
+  <string name="finance_ledger_balance">शेष %1$s</string>
+  <string name="finance_ledger_no_expenses_title">कोई ख़र्च दावा नहीं है</string>
+  <string name="finance_ledger_no_expenses_subtitle">%1$s द्वारा भेजे गए ख़र्च यहाँ दिखेंगे।</string>
+  <string name="finance_ledger_no_attendance_title">कोई हाज़िरी दर्ज नहीं है</string>
+  <string name="finance_ledger_no_attendance_subtitle">लगाई गई हाज़िरी कैलेंडर के नीचे दिखेगी।</string>
+  <string name="finance_ledger_status_with_overtime">%1$s +%2$s घं</string>
+  <string name="finance_payment_method_bank">बैंक</string>
+  <string name="finance_payment_method_bank_transfer">बैंक ट्रांसफ़र</string>
+  <string name="finance_payment_method_upi">UPI</string>
+  <string name="finance_payment_method_cash">नकद</string>
+  <string name="finance_payment_method_razorpay">Razorpay</string>
+
+  <!-- Expense settlement line -->
+  <string name="finance_settle_deduct_from">%1$s की सैलरी से काटें</string>
+  <string name="finance_settle_reimburse_in">%1$s की सैलरी में वापस दें</string>
+  <string name="finance_settle_deducted">सैलरी से काटा गया</string>
+  <string name="finance_settle_reimbursed">सैलरी में वापस दिया गया</string>
+
+  <!-- Advances and expenses screen -->
+  <string name="finance_title">फ़ाइनेंस</string>
+  <string name="finance_give_advance">एडवांस दें</string>
+  <string name="finance_submit_expense">ख़र्च जोड़ें</string>
+  <string name="finance_outstanding_advances">बाकी एडवांस</string>
+  <string name="finance_outstanding_advances_subtitle">पेरोल में अपने-आप सुरक्षित कटौती</string>
+  <string name="finance_filter_all">सभी (%1$d)</string>
+  <string name="finance_filter_requested">मांगे गए (%1$d)</string>
+  <string name="finance_filter_active">सक्रिय (%1$d)</string>
+  <string name="finance_filter_closed">बंद (%1$d)</string>
+  <string name="finance_filter_pending">लंबित (%1$d)</string>
+  <string name="finance_filter_approved">मंज़ूर (%1$d)</string>
+  <string name="finance_filter_rejected">अस्वीकृत (%1$d)</string>
+  <string name="finance_no_advances_title">कोई सैलरी एडवांस नहीं</string>
+  <string name="finance_no_advances_subtitle">ऑटोमैटिक कटौती के साथ स्टाफ़ को एडवांस देने के लिए + दबाएं।</string>
+  <string name="finance_no_advances_filter_title">इस फ़िल्टर में कोई एडवांस नहीं</string>
+  <string name="finance_no_advances_filter_subtitle">सभी एडवांस रिकॉर्ड देखने के लिए वापस सभी पर जाएं।</string>
+  <string name="finance_pending_review">समीक्षा बाकी</string>
+  <string name="finance_to_reimburse_in_payroll">पेरोल में वापस देना है</string>
+  <string name="finance_to_deduct">काटना है: −%1$s</string>
+  <string name="finance_no_expenses_title">कोई ख़र्च दावा नहीं</string>
+  <string name="finance_no_expenses_subtitle">स्टाफ़ द्वारा दिए गए बिल या ख़र्च दर्ज करने के लिए + दबाएं।</string>
+  <string name="finance_no_expenses_filter_title">इस फ़िल्टर में कोई ख़र्च नहीं</string>
+  <string name="finance_no_expenses_filter_subtitle">सभी ख़र्च दावे देखने के लिए वापस सभी पर जाएं।</string>
+  <string name="finance_decline_advance">एडवांस अस्वीकार करें</string>
+  <string name="finance_reject_expense">ख़र्च अस्वीकार करें</string>
+
+  <!-- Advance card -->
+  <string name="finance_status_settled">निपट गया</string>
+  <string name="finance_status_declined">अस्वीकृत</string>
+  <string name="finance_status_requested">मांगा गया</string>
+  <string name="finance_status_active">सक्रिय</string>
+  <string name="finance_recovery_starts">कटौती शुरू: %1$s</string>
+  <string name="finance_requested_approved">मांगा %1$s • मंज़ूर %2$s</string>
+  <string name="finance_declined_reason">अस्वीकृत: %1$s</string>
+  <string name="finance_due_amount">बाकी %1$s</string>
+  <string name="finance_of_amount_recovered">%1$s में से (वसूल %2$s)</string>
+  <string name="finance_repay">भुगतान दर्ज करें</string>
+
+  <!-- Approve advance dialog -->
+  <string name="finance_approve_error_zero">शून्य से ज़्यादा राशि दर्ज करें।</string>
+  <string name="finance_approve_error_exceeds">मांगी गई राशि %1$s से ज़्यादा नहीं हो सकती।</string>
+  <string name="finance_approve_advance">एडवांस मंज़ूर करें</string>
+  <string name="finance_employee_requested">%1$s ने %2$s मांगा</string>
+  <string name="finance_approved_amount_label">मंज़ूर राशि (₹)</string>
+  <string name="finance_allow_current_month">इस महीने की सैलरी से कटौती की अनुमति दें</string>
+  <string name="finance_plan_manual">कटौती: केवल मैनुअल भुगतान। सैलरी से अपने-आप कुछ नहीं काटा जाएगा।</string>
+  <string name="finance_plan_full">कटौती: %2$s की सैलरी से पूरा %1$s।</string>
+  <string name="finance_plan_installment">कटौती: %2$s की सैलरी से हर महीने %1$s, जब तक %3$s पूरा न हो जाए।</string>
+  <string name="finance_approve_adjust_hint">आप पेरोल स्क्रीन पर समायोजित करें से एक महीने की कटौती बदल सकते हैं। उस सैलरी के भुगतान के बाद ही बाकी राशि कम होगी।</string>
+
+  <!-- Expense card -->
+  <string name="finance_rejected_reason">अस्वीकृत: %1$s</string>
+
+  <!-- Give advance sheet -->
+  <string name="finance_select_staff">स्टाफ़ चुनें</string>
+  <string name="finance_date_given">देने की तारीख़</string>
+  <string name="finance_repayment_plan">वापसी का तरीका</string>
+  <string name="finance_monthly_instalment_label">मासिक किस्त (₹)</string>
+  <string name="finance_installment_required">मासिक किस्त की राशि दर्ज करें।</string>
+  <string name="finance_installment_helper">हर महीने की सैलरी से कटने वाली राशि। एक साथ पूरा काटने के लिए अगले पेरोल में पूरा चुनें।</string>
+  <string name="finance_note_optional">नोट (वैकल्पिक)</string>
+  <string name="finance_save_advance">एडवांस सेव करें</string>
+
+  <!-- Add expense sheet -->
+  <string name="finance_add_expense">ख़र्च जोड़ें</string>
+  <string name="finance_staff_member">स्टाफ़ सदस्य</string>
+  <string name="finance_category">श्रेणी</string>
+  <string name="finance_description_label">विवरण *</string>
+  <string name="finance_description_placeholder">जैसे ईंधन या साइट का सामान</string>
+  <string name="finance_date">तारीख़</string>
+  <string name="finance_save_expense">ख़र्च सेव करें</string>
+
+  <!-- Record repayment dialog -->
+  <string name="finance_record_repayment">भुगतान दर्ज करें</string>
+  <string name="finance_balance_due">बाकी राशि: %1$s</string>
+  <string name="finance_note">नोट</string>
+  <string name="finance_note_placeholder">नकद / UPI</string>
+
+  <!-- Approve expense confirmation -->
+  <string name="finance_approve_expense_title">क्या यह ख़र्च मंज़ूर करें?</string>
+  <string name="finance_approve_expense_message">यह %2$s के लिए %1$s मंज़ूर करता है।</string>
+  <string name="finance_approve_deduction_message">यह %2$s की सैलरी से %1$s काटता है।</string>
+  <string name="finance_delete_expense">हटाएं</string>
+  <string name="finance_delete_expense_title">क्या यह ख़र्च हटाएं?</string>
+  <string name="finance_delete_expense_message">यह %2$s का %1$s का ख़र्च हटा देगा। इसे वापस नहीं किया जा सकता।</string>
+  <string name="finance_approve_rejected">फिर भी मंज़ूर करें</string>
+  <string name="finance_cancel_advance">एडवांस रद्द करें</string>
+  <string name="finance_cancel_advance_title">क्या यह एडवांस रद्द करें?</string>
+  <string name="finance_cancel_advance_message">यह %2$s का %1$s का एडवांस हटा देगा और इसे बाकी राशि से निकाल देगा। ऐसा तभी करें जब पैसे न दिए गए हों।</string>
+  <string name="finance_keep">रखें</string>
+  <string name="finance_ledger_selfie_cd">%1$s की चेक-इन फ़ोटो</string>
+  <string name="finance_ledger_reviewed_by">%1$s द्वारा समीक्षित</string>
+  <string name="finance_ledger_waiting">मंज़ूरी की प्रतीक्षा है</string>
+  <string name="finance_ledger_rejected">अस्वीकृत</string>
+</resources>

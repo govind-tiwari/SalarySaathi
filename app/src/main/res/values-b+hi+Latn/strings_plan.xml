@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Plan state: Home card, Staff tab, Settings and plan sheet -->
+    <string name="plan_pill_cd">%1$s plan. Plan aur billing kholein.</string>
+    <string name="plan_member">%1$s member</string>
+    <string name="plan_free_usage">Free plan: %2$d mein se %1$d staff</string>
+    <string name="plan_ended_title">Aapka %1$s plan khatam ho gaya</string>
+    <plurals name="plan_ends_title">
+        <item quantity="one">Aapka %2$s plan %1$d din mein khatam hoga</item>
+        <item quantity="other">Aapka %2$s plan %1$d din mein khatam hoga</item>
+    </plurals>
+    <string name="plan_paid_usage">%2$d mein se %1$d staff • %3$s tak valid</string>
+    <plurals name="plan_can_add">
+        <item quantity="one">Aap %1$d aur staff member add kar sakte hain.</item>
+        <item quantity="other">Aap %1$d aur staff members add kar sakte hain.</item>
+    </plurals>
+    <string name="plan_all_used">Sabhi %1$d staff slots use ho gaye hain.</string>
+    <string name="plan_over_limit">Aapke %1$d active staff hain. Is plan mein %2$d cover hain, isliye aur add nahi kar sakte.</string>
+    <string name="plan_records_safe">Aapka staff aur records safe hain.</string>
+    <string name="plan_staff_line">%2$d mein se %1$d staff slots use hue</string>
+    <string name="plan_upgrade">Upgrade karein</string>
+    <string name="plan_see_plans">Plans dekhein</string>
+    <string name="plan_manage">Manage karein</string>
+    <string name="plan_renew">Renew karein</string>
+    <string name="plan_details">Plan details</string>
+    <string name="plan_purchase_unavailable">Is version mein plan purchase available nahi hai.</string>
+
+    <!-- Limit prompt -->
+    <string name="plan_limit_title">Aapke %1$d staff slots full hain</string>
+    <string name="plan_limit_next">%3$s mein %2$d staff tak ke liye %1$s plan lein.</string>
+    <string name="plan_limit_biggest">Aapke paas sabse bada plan hai. Kisi aur ko add karne ke liye pehle ek staff ko inactive karein.</string>
+    <string name="plan_limit_not_now">Abhi nahi</string>
+    <string name="plan_limit_ok">OK</string>
+
+    <!-- Plan sheet -->
+    <string name="plan_current">Current plan</string>
+    <string name="plan_after_business">Aapka %1$s plan khatam hone ke baad aap yeh plan choose kar sakte hain.</string>
+    <string name="plan_pay_one_month">1 mahine ke liye %1$s pay karein</string>
+    <string name="plan_note_new">%1$s tak valid. Koi automatic payment nahi hai.</string>
+    <string name="plan_note_renew">Aapke plan mein ek mahina add ho jayega. Nayi end date: %1$s. Koi automatic payment nahi hai.</string>
+    <string name="plan_note_upgrade">Aaj se naya mahina shuru hoga aur %1$s ko khatam hoga. Aapke %2$s plan ke bache hue din add nahi honge.</string>
+
+    <!-- Payment states -->
+    <string name="plan_pending_title">Hum aapka payment check kar rahe hain</string>
+    <string name="plan_pending_body">Payment confirm hote hi aapka plan shuru ho jayega. Kripya dobara pay na karein.</string>
+    <string name="plan_pending_check">Dobara check karein</string>
+    <string name="plan_pending_checking">Check ho raha hai…</string>
+    <string name="plan_failed_title">Aapka pichla payment poora nahi hua</string>
+    <string name="plan_failed_body">Koi plan shuru nahi hua.</string>
+    <string name="plan_pay_again_title">Dobara pay karein?</string>
+    <string name="plan_pay_again_message">Hum abhi bhi aapka pichla payment check kar rahe hain. Agar wo confirm ho gaya, to do baar payment ho jayega.</string>
+    <string name="plan_pay_again_confirm">Dobara pay karein</string>
+    <string name="plan_profile_cd">Settings. %1$s member.</string>
+
+    <!-- After payment -->
+    <string name="plan_success_title">Aap %1$s member hain</string>
+    <string name="plan_success_body">Aap %2$s tak %1$d active staff rakh sakte hain.</string>
+    <string name="plan_success_add_staff">Staff add karein</string>
+    <string name="plan_success_done">Done</string>
+</resources>

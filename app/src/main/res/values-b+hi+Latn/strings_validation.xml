@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Field errors (domain/FormValidators.kt). %1$s is the field label. -->
+  <string name="validation_required">%1$s zaroori hai. Kripya value enter karein.</string>
+  <string name="validation_required_example">%1$s zaroori hai. Kripya value enter karein. Jaise %2$s.</string>
+  <plurals name="validation_too_short">
+    <item quantity="one">%1$s bahut chhota hai (kam se kam %2$d character). Kam se kam %2$d character enter karein.</item>
+    <item quantity="other">%1$s bahut chhota hai (kam se kam %2$d characters). Kam se kam %2$d characters enter karein.</item>
+  </plurals>
+  <string name="validation_too_long">%1$s maximum %2$d characters se lamba hai. Ise %2$d ya kam characters ka karein.</string>
+  <string name="validation_optional_too_long">%1$s bahut lamba hai (max %2$d characters). Text chhota karein aur dobara try karein.</string>
+  <string name="validation_phone_required">%1$s zaroori hai. Sahi 10-digit mobile number dalein, jaise +91 9876543210.</string>
+  <string name="validation_phone_bad_characters">%1$s mein galat characters hain. Sirf digits aur optional + country code use karein, jaise +91 9876543210.</string>
+  <plurals name="validation_phone_incomplete">
+    <item quantity="one">%1$s ka number adhoora hai (%2$d digit). 10-digit mobile number dalein, jaise 9876543210.</item>
+    <item quantity="other">%1$s ka number adhoora hai (%2$d digits). 10-digit mobile number dalein, jaise 9876543210.</item>
+  </plurals>
+  <string name="validation_phone_too_long">%1$s ke number mein bahut zyada digits hain (%2$d). 10 se 15 digits dalein.</string>
+  <string name="validation_email_required">%1$s zaroori hai. Email address dalein, jaise user@example.com.</string>
+  <string name="validation_email_invalid">Sahi %1$s dalein, jaise user@example.com.</string>
+  <string name="validation_url_required">%1$s zaroori hai. Sahi web address dalein, jaise https://example.com.</string>
+  <string name="validation_url_invalid">%1$s https:// ya http:// se shuru hona chahiye, jaise https://example.com.</string>
+  <string name="validation_amount_required">%1$s zaroori hai. 0 se zyada amount dalein, jaise %2$s.</string>
+  <string name="validation_not_a_number">%1$s ek valid number hona chahiye, jaise %2$s.</string>
+  <string name="validation_amount_too_low">%1$s kam se kam %2$s hona chahiye. Bada amount dalein.</string>
+  <string name="validation_amount_too_high">%1$s zyada se zyada %2$s ho sakta hai. Daale gaye digits check karein.</string>
+  <string name="validation_negative">%1$s negative nahi ho sakta. 0 ya positive value dalein.</string>
+  <!-- %2$s is a money amount, for example ₹50,000 -->
+  <string name="validation_value_too_high">%1$s zyada se zyada %2$s ho sakta hai.</string>
+  <string name="validation_whole_number_required">%1$s zaroori hai. %2$d aur %3$d ke beech whole number dalein.</string>
+  <string name="validation_whole_number_invalid">%1$s %2$d aur %3$d ke beech whole number hona chahiye.</string>
+  <string name="validation_whole_number_out_of_range">%1$s %2$d aur %3$d ke beech hona chahiye (daala: %4$d).</string>
+  <string name="validation_decimal_required">%1$s zaroori hai. %2$s aur %3$s ke beech number dalein.</string>
+  <string name="validation_decimal_invalid">%1$s ek valid decimal number hona chahiye, jaise 1.5.</string>
+  <string name="validation_decimal_out_of_range">%1$s %2$s aur %3$s ke beech hona chahiye (daala: %4$s).</string>
+  <string name="validation_gstin_invalid">GSTIN 15-character ka valid code hona chahiye, jaise 27AAPFU0939F1ZV.</string>
+  <string name="validation_ifsc_invalid">IFSC code 11 characters ka hona chahiye (4 letters, 0, phir 6 characters), jaise SBIN0001234.</string>
+  <string name="validation_bank_account_invalid">Bank account number mein bina spaces sirf 9 se 18 digits hone chahiye.</string>
+  <string name="validation_upi_invalid">@ handle ke saath valid UPI ID dalein, jaise ramesh@okicici ya 9876543210@ybl.</string>
+  <string name="validation_join_code_required">Invite code zaroori hai. Company owner se code maangein, jaise SS48291.</string>
+  <string name="validation_join_code_invalid">Invite code 4 se 16 letters ya digits ka hona chahiye (bina spaces), jaise SS48291.</string>
+  <string name="validation_hex_color_invalid">%1$s # se shuru hone wala 6-digit hex color hona chahiye, jaise #1E3A8A.</string>
+  <string name="validation_date_format">Date YYYY-MM-DD format mein honi chahiye, jaise 2026-04-01.</string>
+  <!-- %1$s end label, %2$s end date, %3$s start label, %4$s start date -->
+  <string name="validation_date_order">%1$s %2$s (%3$s) ko ya uske baad honi chahiye.</string>
+  <string name="validation_installment_invalid">Monthly installment valid number honi chahiye, jaise 1000.</string>
+  <string name="validation_installment_not_positive">Monthly installment ₹0 se zyada honi chahiye.</string>
+  <string name="validation_installment_too_high">Monthly installment (%1$s) total advance amount (%2$s) se zyada nahi ho sakti.</string>
+  <string name="validation_repayment_required">Repayment amount zaroori hai. %1$s tak ka amount dalein.</string>
+  <string name="validation_repayment_invalid">Repayment amount valid number hona chahiye, jaise 500.</string>
+  <string name="validation_repayment_not_positive">Repayment amount ₹0 se zyada hona chahiye.</string>
+  <string name="validation_repayment_too_high">Repayment amount (%1$s) baaki advance balance %2$s se zyada hai.</string>
+  <string name="validation_font_web">Web fonts (.woff ya .woff2) Android par kaam nahi karte. Iske bajaye .ttf ya .otf font file upload karein.</string>
+  <string name="validation_font_unsupported">Unsupported file format (.%1$s). Kripya .ttf ya .otf font file upload karein.</string>
+  <string name="validation_font_empty">Chuni gayi font file khali hai. Sahi .ttf ya .otf font file chunein.</string>
+  <string name="validation_font_too_large">Chuni gayi font file maximum size %1$dMB se badi hai. Chhoti font file chunein aur dobara try karein.</string>
+  <string name="validation_font_invalid">Chuni gayi file valid TrueType (.ttf) ya OpenType (.otf) font nahi hai. Corrupted ya executable files allowed nahi hain.</string>
+  <string name="validation_image_empty">Chuni gayi image file khali hai. Doosri photo chunein aur dobara try karein.</string>
+  <string name="validation_image_too_large">Chuni gayi image 10MB limit se badi hai. Chhoti photo chunein aur dobara try karein.</string>
+  <string name="validation_pay_type_required">Daily wage ya monthly salary chunein.</string>
+  <string name="validation_bank_account_needed">IFSC code dene par bank account number zaroori hai.</string>
+  <string name="validation_select_staff_advance">Advance save karne se pehle staff member chunein.</string>
+  <string name="validation_select_staff_expense">Expense save karne se pehle staff member chunein.</string>
+
+  <!-- Field labels and examples used inside the field errors -->
+  <string name="validation_label_email">Email address</string>
+  <string name="validation_label_url">Web address</string>
+  <string name="validation_label_company_name">Company name</string>
+  <string name="validation_label_business_phone">Business phone</string>
+  <string name="validation_label_whatsapp_business">WhatsApp business number</string>
+  <string name="validation_label_primary_branch">Main branch</string>
+  <string name="validation_label_working_days">Mahine ke working days</string>
+  <string name="validation_label_full_name">Poora naam</string>
+  <string name="validation_label_mobile">Mobile ya WhatsApp number</string>
+  <string name="validation_label_daily_wage">Daily wage</string>
+  <string name="validation_label_monthly_salary">Monthly salary</string>
+  <string name="validation_label_staff_id">Staff ID</string>
+  <string name="validation_label_separate_whatsapp">Doosra WhatsApp number</string>
+  <string name="validation_label_joining_date">Joining date</string>
+  <string name="validation_label_salary_start_date">Salary start date</string>
+  <string name="validation_label_advance_amount">Advance amount</string>
+  <string name="validation_label_note">Note</string>
+  <string name="validation_label_expense_description">Expense description</string>
+  <string name="validation_label_expense_amount">Expense amount</string>
+  <string name="validation_label_role_note">Role ya note</string>
+  <string name="validation_label_branch_name">Branch ya site name</string>
+  <string name="validation_label_contact_phone">Contact phone</string>
+  <string name="validation_example_company_name">Sharma Constructions</string>
+  <string name="validation_example_branch">Head office</string>
+  <string name="validation_example_staff_name">Raju Kumar</string>
+  <string name="validation_example_staff_id">EMP-001</string>
+  <string name="validation_example_expense">Generator diesel</string>
+  <string name="validation_example_join_name">Suresh Yadav</string>
+  <string name="validation_example_site_name">Sector 62 site</string>
+
+  <!-- Error banners (utils/AppErrorHandler.kt). %1$s is the action, for example "save company". -->
+  <string name="validation_error_banner">%1$s: %2$s</string>
+  <string name="validation_error_title_unable">%1$s nahi ho saka</string>
+  <string name="validation_error_server_unavailable">Connect nahi ho saka. Apna internet check karein aur dobara try karein.</string>
+  <string name="validation_error_title_request_timed_out">Request timeout ho gaya</string>
+  <string name="validation_error_server_slow">Server se response aane mein zyada time laga, isliye %1$s nahi ho saka. Network speed check karein aur retry karein.</string>
+  <string name="validation_error_title_access_denied">Access denied</string>
+  <string name="validation_error_access_denied">Aapke current role ko is record ki permission nahi hai ya zaroori value accept nahi hui, isliye %1$s nahi ho saka. Access aur values check karke dobara try karein.</string>
+  <string name="validation_error_title_session_expired">Session expire ho gaya</string>
+  <string name="validation_error_session_expired">Aapka sign-in session active nahi hai, isliye %1$s nahi ho saka. Sign out karke Google se dobara continue karein.</string>
+  <string name="validation_error_title_not_found">Record nahi mila</string>
+  <string name="validation_error_not_found">Requested item ab maujood nahi hai ya hata diya gaya hai, isliye %1$s nahi ho saka. Latest data ke liye screen refresh karein.</string>
+  <string name="validation_error_title_duplicate">Duplicate record</string>
+  <string name="validation_error_duplicate">Matching record pehle se maujood hai, isliye %1$s nahi ho saka. Duplicate banane ke bajaye existing entry dekhein.</string>
+  <string name="validation_error_title_invalid_data">Enter ki gayi values check karein</string>
+  <string name="validation_error_invalid_data">Ek ya zyada values accept nahi huin, isliye %1$s nahi ho saka. Marked fields check karein aur dobara try karein.</string>
+  <string name="validation_error_title_busy">Service temporarily busy hai</string>
+  <string name="validation_error_busy">Bahut zyada requests ki wajah se %1$s nahi ho saka. Thodi der rukkar dobara try karein.</string>
+  <string name="validation_error_database">Yeh action poora nahi ho saka. Aapka daala hua data safe hai. Kripya dobara try karein.</string>
+  <string name="validation_error_title_no_internet">Internet connection nahi hai</string>
+  <string name="validation_error_no_internet">Server se connect nahi ho saka, isliye %1$s nahi ho saka. Wi-Fi ya mobile data check karein aur dobara try karein.</string>
+  <string name="validation_error_title_connection_timed_out">Connection timeout ho gaya</string>
+  <string name="validation_error_connection_timed_out">Request timeout ho gaya, isliye %1$s nahi ho saka. Strong signal mein jaakar retry karein.</string>
+  <string name="validation_error_title_secure_connection">Secure connection fail</string>
+  <string name="validation_error_secure_connection">Secure connection issue ki wajah se %1$s nahi ho saka. Device date, time aur network check karein aur dobara try karein.</string>
+  <string name="validation_error_title_sign_in_required">Dobara sign in karein</string>
+  <string name="validation_error_sign_in_required">Aapka Google account verify nahi ho saka, isliye %1$s nahi ho saka. Dobara sign in karein aur retry karein.</string>
+  <string name="validation_error_title_file_not_opened">File open nahi ho saki</string>
+  <string name="validation_error_file_not_opened">Chuni gayi file missing ya inaccessible hai, isliye %1$s nahi ho saka. File dobara chunein aur retry karein.</string>
+  <string name="validation_error_title_permission_needed">Permission zaroori hai</string>
+  <string name="validation_error_permission_needed">Android ne requested resource ka access deny kar diya, isliye %1$s nahi ho saka. Prompt hone par permission dein aur dobara try karein.</string>
+  <string name="validation_error_title_file_too_large">File bahut badi hai</string>
+  <string name="validation_error_file_too_large">Chuni gayi file max supported size se badi hai. Chhoti file chunein aur dobara try karein.</string>
+  <string name="validation_error_title_unsupported_file">Unsupported file format</string>
+  <string name="validation_error_unsupported_file">Chuna gaya file format supported nahi hai. Supported file type chunein aur dobara try karein.</string>
+  <string name="validation_error_title_storage_or_network">Storage ya network error</string>
+  <string name="validation_error_storage_or_network">Storage ya network error ki wajah se %1$s nahi ho saka. Free storage aur network connection check karke dobara try karein.</string>
+  <string name="validation_error_title_check_input">Apna input check karein</string>
+  <string name="validation_error_invalid_input">Ek ya zyada entered values invalid hain. Form fields check karein aur dobara try karein.</string>
+  <string name="validation_error_unexpected">%1$s karte waqt unexpected error aa gaya. Aapke changes safe hain. Kripya dobara try karein.</string>
+</resources>

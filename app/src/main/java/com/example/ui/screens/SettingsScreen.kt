@@ -43,13 +43,20 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.GroupAdd
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.SupportAgent
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -84,6 +91,7 @@ import com.example.ui.components.planTitle
 import com.example.data.model.Branch
 import com.example.data.model.NotificationPreferences
 import com.example.data.model.WorkspaceRole
+import com.example.data.preferences.AppLanguage
 import com.example.notifications.markNotificationPermissionAsked
 import com.example.notifications.notificationPermissionAsked
 import com.example.ui.components.displayLabel
@@ -121,6 +129,9 @@ fun SettingsScreen(
   onToggleSharedLedger: (Boolean) -> Unit = {},
   notificationPreferences: NotificationPreferences = NotificationPreferences(),
   onUpdateNotificationPreferences: (NotificationPreferences) -> Unit = {},
+  selectedLanguage: AppLanguage = AppLanguage.ENGLISH,
+  onSelectLanguage: (AppLanguage) -> Unit = {},
+  onOpenSupport: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   BackHandler(onBack = onBack)
@@ -313,6 +324,15 @@ fun SettingsScreen(
       }
 
       item {
+        SettingsGroup(stringResource(R.string.settings_language_section)) {
+          LanguageSelectorRow(
+            selectedLanguage = selectedLanguage,
+            onSelectLanguage = onSelectLanguage,
+          )
+        }
+      }
+
+      item {
         SettingsGroup(stringResource(R.string.shell_settings_appearance_help)) {
           // Keeps the old Home tag for existing UI tests and tools.
           Box(Modifier.testTag("appearance_settings_button")) {
@@ -323,6 +343,14 @@ fun SettingsScreen(
               modifier = Modifier.testTag("open_appearance_row"),
             )
           }
+          RowDivider()
+          MinimalListRow(
+            icon = Icons.Outlined.SupportAgent,
+            title = stringResource(R.string.settings_contact_support_title),
+            subtitle = stringResource(R.string.settings_contact_support_subtitle),
+            onClick = onOpenSupport,
+            modifier = Modifier.testTag("settings_contact_support"),
+          )
           // The guide is about company tasks, so it shows only after you join or register a company.
           if (data.selectedCompany != null) {
             RowDivider()
@@ -414,6 +442,56 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun RowDivider() = HairlineDivider(modifier = Modifier.padding(horizontal = Spacing.l))
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LanguageSelectorRow(
+  selectedLanguage: AppLanguage,
+  onSelectLanguage: (AppLanguage) -> Unit,
+) {
+  val options = listOf(
+    AppLanguage.ENGLISH to R.string.settings_language_english,
+    AppLanguage.HINDI to R.string.settings_language_hindi,
+    AppLanguage.HINGLISH to R.string.settings_language_hinglish,
+  )
+  Column {
+    MinimalListRow(
+      icon = Icons.Outlined.Language,
+      title = stringResource(R.string.settings_language_title),
+      subtitle = stringResource(R.string.settings_language_subtitle),
+    )
+    SingleChoiceSegmentedButtonRow(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.m)
+        .testTag("settings_language_selector"),
+    ) {
+      options.forEachIndexed { index, (language, labelRes) ->
+        val isSelected = selectedLanguage == language
+        SegmentedButton(
+          selected = isSelected,
+          onClick = { onSelectLanguage(language) },
+          shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+          icon = {
+            if (isSelected) {
+              Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+              )
+            }
+          },
+          modifier = Modifier.testTag("language_option_${language.code}"),
+        ) {
+          Text(
+            text = stringResource(labelRes),
+            maxLines = 1,
+          )
+        }
+      }
+    }
+  }
+}
 
 @Composable
 private fun InviteCodeRow(companyName: String, joinCode: String) {

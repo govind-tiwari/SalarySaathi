@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared -->
+  <string name="staff_cancel">रद्द करें</string>
+  <string name="staff_approve">स्वीकृति दें</string>
+  <string name="staff_reject">अस्वीकार करें</string>
+  <string name="staff_reason">कारण</string>
+  <string name="staff_reason_value">कारण: %1$s</string>
+  <string name="staff_amount_label">राशि (₹) *</string>
+
+  <!-- Staff home: top bar -->
+  <string name="staff_switch_company">कंपनी बदलें</string>
+  <string name="staff_join_another_company">दूसरी कंपनी से जुड़ें</string>
+
+  <!-- Staff home: Today tab -->
+  <string name="staff_unlinked_profile_text">आपके मालिक ने अभी आपकी प्रोफ़ाइल लिंक नहीं की है। उनसे अपने स्टाफ रिकॉर्ड से लिंक करने को कहें।</string>
+  <string name="staff_profile_not_linked_title">आपकी प्रोफ़ाइल अभी लिंक नहीं है</string>
+  <string name="staff_manager_attendance_note">मैनेजर की हाज़िरी दूसरे मैनेजर या मालिक द्वारा स्वीकृत की जाती है।</string>
+  <string name="staff_attendance_intro">एक सेल्फ़ी और अपनी लोकेशन जोड़ें। आपके मैनेजर उसी दिन इसे स्वीकृति दे देंगे।</string>
+  <string name="staff_status_value">स्थिति: %1$s</string>
+  <string name="staff_check_in_value">चेक-इन: %1$s</string>
+  <string name="staff_location_value">लोकेशन: %1$s</string>
+  <string name="staff_submitted_selfie_cd">भेजी गई हाज़िरी सेल्फ़ी</string>
+  <string name="staff_reviewed_by">%1$s द्वारा समीक्षित</string>
+  <string name="staff_apply_again">फिर से आवेदन करें</string>
+  <string name="staff_full_day">पूरा दिन</string>
+  <string name="staff_half_day">आधा दिन</string>
+  <string name="staff_note_label">शिफ्ट या साइट नोट (वैकल्पिक)</string>
+  <string name="staff_not_linked_blocker">आपका खाता अभी किसी स्टाफ प्रोफ़ाइल से लिंक नहीं है।</string>
+  <string name="staff_submit_again">फिर से भेजें</string>
+  <string name="staff_submit_attendance">हाज़िरी भेजें</string>
+
+  <!-- Staff home: Requests tab -->
+  <string name="staff_claim_expense">खर्च का दावा करें</string>
+  <string name="staff_reimbursed_in_salary">वेतन में भरपाई</string>
+  <string name="staff_request_advance">एडवांस मांगें</string>
+  <string name="staff_recovered_next_month">अगले महीने काटा जाएगा</string>
+  <string name="staff_no_requests_title">अभी कोई अनुरोध नहीं</string>
+  <string name="staff_no_requests_subtitle">ऊपर दिए गए कार्ड का उपयोग करके खर्च का दावा या सैलरी एडवांस का अनुरोध भेजें।</string>
+  <string name="staff_my_expense_claims">मेरे खर्च के दावे</string>
+  <string name="staff_my_salary_advances">मेरे सैलरी एडवांस</string>
+  <string name="staff_next_month">अगला महीना</string>
+  <string name="staff_recovery_line">कटौती: %1$s • शेष %2$s</string>
+
+  <!-- Staff home: History tab -->
+  <string name="staff_selfie_removed_short">सेल्फ़ी 7 दिनों के बाद हटा दी गई</string>
+  <string name="staff_my_payslips">मेरी पेस्लिप</string>
+  <string name="staff_take_home_pay">हाथ में मिलने वाला वेतन</string>
+  <string name="staff_not_final">अंतिम नहीं</string>
+  <string name="staff_advance_balance_after">स्लिप के बाद एडवांस शेष: %1$s</string>
+  <string name="staff_advance_balance_after_deducted">स्लिप के बाद एडवांस शेष: %1$s (काटा गया %2$s)</string>
+  <string name="staff_payslip_open_error">पेस्लिप नहीं खुल सकी। जाँचें कि कोई PDF व्यूअर ऐप इंस्टॉल है और फिर से कोशिश करें।</string>
+  <string name="staff_download_payslip">पेस्लिप डाउनलोड करें (PDF)</string>
+
+  <!-- Payslip breakdown -->
+  <string name="staff_gross_earnings">कुल कमाई</string>
+  <string name="staff_reimbursements">खर्च की भरपाई</string>
+  <string name="staff_expense_deductions">खर्च कटौतियाँ</string>
+  <string name="staff_advance_recovery">एडवांस कटौती</string>
+  <string name="staff_other_deductions">अन्य कटौतियाँ</string>
+  <string name="staff_correction">सुधार</string>
+  <string name="staff_net_pay">नेट भुगतान</string>
+  <string name="staff_carried_to_next_month">अगले महीने में जोड़ा गया</string>
+
+  <!-- Manager approvals -->
+  <string name="staff_approvals_subtitle">समीक्षा के लिए चेक-इन, खर्च दावे और वेतन।</string>
+  <string name="staff_tab_attendance">हाज़िरी (%1$d)</string>
+  <string name="staff_tab_expenses">खर्च (%1$d)</string>
+  <string name="staff_tab_salary">वेतन (%1$d)</string>
+  <string name="staff_tab_team">टीम (%1$d)</string>
+  <string name="staff_all_caught_up">सब निपट गया</string>
+  <string name="staff_no_checkins_waiting">पिछले 24 घंटों का कोई टीम चेक-इन आपके लिए लंबित नहीं है।</string>
+  <string name="staff_no_pending_expenses">कोई लंबित खर्च नहीं</string>
+  <string name="staff_all_expenses_reviewed">टीम के सभी खर्च दावों की समीक्षा हो चुकी है।</string>
+  <string name="staff_expense_bill_receipt_cd">खर्च बिल रसीद</string>
+  <string name="staff_sending">भेजा जा रहा है...</string>
+  <string name="staff_forward_to_owner">मालिक को भेजें</string>
+  <string name="staff_no_salaries_title">स्वीकृति के लिए कोई वेतन नहीं</string>
+  <string name="staff_no_salaries_subtitle">मालिक द्वारा बनाने के बाद आपको सौंपे गए स्टाफ के ड्राफ्ट वेतन यहाँ दिखाई देंगे।</string>
+  <string name="staff_salary_period_day">%1$s • %2$s देय दिन</string>
+  <string name="staff_salary_period_days">%1$s • %2$s देय दिन</string>
+  <string name="staff_with_custom">%1$s • कस्टम</string>
+  <string name="staff_approve_attendance_title">हाज़िरी को स्वीकृति दें?</string>
+  <string name="staff_approve_attendance_message">%3$s के लिए %1$s की %2$s हाज़िरी को स्वीकृति दें?</string>
+  <string name="staff_approve_salary_title">वेतन को स्वीकृति दें?</string>
+  <string name="staff_approve_salary_message">%3$s के लिए %1$s का %2$s का वेतन स्वीकृत करें?</string>
+  <string name="staff_reject_attendance">हाज़िरी अस्वीकार करें</string>
+  <string name="staff_reject_expense">खर्च अस्वीकार करें</string>
+  <string name="staff_reason_for_rejecting">अस्वीकार करने का कारण *</string>
+
+  <!-- Pending attendance card -->
+  <string name="staff_no_time_recorded">कोई समय दर्ज नहीं</string>
+  <string name="staff_overtime_value">ओवरटाइम: %1$s घं</string>
+  <string name="staff_pending">लंबित</string>
+  <string name="staff_attendance_selfie_cd">%1$s हाज़िरी सेल्फ़ी</string>
+  <string name="staff_selfie_removed_long">सेल्फ़ी 7 दिनों के बाद हटा दी गई। हाज़िरी रिकॉर्ड सुरक्षित है।</string>
+  <string name="staff_note_value">नोट: %1$s</string>
+
+  <!-- Expense claim sheet -->
+  <string name="staff_expense_intro">आपके मैनेजर और फिर मालिक इस दावे की समीक्षा करते हैं। आपके नीचे दिए विकल्प के अनुसार यह आपके वेतन में समायोजित होगा।</string>
+  <string name="staff_expense_intro_manager">पहले दूसरा मैनेजर इसकी समीक्षा करता है, फिर मालिक। आपके नीचे दिए विकल्प के अनुसार यह आपके वेतन में समायोजित होगा।</string>
+  <string name="staff_description_label">विवरण *</string>
+  <string name="staff_description_placeholder">जैसे, साइट आने-जाने का खर्च, हार्डवेयर सामान</string>
+  <string name="staff_date">तारीख</string>
+  <string name="staff_submitting">भेजा जा रहा है...</string>
+  <string name="staff_submit_claim">दावा भेजें</string>
+
+  <!-- Advance request dialog -->
+  <string name="staff_advance_amount">एडवांस राशि</string>
+  <string name="staff_advance_reason_example">इलाज या पारिवारिक यात्रा</string>
+  <string name="staff_advance_intro">कंपनी मालिक को भेजा जाता है। स्वीकृति के बाद %1$s के पेरोल में काटा जाता है।</string>
+  <string name="staff_reason_label">कारण *</string>
+  <string name="staff_advance_reason_placeholder">जैसे, इलाज या पारिवारिक यात्रा</string>
+  <string name="staff_send_request">अनुरोध भेजें</string>
+
+  <!-- Reason prompt dialog -->
+  <string name="staff_reject_reason_example">रसीद गायब है</string>
+  <string name="staff_saving">सेव हो रहा है...</string>
+  <string name="staff_confirm">पुष्टि करें</string>
+
+  <!-- Payslip and expense status labels -->
+  <string name="staff_not_paid">भुगतान नहीं हुआ</string>
+  <string name="staff_stage_waiting_manager">मैनेजर की प्रतीक्षा</string>
+  <string name="staff_stage_waiting_owner">मालिक की प्रतीक्षा</string>
+  <string name="staff_stage_approved">स्वीकृत</string>
+  <string name="staff_stage_settled">वेतन में समायोजित</string>
+  <string name="staff_stage_rejected">अस्वीकृत</string>
+
+  <!-- Manager approvals: check-ins only the owner can review -->
+  <plurals name="staff_owner_only_pending">
+    <item quantity="one">%1$d पुराना चेक-इन मालिक की प्रतीक्षा में है। आप केवल पहले 24 घंटों में ही चेक-इन की समीक्षा कर सकते हैं।</item>
+    <item quantity="other">%1$d पुराने चेक-इन मालिक की प्रतीक्षा में हैं। आप केवल पहले 24 घंटों में ही चेक-इन की समीक्षा कर सकते हैं।</item>
+  </plurals>
+
+  <!-- Staff check-in when the signed-in user has no staff profile -->
+  <string name="staff_profile_not_set_up">आपकी स्टाफ प्रोफ़ाइल अभी सेट अप नहीं हुई है। मालिक से कहें।</string>
+</resources>

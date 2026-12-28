@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="home_dot_pair">%1$s • %2$s</string>
+    <string name="home_name_with_detail">%1$s (%2$s)</string>
+    <string name="home_cancel">रद्द करें</string>
+    <string name="home_close">बंद करें</string>
+    <string name="home_monthly">मासिक</string>
+    <string name="home_join_company">कंपनी से जुड़ें</string>
+
+    <!-- Dashboard: header -->
+    <string name="home_switch_business">व्यवसाय बदलें</string>
+    <string name="home_switch_company">कंपनी बदलें</string>
+    <string name="home_staff_and_sites">%1$d स्टाफ़ • %2$s</string>
+    <plurals name="home_sites">
+        <item quantity="one">%d साइट</item>
+        <item quantity="other">%d साइट</item>
+    </plurals>
+    <string name="home_register_new_company">नई कंपनी रजिस्टर करें</string>
+
+    <!-- Dashboard: needs your action -->
+    <string name="home_needs_your_action">आपकी कार्रवाई बाकी</string>
+    <plurals name="home_join_wanting">
+        <item quantity="one">%d व्यक्ति जुड़ना चाहता है</item>
+        <item quantity="other">%d लोग जुड़ना चाहते हैं</item>
+    </plurals>
+    <string name="home_join_wanting_subtitle">समीक्षा करें और भूमिका चुनें</string>
+    <plurals name="home_unmarked_today">
+        <item quantity="one">आज %d स्टाफ़ सदस्य की हाज़िरी बाकी है</item>
+        <item quantity="other">आज %d स्टाफ़ सदस्यों की हाज़िरी बाकी है</item>
+    </plurals>
+    <string name="home_mark_todays_attendance">आज की हाज़िरी लगाएं</string>
+    <plurals name="home_checkins_waiting">
+        <item quantity="one">%d चेक-इन मंज़ूरी के लिए बाकी है</item>
+        <item quantity="other">%d चेक-इन मंज़ूरी के लिए बाकी हैं</item>
+    </plurals>
+    <string name="home_checkins_subtitle">हाज़िरी में मंज़ूर या अस्वीकार करें</string>
+    <plurals name="home_expenses_waiting">
+        <item quantity="one">%d ख़र्च दावा बाकी है</item>
+        <item quantity="other">%d ख़र्च दावे बाकी हैं</item>
+    </plurals>
+    <plurals name="home_advances_waiting">
+        <item quantity="one">%d एडवांस अनुरोध बाकी है</item>
+        <item quantity="other">%d एडवांस अनुरोध बाकी हैं</item>
+    </plurals>
+    <string name="home_review_in_finance">फ़ाइनेंस में देखें</string>
+    <string name="home_payroll_not_finished">%1$s का पेरोल अभी पूरा नहीं हुआ</string>
+    <string name="home_open_payroll_for">%1$s का पेरोल खोलें</string>
+
+    <!-- Dashboard: quick actions -->
+    <string name="home_quick_actions">त्वरित काम</string>
+    <string name="home_add_staff">स्टाफ़ जोड़ें</string>
+    <string name="home_active_count">%1$d सक्रिय</string>
+    <string name="home_mark_attendance">हाज़िरी लगाएं</string>
+    <string name="home_calendar_and_overtime">कैलेंडर और ओवरटाइम</string>
+    <string name="home_give_advance">एडवांस दें</string>
+    <string name="home_add_expense">ख़र्च जोड़ें</string>
+    <string name="home_all_clear">सब पूरा है</string>
+    <string name="home_pending_count">%1$d लंबित</string>
+
+    <!-- Dashboard: this month -->
+    <string name="home_status_paid">भुगतान हो गया</string>
+    <string name="home_status_approved">मंज़ूर</string>
+    <string name="home_status_draft">ड्राफ़्ट</string>
+    <string name="home_status_not_run">चलाया नहीं गया</string>
+    <string name="home_net_pay_this_month">इस महीने की कुल सैलरी</string>
+    <string name="home_not_calculated_yet">अभी गणना नहीं हुई</string>
+    <string name="home_metric_active">सक्रिय</string>
+    <string name="home_metric_daily">दिहाड़ी</string>
+    <string name="home_calculate_payroll">पेरोल की गणना करें</string>
+    <string name="home_open_payroll_and_payslips">पेरोल और पेस्लिप खोलें</string>
+
+    <!-- Dashboard: recent activity -->
+    <string name="home_recent_activity">हालिया गतिविधि</string>
+    <string name="home_entity_advance">एडवांस</string>
+    <string name="home_entity_attendance">हाज़िरी</string>
+    <string name="home_entity_company">कंपनी</string>
+    <string name="home_entity_employee">स्टाफ़</string>
+    <string name="home_entity_expense">ख़र्च</string>
+    <string name="home_entity_member">सदस्य</string>
+    <string name="home_entity_payroll">पेरोल</string>
+    <string name="home_entity_razorpay">Razorpay</string>
+    <string name="home_entity_whatsapp">WhatsApp</string>
+    <string name="home_action_add_branch">ब्रांच जोड़ें</string>
+    <string name="home_action_add_employee">स्टाफ़ जोड़ें</string>
+    <string name="home_action_adjust_payroll">पेरोल समायोजित करें</string>
+    <string name="home_action_apply_selfie_attendance">सेल्फ़ी हाज़िरी लगाएं</string>
+    <string name="home_action_approve_advance">एडवांस मंज़ूर करें</string>
+    <string name="home_action_approve_attendance">हाज़िरी मंज़ूर करें</string>
+    <string name="home_action_approve_expense">ख़र्च मंज़ूर करें</string>
+    <string name="home_action_approve_join_request">जॉइन अनुरोध मंज़ूर करें</string>
+    <string name="home_action_approve_salary">सैलरी मंज़ूर करें</string>
+    <string name="home_action_archive_employee_keep_finance">स्टाफ़ हटाएं, वित्त रिकॉर्ड रखें</string>
+    <string name="home_action_auto_salary_slip">ऑटो सैलरी स्लिप</string>
+    <string name="home_action_bulk_attendance">एक साथ हाज़िरी</string>
+    <string name="home_action_bulk_attendance_range">तारीख़ रेंज में हाज़िरी</string>
+    <string name="home_action_correct_attendance">हाज़िरी सुधारें</string>
+    <string name="home_action_custom_salary_slip">कस्टम सैलरी स्लिप</string>
+    <string name="home_action_delete_employee_full">स्टाफ़ और सभी रिकॉर्ड हटाएं</string>
+    <string name="home_action_disburse_advance">एडवांस भुगतान</string>
+    <string name="home_action_dispatch_payslip">पेस्लिप भेजें</string>
+    <string name="home_action_generate_payroll">पेरोल बनाएं</string>
+    <string name="home_action_manager_approve_expense">मैनेजर ने ख़र्च मंज़ूर किया</string>
+    <string name="home_action_manager_reject_expense">मैनेजर ने ख़र्च अस्वीकार किया</string>
+    <string name="home_action_manual_repayment">मैनुअल भुगतान</string>
+    <string name="home_action_razorpay_payment_failed">Razorpay भुगतान विफल</string>
+    <string name="home_action_razorpay_payment_unverified">Razorpay भुगतान असत्यापित</string>
+    <string name="home_action_razorpay_plan_upgrade">Razorpay प्लान अपग्रेड</string>
+    <string name="home_action_reapply_selfie_attendance">सेल्फ़ी हाज़िरी दोबारा लगाएं</string>
+    <string name="home_action_record_payment">भुगतान दर्ज करें</string>
+    <string name="home_action_register_company">कंपनी रजिस्टर करें</string>
+    <string name="home_action_reject_advance">एडवांस अस्वीकार करें</string>
+    <string name="home_action_reject_attendance">हाज़िरी अस्वीकार करें</string>
+    <string name="home_action_reject_expense">ख़र्च अस्वीकार करें</string>
+    <string name="home_action_reopen_salary">सैलरी दोबारा खोलें</string>
+    <string name="home_action_request_advance">एडवांस अनुरोध</string>
+    <string name="home_action_resend_payslip">पेस्लिप दोबारा भेजें</string>
+    <string name="home_action_reverse_payroll">पेरोल वापस करें</string>
+    <string name="home_action_salary_correction">सैलरी सुधार</string>
+    <string name="home_action_salary_payment_unmatched">सैलरी भुगतान का मिलान नहीं हुआ</string>
+    <string name="home_action_submit_expense">ख़र्च भेजें</string>
+    <string name="home_action_switch_razorpay_env">Razorpay मोड बदलें</string>
+    <string name="home_action_update_branding">ब्रांडिंग अपडेट करें</string>
+    <string name="home_action_update_company">कंपनी अपडेट करें</string>
+    <string name="home_action_update_employee">स्टाफ़ अपडेट करें</string>
+
+    <!-- Dashboard: first-run checklist -->
+    <string name="home_get_started">शुरू करें</string>
+    <string name="home_checklist_add_staff">अपना पहला स्टाफ़ सदस्य जोड़ें</string>
+    <string name="home_checklist_share_code">इनवाइट कोड शेयर करें</string>
+    <string name="home_checklist_share_hint">स्टाफ़ अपने फ़ोन से जुड़ने के लिए इसका उपयोग करते हैं</string>
+    <string name="home_checklist_code_creating">आपका कोड बनाया जा रहा है</string>
+    <string name="home_not_done_yet">अभी नहीं हुआ</string>
+    <string name="home_done">पूरा हुआ</string>
+
+    <!-- Dashboard: no company -->
+    <string name="home_cancel_request_title">अपना अनुरोध रद्द करें?</string>
+    <string name="home_cancel_request_message">%1$s को आपका अनुरोध अब नहीं दिखेगा। आप बाद में नया अनुरोध भेज सकते हैं।</string>
+    <string name="home_cancel_request">अनुरोध रद्द करें</string>
+    <string name="home_keep_request">अनुरोध रखें</string>
+    <string name="home_welcome">स्वागत है</string>
+    <string name="home_waiting_title">%1$s की मंज़ूरी का इंतज़ार है</string>
+    <string name="home_waiting_body">आपने %1$s से जुड़ने का अनुरोध किया है। मालिक की मंज़ूरी मिलते ही आपको सूचना मिलेगी।</string>
+    <string name="home_role_as_manager">मैनेजर के रूप में</string>
+    <string name="home_role_as_staff">स्टाफ़ के रूप में</string>
+    <string name="home_refresh">रिफ़्रेश करें</string>
+    <string name="home_declined_title">%1$s ने आपका अनुरोध मंज़ूर नहीं किया</string>
+    <string name="home_removed_title">अब आपके पास %1$s का एक्सेस नहीं है</string>
+    <string name="home_declined_body">अपने नियोक्ता से कोड जांचें और फिर से कोशिश करें।</string>
+    <string name="home_try_another_code">दूसरा कोड आज़माएं</string>
+    <string name="home_how_to_use">आप SalarySaathi का उपयोग कैसे करना चाहते हैं?</string>
+    <string name="home_other_options">अन्य विकल्प</string>
+    <string name="home_join_employer_title">अपने नियोक्ता से जुड़ें</string>
+    <string name="home_join_employer_body">अपने नियोक्ता का इनवाइट कोड डालें। फिर आप चेक-इन और अनुरोध भेज सकते हैं।</string>
+    <string name="home_enter_invite_code">इनवाइट कोड डालें</string>
+    <string name="home_register_business">अपना व्यवसाय रजिस्टर करें</string>
+    <string name="home_register_business_body">स्टाफ़, हाज़िरी और सैलरी संभालने के लिए अपनी कंपनी जोड़ें।</string>
+
+    <!-- Join company sheet -->
+    <string name="home_join_intro">जुड़ने का अनुरोध करने के लिए कंपनी मालिक से मिला इनवाइट कोड डालें।</string>
+    <string name="home_invite_code_label">इनवाइट कोड *</string>
+    <string name="home_invite_code_placeholder">जैसे SS48291</string>
+    <string name="home_find">खोजें</string>
+    <string name="home_lookup_failed">कंपनी नहीं मिल सकी</string>
+    <string name="home_found">मिल गई</string>
+    <string name="home_your_full_name">आपका पूरा नाम *</string>
+    <string name="home_mobile_label">मोबाइल या WhatsApp नंबर *</string>
+    <string name="home_mobile_placeholder">+91 98XXXXXXXX</string>
+    <string name="home_role_note_label">भूमिका या नोट (वैकल्पिक)</string>
+    <string name="home_role_note_placeholder">जैसे साइट सुपरवाइज़र या इलेक्ट्रीशियन</string>
+    <string name="home_send_request">अनुरोध भेजें</string>
+    <string name="home_your_requests">आपके अनुरोध और कंपनियाँ</string>
+    <string name="home_membership_meta">कोड %1$s • %2$s से जुड़ना</string>
+    <string name="home_status_rejected">अस्वीकृत</string>
+    <string name="home_status_pending">लंबित</string>
+    <string name="home_status_removed">हटाया गया</string>
+
+    <!-- Join request approval dialog -->
+    <string name="home_decline_title">अनुरोध अस्वीकार करें?</string>
+    <string name="home_decline_message">%1$s को %2$s का एक्सेस नहीं मिलेगा। वे बाद में नया अनुरोध भेज सकते हैं।</string>
+    <string name="home_decline">अस्वीकार करें</string>
+    <string name="home_join_request">जॉइन अनुरोध</string>
+    <string name="home_note">नोट: %1$s</string>
+    <string name="home_wants_to_join">%1$s से जुड़ना चाहते हैं</string>
+    <string name="home_give_role">भूमिका दें</string>
+    <string name="home_role_staff">स्टाफ़</string>
+    <string name="home_role_manager">मैनेजर</string>
+    <string name="home_manager_hint">मालिक से पहले स्टाफ़ के चेक-इन और ख़र्च दावे मंज़ूर कर सकते हैं।</string>
+    <string name="home_staff_hint">रोज़ चेक-इन कर सकते हैं, ख़र्च दावा कर सकते हैं और एडवांस मांग सकते हैं।</string>
+    <string name="home_link_existing">मौजूदा स्टाफ़ सदस्य से लिंक करें (वैकल्पिक)</string>
+    <string name="home_add_as_new">नए के रूप में जोड़ें</string>
+    <string name="home_pay_type">वेतन का प्रकार</string>
+    <string name="home_daily_wage">दिहाड़ी</string>
+    <string name="home_daily_wage_label">दिहाड़ी (₹) *</string>
+    <string name="home_monthly_salary_label">मासिक सैलरी (₹) *</string>
+    <string name="home_approve">मंज़ूर करें</string>
+    <string name="home_later">बाद में</string>
+
+    <!-- Company form sheet -->
+    <string name="home_register_company_title">कंपनी रजिस्टर करें</string>
+    <string name="home_company_settings">कंपनी सेटिंग्स</string>
+    <string name="home_register_intro">कुछ सेकंड में शुरू करने के लिए अपने व्यवसाय का विवरण डालें।</string>
+    <string name="home_settings_intro">अपनी कंपनी प्रोफ़ाइल और मासिक पेरोल नियम अपडेट करें।</string>
+    <string name="home_company_name_label">कंपनी का नाम *</string>
+    <string name="home_company_name_placeholder">जैसे शर्मा कंस्ट्रक्शंस</string>
+    <string name="home_business_type">व्यवसाय का प्रकार</string>
+    <string name="home_business_construction">कंस्ट्रक्शन और ठेकेदारी</string>
+    <string name="home_business_retail">रिटेल दुकान या व्यापार</string>
+    <string name="home_business_service">सर्विस कंपनी</string>
+    <string name="home_business_manufacturing">मैन्युफ़ैक्चरिंग या वर्कशॉप</string>
+    <string name="home_business_logistics">लॉजिस्टिक्स और ट्रांसपोर्ट</string>
+    <string name="home_business_phone_label">व्यवसाय का फ़ोन *</string>
+    <string name="home_business_phone_placeholder">+91 9876543210</string>
+    <string name="home_main_branch">मुख्य ब्रांच</string>
+    <string name="home_payroll_rules_section">पेरोल नियम और अन्य विवरण</string>
+    <string name="home_whatsapp_number">WhatsApp बिज़नेस नंबर</string>
+    <string name="home_whatsapp_placeholder">पेस्लिप शेयर करने के लिए</string>
+    <string name="home_business_address">व्यवसाय का पता</string>
+    <string name="home_address_placeholder">दुकान या ऑफ़िस का पता, शहर</string>
+    <string name="home_working_days">महीने में कार्यदिवस</string>
+    <string name="home_ot_multiplier">ओवरटाइम वेतन (× सामान्य)</string>
+    <string name="home_ot_multiplier_helper">1.5 का मतलब सामान्य प्रति घंटे वेतन का 1.5 गुना है।</string>
+    <string name="home_gstin_label">GSTIN (वैकल्पिक)</string>
+    <string name="home_gstin_placeholder">जैसे 27AAPFU0939F1ZV</string>
+    <string name="home_epf_title" formatted="false">EPF चालू करें (12%)</string>
+    <string name="home_epf_body" formatted="false">स्टाफ़ की सैलरी से 12% EPF काटता है (₹15,000 तक के बेसिक वेतन पर)।</string>
+    <string name="home_register_company_button">कंपनी रजिस्टर करें</string>
+    <string name="home_save_changes">बदलाव सेव करें</string>
+
+    <!-- Sign-in screen -->
+    <string name="home_auth_logo">SalarySaathi लोगो</string>
+    <string name="home_auth_brand">SalarySaathi</string>
+    <string name="home_auth_headline">हर टीम के लिए\nआसान पेरोल।</string>
+    <string name="home_auth_subhead">रोज़ाना की हाज़िरी, एडवांस, ख़र्च और सैलरी स्लिप एक ही शांत जगह पर संभालें।</string>
+    <string name="home_auth_attendance_title">एक-टैप हाज़िरी</string>
+    <string name="home_auth_attendance_body">सेल्फ़ी और GPS चेक-इन के साथ रंगीन कैलेंडर</string>
+    <string name="home_auth_advances_title">एडवांस और ख़र्च</string>
+    <string name="home_auth_advances_body">साफ़ मंज़ूरी और अपने-आप मासिक समायोजन</string>
+    <string name="home_auth_payslips_title">तुरंत PDF पेस्लिप</string>
+    <string name="home_auth_payslips_body">सैलरी स्लिप सीधे WhatsApp पर शेयर करें</string>
+    <string name="home_auth_sign_in_operation">Google से साइन इन करें</string>
+    <string name="home_auth_signing_in">साइन इन हो रहा है…</string>
+    <string name="home_auth_continue_google">Google के साथ जारी रखें</string>
+    <string name="home_auth_private_note">आपके रिकॉर्ड आपके अकाउंट में सेव रहते हैं</string>
+    <string name="home_auth_error_missing_client_id">इस बिल्ड के लिए Google साइन-इन सेट नहीं है।</string>
+    <string name="home_auth_error_no_activity">सक्रिय स्क्रीन के बिना Google साइन-इन नहीं खोला जा सकता।</string>
+    <string name="home_auth_error_unexpected_credential">अनपेक्षित साइन-इन प्रतिक्रिया मिली। कृपया फिर से कोशिश करें।</string>
+    <string name="home_auth_error_no_account">इस डिवाइस पर कोई Google अकाउंट साइन इन नहीं है। Android सेटिंग्स → पासवर्ड और अकाउंट → Google अकाउंट जोड़ें खोलें और फिर कोशिश करें।</string>
+    <string name="home_auth_error_credential_lookup">Google साइन-इन इस डिवाइस पर कोई अकाउंट नहीं खोज सका। जांचें कि Android सेटिंग्स में Google अकाउंट सक्रिय है, या Firebase में ऐप का Play App Signing SHA-1 सत्यापित करें।</string>
+    <string name="home_auth_error_provider_unavailable">इस डिवाइस पर Google Play Services Credential Manager उपलब्ध नहीं या पुराना है। Google Play Services अपडेट करें और फिर कोशिश करें।</string>
+    <string name="home_auth_error_unsupported">इस डिवाइस पर Google साइन-इन के लिए Google Play Services आवश्यक है।</string>
+    <string name="home_auth_error_generic">Google साइन-इन पूरा नहीं हो सका। कृपया अपना इंटरनेट कनेक्शन जांचें और फिर कोशिश करें।</string>
+</resources>

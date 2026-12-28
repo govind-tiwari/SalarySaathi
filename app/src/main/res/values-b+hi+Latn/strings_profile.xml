@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="profile_call_cd">%1$s ko call karein</string>
+  <string name="profile_whatsapp_cd">%1$s ke saath WhatsApp chat kholein</string>
+  <string name="profile_call_error">Is number ke liye phone app nahi khul saka.</string>
+  <string name="profile_whatsapp_error">WhatsApp nahi khul saka. Number check karein aur dekhein ki WhatsApp installed hai.</string>
+
+  <string name="profile_invite">App par invite karein</string>
+  <string name="profile_biodata">Biodata PDF</string>
+  <string name="profile_biodata_error">Biodata PDF nahi ban saki. Dobara try karein.</string>
+  <string name="profile_biodata_chooser">Biodata PDF share karein</string>
+
+  <string name="profile_attendance_export">%1$s export karein (CSV)</string>
+  <string name="profile_attendance_export_empty">Export karne ke liye is mahine koi attendance nahi hai.</string>
+  <string name="profile_attendance_export_error">Attendance export nahi ho saki. Dobara try karein.</string>
+
+  <string name="profile_personal_title">Personal details</string>
+  <string name="profile_emergency_title">Emergency contact</string>
+  <string name="profile_work_title">Work details</string>
+  <string name="profile_contact_title">Contact details</string>
+
+  <string name="profile_date_of_birth">Date of birth</string>
+  <string name="profile_gender">Gender</string>
+  <string name="profile_marital_status">Marital status</string>
+  <string name="profile_blood_group">Blood group</string>
+  <string name="profile_name">Naam</string>
+  <string name="profile_relation">Rishta</string>
+  <string name="profile_phone">Phone</string>
+  <string name="profile_mobile">Mobile</string>
+  <string name="profile_whatsapp">WhatsApp</string>
+  <string name="profile_staff_id">Staff ID</string>
+  <string name="profile_designation">Designation</string>
+  <string name="profile_department">Department</string>
+  <string name="profile_branch">Branch</string>
+  <string name="profile_joining_date">Joining date</string>
+  <string name="profile_leaving_date">Aakhiri kaam ka din</string>
+  <string name="profile_biodata_title">BIODATA</string>
+  <string name="profile_made_on">%1$s ko banaya gaya</string>
+</resources>

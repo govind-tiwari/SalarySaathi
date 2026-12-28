@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="staff_details_title">व्यक्तिगत विवरण</string>
+  <string name="staff_details_privacy">वैकल्पिक। यह स्टाफ सदस्य और उनके मैनेजर भी ये विवरण और आपातकालीन संपर्क देख सकते हैं।</string>
+  <string name="staff_details_dob">जन्म तिथि</string>
+  <string name="staff_details_dob_clear">जन्म तिथि हटाएं</string>
+  <string name="staff_details_dob_future">जन्म तिथि भविष्य की नहीं हो सकती।</string>
+  <string name="staff_details_gender">लिंग</string>
+  <string name="staff_details_marital_status">वैवाहिक स्थिति</string>
+  <string name="staff_details_blood_group">ब्लड ग्रुप</string>
+  <string name="staff_details_emergency_title">आपातकालीन संपर्क</string>
+  <string name="staff_details_emergency_name">आपातकालीन संपर्क का नाम</string>
+  <string name="staff_details_emergency_relation">रिश्ता</string>
+  <string name="staff_details_emergency_phone">आपातकालीन संपर्क मोबाइल</string>
+  <string name="staff_details_all_branches">सभी ब्रांच</string>
+  <string name="staff_details_no_branch">कोई ब्रांच नहीं</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ads_rewarded_title">Download karne ke liye ad dekhein?</string>
+  <string name="ads_rewarded_message">Free plan: ek chhota ad dekhein, phir aapki report ya salary slip download ho jayegi. Paid plans mein bina ad ke download hota hai.</string>
+  <string name="ads_rewarded_watch">Ad dekhein</string>
+  <string name="ads_rewarded_cancel">Nahi, cancel karein</string>
+  <string name="ads_privacy_options">Ad privacy choices</string>
+  <string name="ads_privacy_options_subtitle">Apni ad consent choices badlein</string>
+</resources>

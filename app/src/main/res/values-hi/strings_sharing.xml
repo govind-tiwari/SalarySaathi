@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Payment details as text -->
+  <string name="share_payment">विवरण शेयर करें</string>
+  <string name="share_payment_chooser">भुगतान विवरण शेयर करें</string>
+  <string name="share_no_app">इस फ़ोन पर इसे शेयर करने के लिए कोई ऐप नहीं है।</string>
+  <string name="share_advance_title">*%1$s* से आपका सैलरी एडवांस:</string>
+  <string name="share_advance_amount">एडवांस राशि: %1$s</string>
+  <string name="share_advance_date">तारीख: %1$s</string>
+  <string name="share_advance_recovered">अब तक वसूली: %1$s</string>
+  <string name="share_advance_remaining">शेष: *%1$s*</string>
+  <string name="share_salary_title">*%2$s* से *%1$s* का आपका वेतन भुगतान हो चुका है।</string>
+  <string name="share_salary_net_pay">नेट भुगतान: *%1$s*</string>
+  <string name="share_salary_method">भुगतान का तरीका: %1$s</string>
+  <string name="share_salary_date">भुगतान की तारीख: %1$s</string>
+
+  <!-- Payslips for many staff -->
+  <string name="share_slips_button">कई पेस्लिप शेयर करें</string>
+  <string name="share_slips_chooser">पेस्लिप PDF शेयर करें</string>
+  <string name="share_slips_title">%1$s की पेस्लिप शेयर करें</string>
+  <string name="share_slips_warning">सभी फ़ाइलें एक ही चैट या ऐप पर जाएंगी। उस व्यक्ति को आपके चुने हुए हर कर्मचारी का वेतन दिखेगा। हर व्यक्ति को केवल उसकी पेस्लिप भेजने के लिए उसके कार्ड पर WhatsApp बटन का उपयोग करें।</string>
+  <string name="share_slips_drafts_hidden">इस सूची में ड्राफ्ट वेतन शामिल नहीं हैं।</string>
+  <string name="share_slips_selected">%2$d में से %1$d चुने गए</string>
+  <string name="share_slips_select_all">सभी चुनें</string>
+  <string name="share_slips_clear">हटाएं</string>
+  <string name="share_slips_progress">%2$d में से %1$d पेस्लिप बन रही है…</string>
+  <string name="share_slips_failed">इनके लिए पेस्लिप नहीं बन सकी: %1$s।</string>
+  <plurals name="share_slips_confirm">
+    <item quantity="one">%1$d पेस्लिप शेयर करें</item>
+    <item quantity="other">%1$d पेस्लिप शेयर करें</item>
+  </plurals>
+  <plurals name="share_slips_confirm_rest">
+    <item quantity="one">बाकी %1$d पेस्लिप शेयर करें</item>
+    <item quantity="other">बाकी %1$d पेस्लिप शेयर करें</item>
+  </plurals>
+</resources>

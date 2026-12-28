@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Role bar above every tab and Settings -->
+    <string name="role_dashboard_owner">मालिक डैशबोर्ड</string>
+    <string name="role_dashboard_manager">मैनेजर डैशबोर्ड</string>
+    <string name="role_dashboard_staff">स्टाफ डैशबोर्ड</string>
+    <!-- %1$s is one of the dashboard names above, %2$s is the company -->
+    <string name="role_bar_cd">आप %2$s का %1$s उपयोग कर रहे हैं</string>
+
+    <!-- A manager sees their own work and the team's work, so the titles say which one it is -->
+    <string name="role_my_attendance_today">आज की मेरी हाज़िरी</string>
+    <string name="role_my_attendance_calendar">मेरा हाज़िरी कैलेंडर</string>
+    <string name="role_my_recent_checkins">मेरे हाल के चेक-इन</string>
+    <string name="role_team_approvals">टीम की स्वीकृतियाँ</string>
+</resources>

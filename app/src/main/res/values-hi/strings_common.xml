@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Onboarding tour steps (OnboardingTourDialog) -->
+  <string name="common_tour_theme_tip">थीम बदलने के लिए ऊपर दाईं ओर प्रोफ़ाइल बटन पर टैप करें। फिर सेटिंग्स में थीम और सहायता खोलें।</string>
+
+  <string name="common_tour_owner_add_staff_title">1. अपना स्टाफ़ जोड़ें</string>
+  <string name="common_tour_owner_add_staff_body">स्टाफ़ टैब खोलें। हर व्यक्ति का नाम और सैलरी जोड़ें। अपना इनवाइट कोड शेयर करें ताकि वे जुड़ सकें।</string>
+  <string name="common_tour_owner_add_staff_tip">आप कभी भी स्टाफ़ जोड़ सकते हैं।</string>
+  <string name="common_tour_owner_setup_title">1. अपनी कंपनी सेटअप करें</string>
+  <string name="common_tour_owner_setup_body">मालिक के रूप में अपनी कंपनी रजिस्टर करें। या किसी कंपनी से जुड़ने के लिए इनवाइट कोड डालें।</string>
+  <string name="common_tour_owner_setup_tip">इसके बाद स्टाफ़ टैब से अपना स्टाफ़ जोड़ें।</string>
+  <string name="common_tour_owner_attendance_title">2. रोज़ हाज़िरी लगाएं</string>
+  <string name="common_tour_owner_attendance_body">हाज़िरी टैब खोलें। तारीख़ चुनें। हर व्यक्ति को उपस्थित, आधा दिन या अनुपस्थित मार्क करें।</string>
+  <string name="common_tour_owner_attendance_tip">आप एक साथ कई दिनों की हाज़िरी भी लगा सकते हैं।</string>
+  <string name="common_tour_owner_payroll_title">3. महीने के अंत में पेरोल चलाएं</string>
+  <string name="common_tour_owner_payroll_body">पेरोल टैब खोलें। हाज़िरी, एडवांस और ख़र्चों के आधार पर सैलरी बनाएं। फिर हर पेस्लिप PDF के रूप में शेयर करें।</string>
+
+  <string name="common_tour_check_in_title">1. रोज़ चेक-इन करें</string>
+  <string name="common_tour_check_in_body">आज टैब खोलें। अपनी हाज़िरी लगाने के लिए सेल्फ़ी लें और लोकेशन शेयर करें।</string>
+  <string name="common_tour_check_in_tip">यह दिन में एक बार करें।</string>
+  <string name="common_tour_requests_title">2. अनुरोध भेजें</string>
+  <string name="common_tour_manager_requests_body">अनुरोध टैब खोलें। एडवांस मांगें या ख़र्च जोड़ें। आपके एडवांस को मालिक देखते हैं। ख़र्च को पहले दूसरा मैनेजर और फिर मालिक देखते हैं।</string>
+  <string name="common_tour_manager_requests_tip">अपनी टीम के चेक-इन और ख़र्चों की समीक्षा के लिए मंज़ूरी टैब खोलें।</string>
+  <string name="common_tour_staff_requests_body">अनुरोध टैब खोलें। सैलरी एडवांस मांगें या ख़र्च का बिल जोड़ें। आपके नियोक्ता इसकी समीक्षा करेंगे।</string>
+  <string name="common_tour_staff_requests_tip">अनुरोध टैब में हर अनुरोध का स्टेटस भी दिखता है।</string>
+  <string name="common_tour_payslips_title">3. पेस्लिप देखें</string>
+  <string name="common_tour_payslips_body">अपनी हाज़िरी और मासिक पेस्लिप देखने के लिए इतिहास टैब खोलें।</string>
+
+  <!-- Enum labels -->
+  <string name="common_enum_role_owner">मालिक</string>
+  <string name="common_enum_role_manager">मैनेजर</string>
+  <string name="common_enum_role_staff">स्टाफ़</string>
+  <string name="common_enum_plan_free">फ्री</string>
+  <string name="common_enum_plan_starter">स्टार्टर</string>
+  <string name="common_enum_plan_business">बिज़नेस</string>
+  <string name="common_enum_plan_enterprise">एंटरप्राइज़</string>
+  <string name="common_enum_attendance_present">उपस्थित</string>
+  <string name="common_enum_attendance_absent">अनुपस्थित</string>
+  <string name="common_enum_attendance_half_day">आधा दिन</string>
+  <string name="common_enum_attendance_paid_leave">सवेतन छुट्टी</string>
+  <string name="common_enum_attendance_unpaid_leave">बिना वेतन छुट्टी</string>
+  <string name="common_enum_attendance_weekly_off">साप्ताहिक छुट्टी</string>
+  <string name="common_enum_attendance_holiday">अवकाश</string>
+  <string name="common_enum_approval_pending">मंज़ूरी बाकी</string>
+  <string name="common_enum_approval_approved">मंज़ूर</string>
+  <string name="common_enum_approval_rejected">अस्वीकृत</string>
+  <string name="common_enum_recovery_full_next">अगले पेरोल में पूरा</string>
+  <string name="common_enum_recovery_fixed">तय मासिक किस्त</string>
+  <string name="common_enum_recovery_manual">मैनुअल भुगतान</string>
+  <string name="common_enum_advance_tx_disbursed">एडवांस दिया गया</string>
+  <string name="common_enum_advance_tx_payroll_recovery">पेरोल कटौती</string>
+  <string name="common_enum_advance_tx_manual_repayment">मैनुअल भुगतान</string>
+  <string name="common_enum_advance_tx_carry_forward">आगे बढ़ाया गया</string>
+  <string name="common_enum_category_miscellaneous">विविध</string>
+  <string name="common_enum_category_travel">यात्रा</string>
+  <string name="common_enum_category_materials">सामान</string>
+  <string name="common_enum_category_food">खाना और चाय</string>
+  <string name="common_enum_category_fuel">ईंधन</string>
+  <string name="common_enum_category_tools">औज़ार और हार्डवेयर</string>
+  <string name="common_enum_category_other">अन्य</string>
+  <string name="common_enum_settlement_reimburse">सैलरी में वापस दें</string>
+  <string name="common_enum_settlement_deduct">सैलरी से काटें</string>
+  <string name="common_enum_field_salary_rate">बेस सैलरी (मासिक वेतन या दिहाड़ी)</string>
+  <string name="common_enum_field_payable_days">देय दिन</string>
+  <string name="common_enum_field_incentive">इंसेंटिव</string>
+  <string name="common_enum_field_bonus">बोनस</string>
+  <string name="common_enum_field_expenses">ख़र्च की प्रतिपूर्ति</string>
+  <string name="common_enum_field_other_additions">अतिरिक्त कमाई</string>
+  <string name="common_enum_field_advance_recovery">एडवांस कटौती</string>
+  <string name="common_enum_field_loan_recovery">लोन कटौती</string>
+  <string name="common_enum_field_other_deductions">अन्य कटौतियाँ</string>
+  <string name="common_enum_payment_pending">लंबित</string>
+  <string name="common_enum_payment_approved">मंज़ूर</string>
+  <string name="common_enum_payment_paid">भुगतान हो गया</string>
+  <string name="common_enum_payment_reversed">वापस किया गया</string>
+  <string name="common_enum_whatsapp_not_sent">नहीं भेजा गया</string>
+  <string name="common_enum_whatsapp_queued">WhatsApp में खुला</string>
+  <string name="common_enum_whatsapp_sent">भेजा गया</string>
+  <string name="common_enum_whatsapp_delivered">पहुँच गया</string>
+  <string name="common_enum_whatsapp_failed">विफल</string>
+
+  <!-- Appearance labels -->
+  <string name="common_appearance_theme_field_ink">फ़ील्ड इंक</string>
+  <string name="common_appearance_theme_field_ink_subtitle">ऐप डिफ़ॉल्ट, हल्का और पढ़ने में आसान</string>
+  <string name="common_appearance_theme_system_auto">सिस्टम ऑटो</string>
+  <string name="common_appearance_theme_system_auto_subtitle">आपके फ़ोन की लाइट या डार्क सेटिंग के अनुसार</string>
+  <string name="common_appearance_theme_quiet_paper">क्वाइट पेपर</string>
+  <string name="common_appearance_theme_quiet_paper_subtitle">साफ़ और हल्का</string>
+  <string name="common_appearance_theme_midnight_graphite">मिडनाइट ग्रेफ़ाइट</string>
+  <string name="common_appearance_theme_midnight_graphite_subtitle">शांत और डार्क</string>
+  <string name="common_appearance_theme_warm_sand">वॉर्म सैंड</string>
+  <string name="common_appearance_theme_warm_sand_subtitle">सॉफ़्ट पेपर और टेराकोटा</string>
+  <string name="common_appearance_theme_forest_ledger">फ़ॉरेस्ट लेजर</string>
+  <string name="common_appearance_theme_forest_ledger_subtitle">ताज़ा हरा और सेज</string>
+  <string name="common_appearance_theme_ocean_slate">ओशन स्लेट</string>
+  <string name="common_appearance_theme_ocean_slate_subtitle">गहरा नेवी ब्लू, डार्क</string>
+  <string name="common_appearance_theme_high_contrast">हाई कॉन्ट्रास्ट</string>
+  <string name="common_appearance_theme_high_contrast_subtitle">बहुत साफ़ कॉन्ट्रास्ट, पढ़ने में आसान</string>
+  <string name="common_appearance_font_jakarta">Plus Jakarta और Inter</string>
+  <string name="common_appearance_font_jakarta_style">डिफ़ॉल्ट</string>
+  <string name="common_appearance_font_roboto">Roboto</string>
+  <string name="common_appearance_font_roboto_style">साफ़ और सरल</string>
+  <string name="common_appearance_font_merriweather">Merriweather</string>
+  <string name="common_appearance_font_merriweather_style">किताब जैसा</string>
+  <string name="common_appearance_font_nunito">Nunito</string>
+  <string name="common_appearance_font_nunito_style">सॉफ़्ट और गोल</string>
+  <string name="common_appearance_font_mono">JetBrains Mono</string>
+  <string name="common_appearance_font_mono_style">बराबर चौड़ाई के अक्षर, नंबरों के लिए बढ़िया</string>
+  <string name="common_appearance_text_size_small">छोटा</string>
+  <string name="common_appearance_text_size_default">डिफ़ॉल्ट</string>
+  <string name="common_appearance_text_size_large">बड़ा</string>
+  <string name="common_appearance_text_size_extra_large">बहुत बड़ा</string>
+</resources>

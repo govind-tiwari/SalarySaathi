@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Payslip PDF (PayslipPdfGenerator) -->
+  <string name="payslip_title">वेतन पेस्लिप</string>
+  <string name="payslip_status">स्थिति: %1$s</string>
+
+  <string name="payslip_employee_details">कर्मचारी विवरण</string>
+  <string name="payslip_name">नाम: %1$s</string>
+  <string name="payslip_staff_id">स्टाफ आईडी: %1$s</string>
+  <string name="payslip_role">भूमिका: %1$s (%2$s)</string>
+  <string name="payslip_role_default">स्टाफ</string>
+  <string name="payslip_department_default">सामान्य</string>
+  <string name="payslip_pay_type">वेतन प्रकार: %1$s</string>
+  <string name="payslip_pay_type_daily">दिहाड़ी</string>
+  <string name="payslip_pay_type_monthly">मासिक वेतन</string>
+  <string name="payslip_joining_date">जॉइनिंग तारीख: %1$s</string>
+  <string name="payslip_upi">UPI: %1$s</string>
+  <string name="payslip_bank_account">बैंक खाता: ****%1$s</string>
+  <string name="payslip_whatsapp">WhatsApp: %1$s</string>
+
+  <string name="payslip_attendance_summary">हाज़िरी सारांश</string>
+  <string name="payslip_attendance_line">"देय दिन: %1$s  |  उपस्थित: %2$s  |  आधे दिन: %3$d  |  अनुपस्थित: %4$d  |  ओवरटाइम: %5$s"</string>
+  <plurals name="payslip_hours">
+    <item quantity="one">%1$s घंटा</item>
+    <item quantity="other">%1$s घंटे</item>
+  </plurals>
+
+  <string name="payslip_earnings">कमाई</string>
+  <string name="payslip_deductions">कटौतियाँ</string>
+  <string name="payslip_base_salary">मूल वेतन या दिहाड़ी</string>
+  <string name="payslip_overtime">ओवरटाइम (%1$s)</string>
+  <string name="payslip_bonuses">बोनस</string>
+  <string name="payslip_incentives">इंसेंटिव</string>
+  <string name="payslip_other_additions">अन्य जुड़ाव</string>
+  <string name="payslip_advance_cut">एडवांस कटौती</string>
+  <string name="payslip_loan_repayment">लोन भुगतान</string>
+  <string name="payslip_epf_contribution">EPF योगदान</string>
+  <string name="payslip_other_deductions">अन्य कटौतियाँ</string>
+  <string name="payslip_expense_deductions">खर्च कटौतियाँ</string>
+  <string name="payslip_gross_earnings">कुल कमाई</string>
+  <string name="payslip_total_deductions">कुल कटौती</string>
+
+  <string name="payslip_bills_repaid">बिल भुगतान (वेतन नहीं): %1$s</string>
+  <string name="payslip_earlier_adjustment">पिछला समायोजन (%1$s): %2$s</string>
+  <string name="payslip_ledger_settlement">कंपनी लेजर समायोजन: %1$s</string>
+  <string name="payslip_adjustment_default">समायोजन</string>
+
+  <string name="payslip_net_pay">नेट भुगतान</string>
+  <string name="payslip_paid_by">%2$s को %1$s द्वारा भुगतान</string>
+  <string name="payslip_method_default">बैंक या UPI</string>
+  <string name="payslip_made_on">SalarySaathi से %1$s को बनाया गया</string>
+
+  <string name="payslip_advance_title">एडवांस कटौती और शेष</string>
+  <string name="payslip_on_date">" (%1$s को)"</string>
+  <string name="payslip_expected_balance">अनुमानित शेष</string>
+  <string name="payslip_balance_left">बाकी शेष</string>
+  <string name="payslip_advance_line">"काटा गया: %1$s%2$s   |   %3$s: %4$s"</string>
+  <string name="payslip_advance_detail">• %1$s: काटा गया %2$s → बाकी शेष %3$s</string>
+
+  <string name="payslip_how_calculated">यह गणना कैसे हुई</string>
+  <!-- One part of the net pay sum, for example "+ Bills repaid ₹500" -->
+  <string name="payslip_calc_plus">"+ %1$s %2$s"</string>
+  <string name="payslip_calc_minus">"− %1$s %2$s"</string>
+  <string name="payslip_calc_total">"= %1$s"</string>
+  <string name="payslip_calc_bills">बिल भुगतान</string>
+  <string name="payslip_calc_correction">पिछले महीने से सुधार</string>
+  <string name="payslip_calc_carry_forward">कुल राशि शून्य से कम है, इसलिए नेट भुगतान ₹0 है। %1$s अगले महीने में जोड़ा जाएगा।</string>
+  <string name="payslip_generated_with">SalarySaathi से बनाया गया</string>
+  <!-- Branding header line and branding errors (DocumentBranding) -->
+  <string name="payslip_branding_phone">फ़ोन: %1$s</string>
+  <string name="payslip_branding_gstin">GSTIN: %1$s</string>
+  <string name="payslip_logo_type_error">लोगो PNG या JPEG इमेज होना चाहिए।</string>
+  <string name="payslip_logo_size_error">लोगो बहुत बड़ा है (%1$d KB)। अधिकतम सीमा %2$d KB है।</string>
+  <string name="payslip_header_too_long">हेडर में अधिकतम %1$d अक्षर हो सकते हैं।</string>
+  <string name="payslip_footer_too_long">फ़ुटर में अधिकतम %1$d अक्षर हो सकते हैं।</string>
+  <!-- Overtime part of the gross earnings sum, for example "+ Overtime 2 hours × ₹108.17 an hour = ₹216.34" -->
+  <string name="payslip_calc_overtime">"+ ओवरटाइम %3$s (%1$s × %2$s प्रति घंटा)"</string>
+</resources>

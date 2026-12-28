@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="messages_generic_error">Kuch galat ho gaya. Dobara try karein.</string>
+    <string name="messages_slow_save">Save ho raha hai: connection slow ya offline hai. App khula rakhein. Poora hone par message dikhega.</string>
+    <string name="messages_select_company_first">Pehle koi company select karein.</string>
+
+    <!-- Razorpay results -->
+    <string name="messages_payment_not_confirmed">Hum yeh payment confirm nahi kar sake. Ise \'verification pending\' ke roop mein save kiya gaya hai. Dobara pay karne se pehle apne Razorpay dashboard mein check karein.</string>
+    <string name="messages_salary_paid_razorpay">Razorpay se %2$s ko %1$s pay kiya (%3$s)</string>
+    <string name="messages_payment_received_salary_changed">Aapka Razorpay payment mil gaya, par beech mein salary badal gayi. Ise \'verification pending\' ke roop mein save kiya gaya hai. Is staff member ko dobara pay na karein; payment ledger check karein.</string>
+    <string name="messages_payment_received_apply_later">Aapka Razorpay payment mil gaya, par connection toot gaya. Online aane par app is salary ko paid mark kar dega. Dobara pay na karein.</string>
+    <string name="messages_payout_already_received">Is salary ke liye Razorpay payment pehle hi mil chuka hai. Apne Razorpay dashboard mein check karein. Agar aapne refund kiya hai, toh kisi aur method se pay karein.</string>
+    <string name="messages_payment_not_completed">Payment poora nahi hua: %1$s</string>
+    <string name="messages_razorpay_switched">Razorpay gateway %1$s par switch kiya gaya</string>
+    <string name="messages_plan_pick_paid">Razorpay se pay karne ke liye Starter ya Business plan select karein.</string>
+    <string name="messages_plan_test_not_set_up">Test payments ke liye online payment abhi set up nahi hai. Apne admin se Razorpay set up karne ko kahein.</string>
+    <string name="messages_plan_live_not_set_up">Real payments ke liye online payment abhi set up nahi hai. Test payments par switch karein ya admin se Razorpay set up karne ko kahein.</string>
+    <string name="messages_plan_cannot_verify">Aap abhi plan nahi kharid sakte, kyunki payment checks set up nahi hain. Admin se Razorpay set up karne ko kahein.</string>
+    <string name="messages_plan_payment_refused">Hum is payment ko confirm nahi kar sake, isliye koi plan start nahi hua. Dobara pay na karein. Payment ID %1$s ke saath support se contact karein.</string>
+    <string name="messages_staff_still_loading">Aapki staff list abhi load ho rahi hai. Thoda rukhein, phir dobara try karein.</string>
+    <string name="messages_plan_still_checking">Hum abhi is payment ko check kar rahe hain. Dobara pay na karein. Baad mein try karein.</string>
+    <string name="messages_payout_minimum">Minimum Razorpay transaction amount ₹1.00 hai.</string>
+    <string name="messages_payout_test_not_set_up">Test payments ke liye online payment abhi set up nahi hai. Aap UPI, bank ya cash se salary ko paid mark kar sakte hain.</string>
+    <string name="messages_payout_live_not_set_up">Real payments ke liye online payment abhi set up nahi hai. Test payments par switch karein ya payout manually record karein.</string>
+
+    <!-- Company, join requests and branches -->
+    <string name="messages_company_registered">Company successfully register ho gayi</string>
+    <string name="messages_company_saved">Company settings save ho gayin</string>
+    <string name="messages_join_code_not_found">Invite code %1$s wali koi company nahi mili. Company owner se code check karein aur dobara try karein.</string>
+    <string name="messages_join_request_sent">%1$s ke owner ko join request bheji gayi</string>
+    <string name="messages_join_request_approved">%1$s ko %2$s ke roop mein add kiya gaya</string>
+    <string name="messages_join_request_cancelled">%1$s join karne ki request cancel hui</string>
+    <string name="messages_join_request_declined">%1$s ki join request decline hui</string>
+    <string name="messages_branch_added">Branch %1$s add ho gayi</string>
+    <string name="messages_branding_saved">Document branding save ho gayi</string>
+
+    <!-- Staff -->
+    <string name="messages_employee_added">%1$s team mein add ho gaye</string>
+    <string name="messages_employee_updated">%1$s update ho gaye</string>
+    <string name="messages_employee_archived">%1$s ko active staff se hataya gaya (financial history surakshit hai)</string>
+    <string name="messages_employee_deleted">%1$s aur sabhi records permanently delete ho gaye</string>
+    <string name="messages_staff_missing">Yeh staff member ab maujood nahi hai.</string>
+
+    <!-- Attendance -->
+    <string name="messages_attendance_updated">%1$s ki attendance update ho gayi</string>
+    <string name="messages_attendance_sent">Attendance approval ke liye bheji gayi</string>
+    <string name="messages_attendance_approved">%1$s ki attendance approve ho gayi</string>
+    <string name="messages_attendance_rejected">Attendance reject ho gayi</string>
+    <string name="messages_no_active_employees">Mark karne ke liye koi active staff nahi hai.</string>
+    <string name="messages_attendance">Attendance</string>
+    <string name="messages_counts_for">%1$s: %2$s</string>
+    <string name="messages_count_added">%1$d add hue</string>
+    <string name="messages_count_updated">%1$d update hue</string>
+    <string name="messages_count_skipped">%1$d skip hue</string>
+    <plurals name="messages_count_skipped_locked">
+        <item quantity="one">%d lock hone ke kaaran skip hua</item>
+        <item quantity="other">%d lock hone ke kaaran skip hue</item>
+    </plurals>
+    <plurals name="messages_staff_count">
+        <item quantity="one">%d staff member</item>
+        <item quantity="other">%d staff members</item>
+    </plurals>
+
+    <!-- Advances and expenses -->
+    <string name="messages_advance_recorded">%1$s ke liye advance record hua</string>
+    <string name="messages_advance_requested">Advance request owner ko bhej di gayi hai. Approval ke baad yeh agle mahine ki salary ke saath pay hoga.</string>
+    <string name="messages_advance_rejected">Advance request reject ho gayi</string>
+    <string name="messages_advance_approved_this_month">Advance approve hua (deduction is mahine shuru ho sakta hai)</string>
+    <string name="messages_advance_approved_next_month">Advance approve hua (recovery agle mahine shuru hogi)</string>
+    <string name="messages_repayment_recorded">%1$s ke liye repayment record hua</string>
+    <string name="messages_expense_saved">Expense save ho gaya</string>
+    <string name="messages_expense_sent">Expense approval ke liye bheja gaya. Yeh %1$s ke payroll mein settle hoga.</string>
+    <string name="messages_expense_forwarded">Final approval ke liye owner ko bheja gaya</string>
+    <string name="messages_expense_rejected_by_manager">Manager ne expense reject kiya</string>
+    <string name="messages_expense_approved">Expense approve hua. Yeh %1$s ke payroll mein settle hoga.</string>
+    <string name="messages_expense_rejected">Expense reject ho gaya</string>
+
+    <!-- Payroll -->
+    <string name="messages_payroll_needs_staff">Payroll banane se pehle kam se kam ek active staff member add karein.</string>
+    <plurals name="messages_payroll_draft_calculated">
+        <item quantity="one">%d staff member ka draft payroll ban gaya</item>
+        <item quantity="other">%d staff members ka draft payroll ban gaya</item>
+    </plurals>
+    <string name="messages_payroll_adjustment_saved">%1$s ka payroll adjustment save ho gaya</string>
+    <string name="messages_check_salary_values">Salary values check karein.</string>
+    <string name="messages_leaving_date_missing">%1$s inactive hai aur last working day set nahi hai. Pehle staff form mein last working day set karein, phir salary slip banayein.</string>
+    <string name="messages_slip_saved_automatic">%1$s ki automatic salary slip save ho gayi</string>
+    <string name="messages_slip_saved_custom">%1$s ki custom salary slip save ho gayi</string>
+    <string name="messages_no_drafts">Approve karne ke liye koi draft salary nahi hai.</string>
+    <plurals name="messages_salaries_approved">
+        <item quantity="one">%d salary approve hui (abhi unpaid)</item>
+        <item quantity="other">%d salaries approve huin (abhi unpaid)</item>
+    </plurals>
+    <string name="messages_salary_approved">%1$s ki salary approve ho gayi</string>
+    <string name="messages_salary_reopened">%1$s ki salary reopen ho gayi</string>
+    <string name="messages_correction_saved">Correction save ho gaya; yeh %1$s ke agle payroll mein apply hoga</string>
+    <string name="messages_payment_recorded">%1$s ka payment record hua</string>
+    <string name="messages_payslip_saved">%1$s ki payslip save ho gayi</string>
+    <string name="messages_payslip_saved_status">%1$s ki payslip save ho gayi (%2$s)</string>
+    <string name="messages_payslip_resent">%1$s ko payslip resend ki gayi</string>
+
+    <!-- WhatsApp status words -->
+    <string name="messages_whatsapp_status_not_sent">bheja nahi</string>
+    <string name="messages_whatsapp_status_queued">WhatsApp mein khula</string>
+    <string name="messages_whatsapp_status_sent">sent</string>
+    <string name="messages_whatsapp_status_delivered">delivered</string>
+    <string name="messages_whatsapp_status_failed">failed</string>
+
+    <!-- Payslip message sent to staff through WhatsApp -->
+    <string name="messages_whatsapp_greeting">Namaste %1$s,</string>
+    <string name="messages_whatsapp_payslip_ready">*%2$s* se aapki *%1$s* ki salary payslip ready hai.</string>
+    <string name="messages_whatsapp_payable_days">• Payable days: %1$s</string>
+    <string name="messages_whatsapp_gross_earnings">• Gross earnings: %1$s</string>
+    <string name="messages_whatsapp_reimbursements">• Reimbursements: +%1$s</string>
+    <string name="messages_whatsapp_deductions">• Deductions aur advance cuts: −%1$s</string>
+    <string name="messages_whatsapp_net_pay">*Net pay: %1$s* (%2$s)</string>
+    <string name="messages_whatsapp_pdf_attached">Aapki PDF payslip attached hai.</string>
+    <string name="messages_whatsapp_chooser_send">Payslip PDF bhejein</string>
+    <string name="messages_whatsapp_chooser_share">Payslip PDF share karein</string>
+
+    <!-- Owner actions on saved records -->
+    <string name="messages_branch_updated">Branch %1$s update ho gayi</string>
+    <string name="messages_branch_deleted">Branch %1$s delete ho gayi</string>
+    <string name="messages_access_removed">%1$s ab app mein is business ko nahi khol sakte</string>
+    <string name="messages_role_changed">%1$s ko ab %2$s role mila hai</string>
+    <string name="messages_attendance_cleared">%1$s ki attendance clear ho gayi</string>
+    <string name="messages_advance_cancelled">%1$s ka advance cancel ho gaya</string>
+    <string name="messages_expense_deleted">%1$s ka expense delete ho gaya</string>
+    <string name="messages_draft_deleted">%1$s ki draft salary delete ho gayi</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Language Selector -->
+    <string name="settings_language_section">Language</string>
+    <string name="settings_language_title">App language</string>
+    <string name="settings_language_subtitle">Changes apply immediately across the app</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_hindi">हिन्दी</string>
+    <string name="settings_language_hinglish">Hinglish</string>
+
+    <!-- Settings Contact Support Entry -->
+    <string name="settings_contact_support_title">Contact Support</string>
+    <string name="settings_contact_support_subtitle">WhatsApp or call us for help &amp; feedback</string>
+
+    <!-- Contact Support Sheet -->
+    <string name="support_title">Contact Support</string>
+    <string name="support_subtitle">Choose a topic and reach us on WhatsApp or by phone.</string>
+    <string name="support_close">Close</string>
+    <string name="support_category_heading">How can we help?</string>
+
+    <string name="support_cat_customisation_title">Feature customisation</string>
+    <string name="support_cat_customisation_desc">Request a change to how an existing feature works for your team.</string>
+    <string name="support_cat_suggestion_title">New feature suggestion</string>
+    <string name="support_cat_suggestion_desc">Share an idea for a new capability you would like to see.</string>
+    <string name="support_cat_technical_title">Technical issue</string>
+    <string name="support_cat_technical_desc">Report an error, crash, or something not working as expected.</string>
+    <string name="support_cat_general_title">General query</string>
+    <string name="support_cat_general_desc">Ask about plans, setup, payroll, attendance, or usage.</string>
+    <string name="support_cat_other_title">Other assistance</string>
+    <string name="support_cat_other_desc">Anything else you would like to discuss with our team.</string>
+
+    <!-- Feature Customisation Structured Form -->
+    <string name="support_custom_heading">Customisation details</string>
+    <string name="support_custom_feature_label">Which feature to customise</string>
+    <string name="support_custom_feature_placeholder">e.g. Monthly payroll summary</string>
+    <string name="support_custom_current_label">What currently happens</string>
+    <string name="support_custom_current_placeholder">Describe the current behaviour</string>
+    <string name="support_custom_expected_label">Expected behaviour</string>
+    <string name="support_custom_expected_placeholder">Describe how you would like it to work</string>
+    <string name="support_custom_reason_label">Why you need this change</string>
+    <string name="support_custom_reason_placeholder">How will this help your business?</string>
+    <string name="support_custom_notes_label">Extra description (optional)</string>
+    <string name="support_custom_notes_placeholder">Any examples or extra context</string>
+
+    <!-- General Message -->
+    <string name="support_message_heading">Your message (optional)</string>
+    <string name="support_message_placeholder">Write a short message to include in WhatsApp</string>
+
+    <!-- Actions & Disclaimers -->
+    <string name="support_whatsapp_button">Open WhatsApp (%1$s)</string>
+    <string name="support_call_button">Call Support (%1$s)</string>
+    <string name="support_whatsapp_disclaimer">Tapping Open WhatsApp opens WhatsApp with a prefilled message so you can review and send it yourself. Requests are not submitted automatically.</string>
+    <string name="support_whatsapp_unavailable">Could not open WhatsApp or a browser on this device. You can message us manually at %1$s or call support.</string>
+    <string name="support_call_unavailable">Could not open the phone dialer on this device. Please dial %1$s manually.</string>
+</resources>

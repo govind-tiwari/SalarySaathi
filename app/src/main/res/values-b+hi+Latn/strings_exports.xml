@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="exports_title">Excel ke liye export karein</string>
+  <string name="exports_privacy_note">In files mein salary aur staff details hoti hain. Inhe sirf bharosemand logon ke saath share karein.</string>
+  <string name="exports_salary_sheet">Salary sheet, %1$s</string>
+  <string name="exports_salary_sheet_empty">%1$s ke liye abhi koi salary nahi hai. Pehle payroll banayein.</string>
+  <string name="exports_attendance">Attendance, %1$s</string>
+  <string name="exports_attendance_empty">%1$s ke liye koi attendance mark nahi hui hai.</string>
+  <string name="exports_staff_list">Staff list</string>
+  <string name="exports_staff_list_empty">Abhi koi staff add nahi kiya gaya hai.</string>
+  <string name="exports_advances">Sabhi advance export karein</string>
+  <string name="exports_advances_empty">Export karne ke liye abhi koi advance nahi hai.</string>
+  <string name="exports_chooser">File share karein</string>
+  <string name="exports_failed">File ban nahi saki. Phone mein free space check karein aur dobara try karein.</string>
+</resources>

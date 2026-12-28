@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared buttons -->
+  <string name="people_cancel">रद्द करें</string>
+  <string name="people_save">सेव करें</string>
+  <string name="people_saving">सेव हो रहा है...</string>
+
+  <!-- Staff list (EmployeesScreen) -->
+  <string name="people_add_employee_cd">स्टाफ जोड़ें</string>
+  <string name="people_staff_title">स्टाफ</string>
+  <string name="people_staff_subtitle">%1$d सक्रिय • %2$d कुल</string>
+  <string name="people_clear_search_cd">खोज हटाएं</string>
+  <string name="people_search_placeholder">नाम या आईडी से स्टाफ खोजें</string>
+  <string name="people_filter_all">सभी</string>
+  <string name="people_filter_daily">दैनिक</string>
+  <string name="people_filter_monthly">मासिक</string>
+  <string name="people_status_active">सक्रिय</string>
+  <string name="people_status_inactive">निष्क्रिय</string>
+  <string name="people_empty_title">अभी तक कोई स्टाफ नहीं जोड़ा गया</string>
+  <string name="people_empty_subtitle">हाज़िरी और वेतन ट्रैक करने के लिए अपने दिहाड़ी या मासिक स्टाफ जोड़ें।</string>
+  <string name="people_no_match_title">कोई मिलता-जुलता स्टाफ नहीं</string>
+  <string name="people_no_match_subtitle">खोज साफ़ करके या फ़िल्टर बदलकर देखें।</string>
+  <string name="people_add_first_staff">पहला स्टाफ जोड़ें</string>
+  <string name="people_rate_per_day">%1$s प्रति दिन</string>
+  <string name="people_rate_per_month">%1$s प्रति माह</string>
+  <string name="people_advance_short">एडवांस %1$s</string>
+  <string name="people_edit_employee_cd">%1$s को एडिट करें</string>
+
+  <!-- Staff form (EmployeeFormSheet) -->
+  <string name="people_discard_new_title">यह नया स्टाफ सदस्य हटा दें?</string>
+  <string name="people_discard_edit_title">आपके बदलाव हटा दें?</string>
+  <string name="people_discard_message">आपके द्वारा लिखा गया विवरण सेव नहीं हुआ है।</string>
+  <string name="people_discard_confirm">हटाएं</string>
+  <string name="people_keep_editing">एडिट जारी रखें</string>
+  <string name="people_branch_required">इस स्टाफ सदस्य के लिए एक ब्रांच चुनें।</string>
+  <string name="people_form_title_add">स्टाफ जोड़ें</string>
+  <string name="people_form_title_edit">स्टाफ एडिट करें</string>
+  <string name="people_form_intro">शुरू करने के लिए नाम, फ़ोन और वेतन लिखें। बाकी विवरण वैकल्पिक हैं।</string>
+  <string name="people_full_name_label">पूरा नाम *</string>
+  <string name="people_full_name_placeholder">जैसे, राजू कुमार</string>
+  <string name="people_mobile_label">मोबाइल या WhatsApp नंबर *</string>
+  <string name="people_mobile_placeholder">+91 9876543210</string>
+  <string name="people_pay_type_label">वेतन प्रकार *</string>
+  <string name="people_daily_wage">दिहाड़ी</string>
+  <string name="people_monthly_salary">मासिक वेतन</string>
+  <plurals name="people_rate_hint_month">
+    <item quantity="one">≈ %2$s प्रति माह (%1$d कार्य दिवस)</item>
+    <item quantity="other">≈ %2$s प्रति माह (%1$d कार्य दिवस)</item>
+  </plurals>
+  <plurals name="people_rate_hint_day">
+    <item quantity="one">≈ %2$s प्रति दिन (%1$d कार्य दिवस)</item>
+    <item quantity="other">≈ %2$s प्रति दिन (%1$d कार्य दिवस)</item>
+  </plurals>
+  <string name="people_daily_wage_label">दिहाड़ी (₹) *</string>
+  <string name="people_monthly_salary_label">मासिक वेतन (₹) *</string>
+  <string name="people_pay_amount_label">वेतन राशि (₹) *</string>
+  <string name="people_more_details">और विवरण (पद, तारीखें, ओवरटाइम, EPF, बैंक, UPI)</string>
+  <string name="people_staff_id_label">स्टाफ आईडी</string>
+  <string name="people_ot_rate_label">ओवरटाइम दर (₹ प्रति घंटा)</string>
+  <string name="people_other_whatsapp_label">अन्य WhatsApp नंबर (वैकल्पिक)</string>
+  <string name="people_other_whatsapp_placeholder">डिफ़ॉल्ट रूप से मोबाइल नंबर उपयोग होगा</string>
+  <string name="people_department_label">विभाग</string>
+  <string name="people_designation_label">पद</string>
+  <string name="people_branch_label_required">ब्रांच या साइट *</string>
+  <string name="people_branch_label">ब्रांच या साइट</string>
+  <string name="people_joining_date_label">जॉइनिंग तारीख</string>
+  <string name="people_salary_starts_label">वेतन शुरू होने की तारीख</string>
+  <string name="people_leaving_date_label">आखिरी काम का दिन</string>
+  <string name="people_leaving_date_helper">मासिक वेतन इस दिन तक दिया जाएगा। अगर ड्राफ्ट वेतन तैयार है, तो पेरोल में \'फिर से गणना करें\' पर टैप करें।</string>
+  <string name="people_rejoin_helper">अगर यह कर्मचारी छोड़कर वापस आया है, तो जॉइनिंग तारीख वही रखें जिस दिन वह लौटा। इससे बीच के दिनों का वेतन नहीं जुड़ेगा।</string>
+  <string name="people_inactive_access_warning">ऐप एक्सेस चालू रहेगा। %1$s अभी भी ऐप में यह बिज़नेस खोल सकता है। सेव करने के बाद आप \'ऐप एक्सेस हटाएं\' चुन सकते हैं।</string>
+  <string name="people_leaving_date_required">आखिरी काम का दिन चुनें।</string>
+  <string name="people_leaving_date_before_joining">आखिरी काम का दिन जॉइनिंग तारीख से पहले नहीं हो सकता।</string>
+  <string name="people_epf_label" formatted="false">EPF लागू है (12%)</string>
+  <string name="people_upi_label">UPI आईडी (वैकल्पिक)</string>
+  <string name="people_upi_placeholder">जैसे, raju@okicici</string>
+  <string name="people_bank_account_label">बैंक खाता</string>
+  <string name="people_ifsc_label">IFSC</string>
+  <string name="people_ifsc_placeholder">SBIN0001234</string>
+  <string name="people_delete">हटाएं</string>
+  <string name="people_save_staff">स्टाफ सेव करें</string>
+  <string name="people_update">अपडेट करें</string>
+
+  <!-- Delete staff dialog -->
+  <string name="people_remove_title">%1$s को हटाएं?</string>
+  <plurals name="people_payslip_count">
+    <item quantity="one">%1$d पेस्लिप</item>
+    <item quantity="other">%1$d पेस्लिप</item>
+  </plurals>
+  <string name="people_no_payslips">अभी कोई पेस्लिप नहीं</string>
+  <string name="people_keep_history_title">भुगतान इतिहास सुरक्षित रखें</string>
+  <string name="people_keep_history_body">पुराने वेतन, एडवांस और खर्च सुरक्षित रखते हुए कर्मचारी को सक्रिय पेरोल और लॉगिन से हटाता है। सक्रिय स्टाफ के लिए आखिरी काम का दिन आज सेट किया जाता है। आप इसे स्टाफ फ़ॉर्म में बदल सकते हैं।</string>
+  <string name="people_delete_all_title">सब कुछ स्थायी रूप से हटाएं</string>
+  <string name="people_delete_all_body">%1$s और उसकी सारी हाज़िरी, पेस्लिप, एडवांस और खर्च हमेशा के लिए हटा देता है। इसे वापस नहीं किया जा सकता।</string>
+  <string name="people_archive_and_keep">आर्काइव करें और रखें</string>
+  <string name="people_delete_fully">पूरी तरह हटाएं</string>
+
+  <!-- Attendance (AttendanceScreen) -->
+  <string name="people_attendance_title">हाज़िरी</string>
+  <string name="people_calendar_cd">कैलेंडर</string>
+  <string name="people_previous_day_cd">पिछला दिन</string>
+  <string name="people_pick_date_cd">हाज़िरी की तारीख चुनें</string>
+  <string name="people_next_day_cd">अगला दिन</string>
+  <string name="people_stat_present">उपस्थित</string>
+  <string name="people_stat_half">आधा दिन</string>
+  <string name="people_stat_absent">अनुपस्थित</string>
+  <string name="people_stat_not_marked">दर्ज नहीं</string>
+  <string name="people_all_present">सभी उपस्थित</string>
+  <string name="people_weekly_off">साप्ताहिक छुट्टी</string>
+  <string name="people_holiday">छुट्टी</string>
+  <string name="people_all_branches">सभी ब्रांच</string>
+  <string name="people_no_branch">कोई ब्रांच नहीं</string>
+  <string name="people_bulk_search_note">एक साथ कई स्टाफ की हाज़िरी लगाने के लिए खोज हटाएं।</string>
+  <plurals name="people_pending_hidden">
+    <item quantity="one">%1$d और चेक-इन स्वीकृति के लिए लंबित है। इसे देखने के लिए खोज हटाएं या \'सभी ब्रांच\' चुनें।</item>
+    <item quantity="other">%1$d और चेक-इन स्वीकृति के लिए लंबित हैं। इन्हें देखने के लिए खोज हटाएं या \'सभी ब्रांच\' चुनें।</item>
+  </plurals>
+  <string name="people_date_range">तारीख की सीमा</string>
+  <string name="people_no_active_staff_title">अभी कोई सक्रिय स्टाफ नहीं</string>
+  <string name="people_no_active_staff_subtitle">दैनिक हाज़िरी लगाने के लिए स्टाफ टैब में स्टाफ जोड़ें।</string>
+  <string name="people_all_staff">सभी स्टाफ</string>
+  <string name="people_pending_approvals_header">लंबित सेल्फ़ी स्वीकृतियाँ (%1$d)</string>
+  <string name="people_daily_register_header">दैनिक रजिस्टर • %1$s</string>
+  <string name="people_bulk_title">%1$s दर्ज करें?</string>
+  <string name="people_bulk_message">%3$s को बिना हाज़िरी वाले %1$d स्टाफ को %2$s चिह्नित किया जाएगा।</string>
+  <string name="people_bulk_message_replaced">%1$d स्टाफ जिनकी हाज़िरी पहले से लगी है, उनकी हाज़िरी वैसी ही रहेगी।</string>
+  <string name="people_bulk_message_branch">ब्रांच: %1$s।</string>
+  <string name="people_bulk_message_paid_day">दिहाड़ी स्टाफ के लिए %1$s एक सवेतन दिन है।</string>
+  <string name="people_bulk_confirm">%1$s चिह्नित करें</string>
+  <string name="people_today">आज</string>
+  <string name="people_yesterday">कल</string>
+  <string name="people_tomorrow">आने वाला कल</string>
+  <string name="people_marked_progress">%2$d में से %1$d दर्ज</string>
+  <string name="people_all_marked">सभी की हाज़िरी दर्ज है</string>
+  <string name="people_mark_rest_present">बाकी %1$d को उपस्थित चिह्नित करें</string>
+  <string name="people_register_filter_all">सभी %1$d</string>
+  <string name="people_filter_not_marked">दर्ज नहीं %1$d</string>
+  <string name="people_filter_present">उपस्थित %1$d</string>
+  <string name="people_filter_half">आधा दिन %1$d</string>
+  <string name="people_filter_absent">अनुपस्थित %1$d</string>
+  <string name="people_filter_off">छुट्टी %1$d</string>
+  <string name="people_filter_empty">%1$s को इस समूह में कोई स्टाफ नहीं है।</string>
+  <string name="people_show_all">सभी स्टाफ दिखाएं</string>
+  <string name="people_mark_status_cd">%1$s को %2$s चिह्नित करें</string>
+  <string name="people_more_cd">%1$s के लिए और विकल्प</string>
+  <string name="people_more_overtime">ओवरटाइम और नोट</string>
+  <string name="people_awaiting_review">चेक-इन आपकी समीक्षा के लिए लंबित है। ऊपर इसे स्वीकृत या अस्वीकार करें।</string>
+  <string name="people_month_view_cd">महीना दृश्य</string>
+  <string name="people_reject_title">हाज़िरी अस्वीकार करें</string>
+  <string name="people_reject_subtitle">%1$s (%2$s)</string>
+  <string name="people_reject_reason_label">अस्वीकार करने का कारण *</string>
+  <string name="people_row_subtitle">%1$s • %2$s</string>
+  <string name="people_row_subtitle_status">%1$s • %2$s</string>
+  <string name="people_row_subtitle_ot">%1$s • %2$s • %3$s</string>
+  <string name="people_pending_approval_cd">स्वीकृति लंबित</string>
+  <string name="people_rejected_cd">अस्वीकृत</string>
+  <string name="people_approved_cd">स्वीकृत</string>
+  <string name="people_ot_button">ओवरटाइम</string>
+  <string name="people_ot_error_number">ओवरटाइम घंटे एक संख्या में लिखें।</string>
+  <string name="people_ot_error_max">ओवरटाइम 24 घंटे से अधिक नहीं हो सकता।</string>
+  <string name="people_ot_dialog_title">%1$s • %2$s</string>
+  <string name="people_ot_no_record">इस दिन के लिए अभी कोई हाज़िरी दर्ज नहीं है। सेव करने पर %1$s को उपस्थित चिह्नित किया जाएगा।</string>
+  <string name="people_ot_hours_label">ओवरटाइम घंटे</string>
+  <string name="people_note_label">नोट (वैकल्पिक)</string>
+  <string name="people_note_placeholder">कारण या ओवरटाइम नोट</string>
+
+  <!-- Date range sheet (BulkAttendanceRangeSheet) -->
+  <string name="people_range_title">तारीख सीमा के लिए हाज़िरी</string>
+  <string name="people_range_employees_selected">स्टाफ (%1$d चुने गए)</string>
+  <string name="people_range_all_staff">सभी स्टाफ (%1$d)</string>
+  <string name="people_range_start_date">शुरुआती तारीख</string>
+  <string name="people_range_end_date">अंतिम तारीख</string>
+  <string name="people_range_mark_every_day">हर दिन चिह्नित करें</string>
+  <string name="people_range_review">बदलाव जाँचें</string>
+  <plurals name="people_range_staff_members">
+    <item quantity="one">%1$d कर्मचारी</item>
+    <item quantity="other">%1$d कर्मचारी</item>
+  </plurals>
+  <string name="people_range_header">%1$s • %2$s से %3$s। उपस्थित और अनुपस्थित के बीच बदलने के लिए किसी दिन पर टैप करें।</string>
+  <string name="people_range_now">अभी: %1$s</string>
+  <string name="people_range_now_with_approval">अभी: %1$s (%2$s)</string>
+  <string name="people_range_no_record">कोई रिकॉर्ड नहीं</string>
+  <string name="people_range_half_day">आधा दिन</string>
+  <plurals name="people_range_overwrite">
+    <item quantity="one">%1$d टकराते रिकॉर्ड को बदलें</item>
+    <item quantity="other">%1$d टकराते रिकॉर्ड को बदलें</item>
+  </plurals>
+  <string name="people_range_edit_selection">चयन एडिट करें</string>
+  <plurals name="people_range_save_entries">
+    <item quantity="one">%1$d प्रविष्टि सेव करें</item>
+    <item quantity="other">%1$d प्रविष्टियाँ सेव करें</item>
+  </plurals>
+  <string name="people_range_action_new">नया</string>
+  <string name="people_range_action_update">अपडेट</string>
+  <string name="people_range_action_unchanged">कोई बदलाव नहीं</string>
+  <string name="people_range_action_conflict">टकराव</string>
+  <string name="people_range_action_locked">वेतन लॉक है</string>
+  <plurals name="people_range_count_new">
+    <item quantity="one">%1$d नया</item>
+    <item quantity="other">%1$d नए</item>
+  </plurals>
+  <plurals name="people_range_count_update">
+    <item quantity="one">%1$d अपडेट</item>
+    <item quantity="other">%1$d अपडेट</item>
+  </plurals>
+  <plurals name="people_range_count_unchanged">
+    <item quantity="one">%1$d अपरिवर्तित</item>
+    <item quantity="other">%1$d अपरिवर्तित</item>
+  </plurals>
+  <plurals name="people_range_count_conflict">
+    <item quantity="one">%1$d टकराव</item>
+    <item quantity="other">%1$d टकराव</item>
+  </plurals>
+  <plurals name="people_range_count_locked">
+    <item quantity="one">%1$d दिन लॉक</item>
+    <item quantity="other">%1$d दिन लॉक</item>
+  </plurals>
+  <string name="people_range_note_locked">इस महीने का वेतन स्वीकृत या भुगतान हो चुका है</string>
+  <string name="people_range_note_pending">स्टाफ की प्रविष्टि स्वीकृति के लिए लंबित है</string>
+  <string name="people_access_button">ऐप एक्सेस</string>
+  <string name="people_access_title">%1$s का ऐप एक्सेस</string>
+  <string name="people_access_now_manager">वर्तमान भूमिका: मैनेजर। मैनेजर टीम की हाज़िरी, खर्च और ड्राफ्ट वेतन को स्वीकृति देता है।</string>
+  <string name="people_access_now_staff">वर्तमान भूमिका: स्टाफ। स्टाफ केवल अपने रिकॉर्ड देख और भेज सकता है।</string>
+  <string name="people_access_make_manager">मैनेजर बनाएं</string>
+  <string name="people_access_make_staff">स्टाफ में बदलें</string>
+  <string name="people_access_remove">ऐप एक्सेस हटाएं</string>
+  <string name="people_access_manager_message">%1$s सभी स्टाफ के रिकॉर्ड देख सकेगा और हाज़िरी, खर्च तथा ड्राफ्ट वेतन को स्वीकृति दे सकेगा।</string>
+  <string name="people_access_staff_message">%1$s अब अन्य स्टाफ के रिकॉर्ड नहीं देख या स्वीकृत कर सकेगा।</string>
+  <string name="people_access_remove_message">%1$s अब ऐप में यह बिज़नेस नहीं खोल सकेगा। सभी रिकॉर्ड सुरक्षित रहेंगे। वापस आने के लिए %1$s को नया जॉइन अनुरोध भेजना होगा।</string>
+  <string name="people_clear_mark">हाज़िरी हटाएं</string>
+  <string name="people_clear_mark_title">यह हाज़िरी हटाएं?</string>
+  <string name="people_clear_mark_message">इससे %2$s को %1$s की स्थिति वापस \'दर्ज नहीं\' हो जाएगी। चेक-इन फ़ोटो और लोकेशन भी हट जाएंगे।</string>
+</resources>

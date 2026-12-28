@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom bar and side rail labels -->
+    <string name="shell_nav_home">Home</string>
+    <string name="shell_nav_staff">Staff</string>
+    <string name="shell_nav_attendance">Attendance</string>
+    <string name="shell_nav_finance">Finance</string>
+    <string name="shell_nav_payroll">Payroll</string>
+    <string name="shell_nav_today">Today</string>
+    <string name="shell_nav_requests">Requests</string>
+    <string name="shell_nav_history">History</string>
+    <string name="shell_nav_approvals">Approvals</string>
+
+    <!-- Common -->
+    <string name="shell_back">Back</string>
+    <string name="shell_cancel">Cancel</string>
+    <string name="shell_sign_out">Sign out</string>
+    <string name="shell_sign_in_again">Dobara sign in karein</string>
+    <string name="shell_turn_on">On karein</string>
+    <string name="shell_select_company_first">Pehle ek company chunein.</string>
+
+    <!-- Sign-out dialogs -->
+    <string name="shell_sign_out_confirm_title">Sign out confirm karein</string>
+    <string name="shell_sign_out_confirm_message">Kya aap pakka apne account se sign out karna chahte hain? Server tak pahunch chuke records safe rahenge.</string>
+    <string name="shell_sign_out_checking">Check ho raha hai...</string>
+    <string name="shell_unsent_title">Changes abhi send nahi hue</string>
+    <string name="shell_unsent_message">Kuch changes sirf is phone par save hain. Abhi sign out karne par yeh kho sakte hain. Online aane aur changes send hone tak signed in rahein.</string>
+    <string name="shell_unsent_sign_out_anyway">Phir bhi sign out karein</string>
+    <string name="shell_unsent_stay_signed_in">Signed in rahein</string>
+
+    <!-- Workspace loading and error -->
+    <string name="shell_loading_title">SalarySaathi load ho raha hai...</string>
+    <string name="shell_loading_slow">Sync hone mein zyada time lag raha hai. Apna internet connection check karein aur retry karein.</string>
+    <string name="shell_loading_try_again">Dobara try karein</string>
+    <string name="shell_loading_syncing">Aapki companies aur payroll workspace sync ho raha hai...</string>
+    <string name="shell_error_session_expired_title">Session expire ho gaya</string>
+    <string name="shell_error_sync_title">Workspace sync nahi ho saka</string>
+    <string name="shell_error_session_expired_message">Payroll ledger sync jaari rakhne ke liye kripya dobara sign in karein.</string>
+    <string name="shell_error_sign_out_switch">Sign out karke account badlein</string>
+    <string name="shell_session_expired_banner">Aapka sign-in session expire ho gaya hai. Changes sync rakhne ke liye dobara sign in karein.</string>
+
+    <!-- Add branch dialog -->
+    <string name="shell_branch_dialog_title">Branch ya work site add karein</string>
+    <string name="shell_branch_name_label">Branch ya site ka naam *</string>
+    <string name="shell_branch_name_placeholder">jaise Sector 62 Site</string>
+    <string name="shell_branch_address_label">Address (optional)</string>
+    <string name="shell_branch_phone_label">Contact phone (optional)</string>
+    <string name="shell_branch_phone_placeholder">+91 9876543210</string>
+    <string name="shell_branch_add">Branch add karein</string>
+    <string name="shell_branch_edit_title">Branch edit karein</string>
+    <string name="shell_branch_save">Save</string>
+    <string name="shell_branch_delete">Delete</string>
+    <string name="shell_branch_delete_title">Yeh branch delete karein?</string>
+    <string name="shell_branch_delete_message">Isse %1$s delete ho jayega. Jis branch mein abhi bhi staff hai, use delete nahi kiya ja sakta.</string>
+
+    <!-- Settings screen -->
+    <string name="shell_settings_title">Settings</string>
+    <string name="shell_settings_account">Account</string>
+    <string name="shell_settings_your_account">Aapka account</string>
+    <string name="shell_settings_account_subtitle">%1$s • %2$s</string>
+    <string name="shell_settings_sign_out_subtitle">Hum pehle confirm poochte hain</string>
+    <string name="shell_settings_company">Company</string>
+    <string name="shell_settings_no_company">Abhi koi company nahi</string>
+    <string name="shell_settings_no_company_subtitle">Kisi company se judein ya apni register karein</string>
+    <string name="shell_settings_current_company">Current company</string>
+    <string name="shell_settings_switch_company">Is company par switch karne ke liye tap karein</string>
+    <string name="shell_settings_join_company">Doosri company join karein</string>
+    <string name="shell_settings_join_company_subtitle">Owner se mila invite code use karein</string>
+    <string name="shell_settings_register_company">Apni company register karein</string>
+    <string name="shell_settings_register_company_subtitle">Nayi company ke owner banein</string>
+    <string name="shell_settings_company_setup">Company setup</string>
+    <string name="shell_settings_edit_company">Company edit karein</string>
+    <string name="shell_settings_edit_company_subtitle">Naam, address aur pay rules</string>
+    <string name="shell_settings_branding">Salary statement branding</string>
+    <string name="shell_settings_branding_subtitle">Logo, header aur footer</string>
+    <string name="shell_settings_branches">Branches</string>
+    <string name="shell_settings_unnamed_branch">Bina naam ki branch</string>
+    <string name="shell_settings_head_office">Head office</string>
+    <string name="shell_settings_add_branch_subtitle">Ek aur worksite add karein</string>
+    <string name="shell_settings_plan_billing">Plan aur billing</string>
+    <string name="shell_settings_appearance_help">Appearance aur help</string>
+    <string name="shell_settings_appearance_row">Theme, fonts aur text size</string>
+    <string name="shell_settings_show_guide">Guide dobara dikhayein</string>
+    <string name="shell_settings_show_guide_subtitle">Main kaamon ka chhota tour</string>
+    <string name="shell_settings_invite_code">Team invite code</string>
+    <string name="shell_settings_copy">Copy</string>
+    <string name="shell_settings_copied">Copied</string>
+    <string name="shell_settings_share">Share</string>
+    <string name="shell_invite_share_text">Invite code %2$s se SalarySaathi par %1$s join karein</string>
+    <string name="shell_invite_share_chooser">Invite code share karein</string>
+    <string name="shell_alerts_on">Phone alerts on hain</string>
+    <string name="shell_alerts_off">Phone alerts off hain</string>
+    <string name="shell_alerts_on_subtitle">Naye updates ka alert milega</string>
+    <string name="shell_alerts_off_subtitle">App mein har update phir bhi dikhega</string>
+    <string name="shell_alerts_open_settings">Settings kholein</string>
+
+    <!-- Notification bell and panel -->
+    <string name="shell_notifications">Notifications</string>
+    <string name="shell_notifications_unread_description">Notifications, %1$d unread</string>
+    <string name="shell_notifications_badge_overflow">99+</string>
+    <string name="shell_notifications_mark_all_read">Sab read mark karein</string>
+    <string name="shell_notifications_push_off">Phone alerts off hain. Har update yahan phir bhi dikhega.</string>
+    <string name="shell_notifications_loading">Notifications load ho rahi hain…</string>
+    <string name="shell_notifications_load_error">Notifications load nahi ho sakin</string>
+    <string name="shell_notifications_filter_all">All (%1$d)</string>
+    <string name="shell_notifications_filter_unread">Unread (%1$d)</string>
+    <string name="shell_notifications_caught_up">Sab notifications dekh li hain</string>
+    <string name="shell_notifications_empty">Abhi koi notification nahi</string>
+    <string name="shell_notifications_caught_up_subtitle">Har notification padhi ja chuki hai. Purane updates ke liye All par jayein.</string>
+    <string name="shell_notifications_empty_subtitle">Approvals, salary aur attendance updates yahan dikhte hain.</string>
+    <string name="shell_notifications_show_all">All dikhayein</string>
+    <string name="shell_notification_state_read">Read</string>
+    <string name="shell_notification_state_unread">Unread</string>
+    <string name="shell_notifications_load_more">Purani notifications load karein</string>
+    <string name="shell_notifications_confirmation">Confirmed</string>
+    <string name="shell_notifications_open">Open</string>
+    <string name="shell_notifications_cat_attendance">Attendance</string>
+    <string name="shell_notifications_cat_expense">Expense</string>
+    <string name="shell_notifications_cat_advance">Advance</string>
+    <string name="shell_notifications_cat_payroll">Payroll</string>
+    <string name="shell_notifications_cat_ledger">Ledger</string>
+    <string name="shell_notifications_cat_team">Team</string>
+    <string name="shell_notifications_cat_payment">Payment</string>
+    <string name="shell_notifications_cat_security">Security</string>
+    <string name="shell_notifications_cat_reminder">Reminder</string>
+    <string name="shell_notifications_cat_company">Business</string>
+    <string name="shell_pref_ledger_title">Shared Ledger alerts</string>
+    <string name="shell_pref_ledger_subtitle">Nayi entries, reversals, invites aur share updates</string>
+    <string name="shell_pref_reminders_title">Daily reminders</string>
+    <string name="shell_pref_reminders_subtitle">Attendance, pending approvals aur payroll reminders</string>
+    <string name="shell_pref_company_title">Business updates</string>
+    <string name="shell_pref_company_subtitle">Business setup aur team activity updates</string>
+    <string name="shell_pref_hide_amounts_title">Lock screen par amounts chhupayein</string>
+    <string name="shell_pref_hide_amounts_subtitle">₹ figures sirf app ke andar rakhein</string>
+    <string name="shell_pref_critical_note">Payroll payouts, payment errors aur security alerts hamesha on rahte hain.</string>
+</resources>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared -->
+  <string name="staff_cancel">Cancel</string>
+  <string name="staff_approve">Approve</string>
+  <string name="staff_reject">Reject</string>
+  <string name="staff_reason">Reason</string>
+  <string name="staff_reason_value">Reason: %1$s</string>
+  <string name="staff_amount_label">Amount (₹) *</string>
+
+  <!-- Staff home: top bar -->
+  <string name="staff_switch_company">Company switch karein</string>
+  <string name="staff_join_another_company">Doosri company join karein</string>
+
+  <!-- Staff home: Today tab -->
+  <string name="staff_unlinked_profile_text">Aapke owner ne abhi aapki profile link nahi ki hai. Unse apna staff record link karne ko kahein.</string>
+  <string name="staff_profile_not_linked_title">Aapki profile abhi link nahi hai</string>
+  <string name="staff_manager_attendance_note">Manager ki attendance doosre manager ya owner approve karte hain.</string>
+  <string name="staff_attendance_intro">Ek selfie aur location add karein. Aapke manager usi din approve kar denge.</string>
+  <string name="staff_status_value">Status: %1$s</string>
+  <string name="staff_check_in_value">Check-in: %1$s</string>
+  <string name="staff_location_value">Location: %1$s</string>
+  <string name="staff_submitted_selfie_cd">Submitted attendance selfie</string>
+  <string name="staff_reviewed_by">%1$s ne review kiya</string>
+  <string name="staff_apply_again">Dobara apply karein</string>
+  <string name="staff_full_day">Full day</string>
+  <string name="staff_half_day">Half day</string>
+  <string name="staff_note_label">Shift ya site note (optional)</string>
+  <string name="staff_not_linked_blocker">Aapka account abhi kisi staff profile se link nahi hai.</string>
+  <string name="staff_submit_again">Dobara submit karein</string>
+  <string name="staff_submit_attendance">Attendance submit karein</string>
+
+  <!-- Staff home: Requests tab -->
+  <string name="staff_claim_expense">Expense claim karein</string>
+  <string name="staff_reimbursed_in_salary">Salary mein wapas milega</string>
+  <string name="staff_request_advance">Advance request karein</string>
+  <string name="staff_recovered_next_month">Agle mahine recover hoga</string>
+  <string name="staff_no_requests_title">Abhi koi requests nahi</string>
+  <string name="staff_no_requests_subtitle">Upar ke cards use karke expense claim ya salary advance request bhejein.</string>
+  <string name="staff_my_expense_claims">Mere expense claims</string>
+  <string name="staff_my_salary_advances">Mere salary advances</string>
+  <string name="staff_next_month">Agla mahina</string>
+  <string name="staff_recovery_line">Recovery: %1$s • Balance %2$s</string>
+
+  <!-- Staff home: History tab -->
+  <string name="staff_selfie_removed_short">Selfie 7 din baad hata di gayi</string>
+  <string name="staff_my_payslips">Meri payslips</string>
+  <string name="staff_take_home_pay">Take-home pay</string>
+  <string name="staff_not_final">Final nahi</string>
+  <string name="staff_advance_balance_after">Slip ke baad advance balance: %1$s</string>
+  <string name="staff_advance_balance_after_deducted">Slip ke baad advance balance: %1$s (kata %2$s)</string>
+  <string name="staff_payslip_open_error">Payslip open nahi hui. Check karein ki PDF viewer app installed hai aur dobara try karein.</string>
+  <string name="staff_download_payslip">Payslip download karein (PDF)</string>
+
+  <!-- Payslip breakdown -->
+  <string name="staff_gross_earnings">Gross earnings</string>
+  <string name="staff_reimbursements">Reimbursements</string>
+  <string name="staff_expense_deductions">Expense deductions</string>
+  <string name="staff_advance_recovery">Advance recovery</string>
+  <string name="staff_other_deductions">Other deductions</string>
+  <string name="staff_correction">Correction</string>
+  <string name="staff_net_pay">Net pay</string>
+  <string name="staff_carried_to_next_month">Agle mahine carry hua</string>
+
+  <!-- Manager approvals -->
+  <string name="staff_approvals_subtitle">Review karne ke liye check-ins, expense claims aur salaries.</string>
+  <string name="staff_tab_attendance">Attendance (%1$d)</string>
+  <string name="staff_tab_expenses">Expenses (%1$d)</string>
+  <string name="staff_tab_salary">Salary (%1$d)</string>
+  <string name="staff_tab_team">Team (%1$d)</string>
+  <string name="staff_all_caught_up">Sab complete hai</string>
+  <string name="staff_no_checkins_waiting">Pichle 24 ghanton ka koi team check-in pending nahi hai.</string>
+  <string name="staff_no_pending_expenses">Koi pending expenses nahi</string>
+  <string name="staff_all_expenses_reviewed">Sabhi team expense claims review ho chuke hain.</string>
+  <string name="staff_expense_bill_receipt_cd">Expense bill receipt</string>
+  <string name="staff_sending">Bhej rahe hain...</string>
+  <string name="staff_forward_to_owner">Owner ko forward karein</string>
+  <string name="staff_no_salaries_title">Approve karne ke liye koi salary nahi</string>
+  <string name="staff_no_salaries_subtitle">Owner ke generate karne ke baad aapko assigned staff ki draft salaries yahan dikhengi.</string>
+  <string name="staff_salary_period_day">%1$s • %2$s payable din</string>
+  <string name="staff_salary_period_days">%1$s • %2$s payable din</string>
+  <string name="staff_with_custom">%1$s • Custom</string>
+  <string name="staff_approve_attendance_title">Attendance approve karein?</string>
+  <string name="staff_approve_attendance_message">%3$s ke liye %1$s ki %2$s attendance approve karein?</string>
+  <string name="staff_approve_salary_title">Salary approve karein?</string>
+  <string name="staff_approve_salary_message">%3$s ke liye %1$s ki %2$s ki salary approve karein?</string>
+  <string name="staff_reject_attendance">Attendance reject karein</string>
+  <string name="staff_reject_expense">Expense reject karein</string>
+  <string name="staff_reason_for_rejecting">Reject karne ka reason *</string>
+
+  <!-- Pending attendance card -->
+  <string name="staff_no_time_recorded">Time record nahi hua</string>
+  <string name="staff_overtime_value">Overtime: %1$s h</string>
+  <string name="staff_pending">Pending</string>
+  <string name="staff_attendance_selfie_cd">%1$s attendance selfie</string>
+  <string name="staff_selfie_removed_long">Selfie 7 din baad hata di gayi. Attendance record safe hai.</string>
+  <string name="staff_note_value">Note: %1$s</string>
+
+  <!-- Expense claim sheet -->
+  <string name="staff_expense_intro">Aapke manager aur phir owner is claim ko review karte hain. Neeche aapke choice ke hisaab se yeh salary mein settle hoga.</string>
+  <string name="staff_expense_intro_manager">Pehle doosre manager ise review karte hain, phir owner. Neeche aapke choice ke hisaab se yeh salary mein settle hoga.</string>
+  <string name="staff_description_label">Description *</string>
+  <string name="staff_description_placeholder">jaise Site conveyance, hardware parts</string>
+  <string name="staff_date">Date</string>
+  <string name="staff_submitting">Submit ho raha hai...</string>
+  <string name="staff_submit_claim">Claim submit karein</string>
+
+  <!-- Advance request dialog -->
+  <string name="staff_advance_amount">Advance amount</string>
+  <string name="staff_advance_reason_example">Medical ya family travel</string>
+  <string name="staff_advance_intro">Company owner ko bheja jata hai. Approve hone par %1$s payroll mein recover hota hai.</string>
+  <string name="staff_reason_label">Reason *</string>
+  <string name="staff_advance_reason_placeholder">jaise Medical ya family travel</string>
+  <string name="staff_send_request">Request bhejein</string>
+
+  <!-- Reason prompt dialog -->
+  <string name="staff_reject_reason_example">Receipt missing hai</string>
+  <string name="staff_saving">Save ho raha hai...</string>
+  <string name="staff_confirm">Confirm</string>
+
+  <!-- Payslip and expense status labels -->
+  <string name="staff_not_paid">Paid nahi</string>
+  <string name="staff_stage_waiting_manager">Manager ka wait</string>
+  <string name="staff_stage_waiting_owner">Owner ka wait</string>
+  <string name="staff_stage_approved">Approved</string>
+  <string name="staff_stage_settled">Salary mein settled</string>
+  <string name="staff_stage_rejected">Rejected</string>
+
+  <!-- Manager approvals: check-ins only the owner can review -->
+  <plurals name="staff_owner_only_pending">
+    <item quantity="one">%1$d purana check-in owner ke liye wait kar raha hai. Aap sirf pehle 24 ghanton mein check-in review kar sakte hain.</item>
+    <item quantity="other">%1$d purane check-ins owner ke liye wait kar rahe hain. Aap sirf pehle 24 ghanton mein check-in review kar sakte hain.</item>
+  </plurals>
+
+  <!-- Staff check-in when the signed-in user has no staff profile -->
+  <string name="staff_profile_not_set_up">Aapki staff profile abhi set up nahi hui hai. Owner se poochhein.</string>
+</resources>

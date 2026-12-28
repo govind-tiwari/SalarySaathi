@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="sheets_dot_pair">%1$s • %2$s</string>
+    <string name="sheets_dot_triple">%1$s • %2$s • %3$s</string>
+    <string name="sheets_name_with_detail">%1$s (%2$s)</string>
+    <string name="sheets_percent">%1$d%%</string>
+    <string name="sheets_cancel">Cancel</string>
+    <string name="sheets_close">Close</string>
+    <string name="sheets_back">Back</string>
+
+    <!-- Appearance settings -->
+    <string name="sheets_appearance_title">Appearance aur help</string>
+    <string name="sheets_appearance_saved_on_device">Sirf is device par save hai.</string>
+    <string name="sheets_done">Done</string>
+    <string name="sheets_tab_themes">Themes</string>
+    <string name="sheets_tab_fonts">Fonts</string>
+    <string name="sheets_tab_size">Size</string>
+    <string name="sheets_built_in_themes">Built-in themes</string>
+    <string name="sheets_selected">Selected</string>
+    <string name="sheets_your_custom_themes">Aapki custom themes</string>
+    <string name="sheets_create_theme">Theme banayein</string>
+    <string name="sheets_custom_themes_empty">Custom background, surface, primary, text, border aur accent colors ke saath apni color palette banayein.</string>
+    <string name="sheets_create_custom_theme">Custom theme banayein</string>
+    <string name="sheets_edit_custom_theme">Custom theme edit karein</string>
+    <string name="sheets_dark_custom_theme">Dark custom theme</string>
+    <string name="sheets_light_custom_theme">Light custom theme</string>
+    <string name="sheets_edit_item">%1$s edit karein</string>
+    <string name="sheets_delete_item">%1$s delete karein</string>
+    <string name="sheets_remove_item">%1$s remove karein</string>
+    <string name="sheets_font_preview">Font preview</string>
+    <string name="sheets_apply_font">Font apply karein</string>
+    <string name="sheets_active">Active</string>
+    <string name="sheets_font_preview_title">Sharma Constructions — ₹42,500</string>
+    <string name="sheets_font_preview_body">Daily attendance, advances aur instant PDF payslips phone aur tablet par saaf aur readable rehte hain.</string>
+    <string name="sheets_built_in_fonts">Built-in fonts</string>
+    <string name="sheets_applied">Applied</string>
+    <string name="sheets_previewing">Previewing</string>
+    <string name="sheets_uploaded_fonts">Aapke uploaded fonts (.ttf ya .otf)</string>
+    <string name="sheets_upload_font_file">Font file upload karein (.ttf ya .otf, max 5 MB)</string>
+    <string name="sheets_font_file_info">%1$s • %2$d KB</string>
+    <string name="sheets_text_size">Text size</string>
+    <string name="sheets_fine_tune_size">Size fine-tune karein</string>
+    <string name="sheets_text_preview">Text preview</string>
+    <string name="sheets_text_preview_amount">Net salary pay karni hai: ₹18,450</string>
+    <string name="sheets_text_preview_body">Sab labels, buttons, attendance calendars aur forms bina kate aasani se scale hote hain.</string>
+    <string name="sheets_app_tour_and_defaults">App tour aur defaults</string>
+    <string name="sheets_app_tour">App tour</string>
+    <string name="sheets_reset_defaults">Defaults reset karein</string>
+    <string name="sheets_delete_theme_title">Custom theme delete karein</string>
+    <string name="sheets_delete_theme_message">Kya aap pakka is custom theme ko permanently delete karna chahte hain? Agar yeh active hai, to SalarySaathi default theme Field Ink par wapas chala jayega.</string>
+    <string name="sheets_delete">Delete</string>
+    <string name="sheets_remove_font_title">Custom font remove karein</string>
+    <string name="sheets_remove_font_message">Kya aap pakka is uploaded font ko apne account se hatana chahte hain? Agar yeh active hai, to default font wapas lag jayega.</string>
+    <string name="sheets_remove">Remove</string>
+    <string name="sheets_reset_appearance_title">Appearance settings reset karein</string>
+    <string name="sheets_reset_appearance_message">Theme, font family aur text size SalarySaathi defaults par wapas layein? Aapki saved custom themes aur uploaded fonts available rahenge.</string>
+    <string name="sheets_reset">Reset</string>
+
+    <!-- Custom theme editor -->
+    <string name="sheets_theme_name">Theme name</string>
+    <string name="sheets_theme_name_example">Royal Indigo</string>
+    <string name="sheets_theme_name_label">Theme name *</string>
+    <string name="sheets_theme_name_placeholder">jaise Royal Indigo</string>
+    <string name="sheets_color_primary">Primary color</string>
+    <string name="sheets_color_secondary">Secondary color</string>
+    <string name="sheets_color_background">Background color</string>
+    <string name="sheets_color_card">Card color</string>
+    <string name="sheets_color_text">Text color</string>
+    <string name="sheets_color_border">Border color</string>
+    <string name="sheets_color_accent">Accent color</string>
+    <string name="sheets_theme_preview">Theme preview</string>
+    <string name="sheets_contrast_label">Contrast %1$.1f:1 %2$s</string>
+    <string name="sheets_contrast_aa">✓ AA</string>
+    <string name="sheets_contrast_low">Low</string>
+    <string name="sheets_monthly_payroll">Monthly payroll</string>
+    <string name="sheets_theme_preview_amount">₹64,200</string>
+    <string name="sheets_pay">Pay</string>
+    <string name="sheets_dark_theme">Dark theme</string>
+    <string name="sheets_dark_theme_hint">Dark backgrounds ke liye error/container tones adjust karta hai</string>
+    <string name="sheets_contrast_blocked">Text padhna bahut mushkil hai (%1$.1f:1). Save karne ke liye kam se kam 3:1 contrast wala text color chunein.</string>
+    <string name="sheets_contrast_warning">Text padhne mein mushkil ho sakti hai (%1$.1f:1). Kam se kam 4.5:1 suggest karte hain.</string>
+    <string name="sheets_save_and_apply">Save aur apply karein</string>
+    <string name="sheets_colour_swatch">Color %1$s</string>
+
+    <!-- Branding -->
+    <string name="sheets_branding_title">Salary statement branding</string>
+    <string name="sheets_branding_intro">Ab se %1$s ke liye banne wale salary statements par apply hoga. Paid salary data change nahi hota.</string>
+    <string name="sheets_branding_header_label">Header (company naam use karne ke liye khali chhodein)</string>
+    <string name="sheets_branding_footer_label">Footer</string>
+    <string name="sheets_upload_logo">Logo upload karein</string>
+    <string name="sheets_replace_logo">Logo badlein</string>
+    <string name="sheets_remove_logo">Logo hatayein</string>
+    <string name="sheets_logo_hint">PNG ya JPEG, %1$d KB tak. Badi images automatically resize ho jati hain.</string>
+    <string name="sheets_logo_read_error">Yeh image read nahi ho saki. PNG ya JPEG file chunein.</string>
+    <string name="sheets_preview">Preview</string>
+    <string name="sheets_company_logo">Company logo</string>
+    <string name="sheets_branding_sample">Salary slip • Sample staff member • Net pay ₹25,000</string>
+    <string name="sheets_saving">Save ho raha hai...</string>
+    <string name="sheets_save_branding">Branding save karein</string>
+
+    <!-- Plan and billing -->
+    <string name="sheets_switch_to_real_title">Real payments par switch karein?</string>
+    <string name="sheets_switch_to_test_title">Test payments par switch karein?</string>
+    <string name="sheets_switch_to_real_message">Real payments mein asli paise lagte hain. Ise tabhi use karein jab aap real payments lene ke liye ready hon.</string>
+    <string name="sheets_switch_to_test_message">Test payments practice ke liye hote hain. Koi asli paisa nahi katta.</string>
+    <string name="sheets_switch_to_live">Live par switch karein</string>
+    <string name="sheets_switch_to_test">Test par switch karein</string>
+    <string name="sheets_plan_and_billing">Plan aur billing</string>
+    <string name="sheets_payment_mode">Payment mode</string>
+    <string name="sheets_test_payments">Test payments</string>
+    <string name="sheets_real_payments">Real payments</string>
+    <string name="sheets_ready">Ready</string>
+    <string name="sheets_not_set_up">Set up nahi hai</string>
+    <string name="sheets_status_test_payments">Test payments: %1$s</string>
+    <string name="sheets_status_real_payments">Real payments: %1$s</string>
+    <string name="sheets_status_verification">Payment verification: %1$s</string>
+    <string name="sheets_available">available</string>
+    <string name="sheets_not_set_up_yet">abhi set up nahi hai</string>
+    <string name="sheets_real_not_set_up">abhi set up nahi hai. On karne ke liye support se contact karein.</string>
+    <string name="sheets_connected">Connected</string>
+    <string name="sheets_not_connected">Connected nahi hai. Real payments ke liye zaroori hai.</string>
+    <string name="sheets_choose_plan">Plan chunein</string>
+    <string name="sheets_plan_features">%1$d staff tak • PDF payslips, attendance aur WhatsApp</string>
+    <string name="sheets_payments_unavailable">Abhi payments available nahi hain. Kripya support se contact karein.</string>
+    <string name="sheets_recent_payments">Recent payments</string>
+    <string name="sheets_tx_paid">Paid</string>
+    <string name="sheets_tx_checking">Checking</string>
+    <string name="sheets_tx_failed">Failed</string>
+
+    <!-- Reports and logs -->
+    <string name="sheets_reports_title">Reports aur logs</string>
+    <string name="sheets_report_summary">Summary</string>
+    <string name="sheets_report_advances">Advances</string>
+    <string name="sheets_report_whatsapp">WhatsApp (%1$d)</string>
+    <string name="sheets_report_audit">Audit (%1$d)</string>
+    <string name="sheets_previous_month">Pichla mahina</string>
+    <string name="sheets_next_month">Agla mahina</string>
+    <string name="sheets_payroll_summary">Payroll summary • %1$s</string>
+    <string name="sheets_staff_paid">Staff paid</string>
+    <string name="sheets_total_earned">Total earned</string>
+    <string name="sheets_reimbursements">Reimbursements</string>
+    <string name="sheets_advance_cuts">Advance cuts</string>
+    <string name="sheets_correction">Pichle mahine ka correction</string>
+    <string name="sheets_other_cuts">Other cuts (expenses, loan, EPF)</string>
+    <string name="sheets_net_pay">Net pay</string>
+    <string name="sheets_epf_report">EPF report</string>
+    <string name="sheets_epf_enabled">EPF enabled</string>
+    <string name="sheets_epf_yes" formatted="false">Haan (12%)</string>
+    <string name="sheets_epf_disabled">Nahi</string>
+    <string name="sheets_staff_share">Staff share</string>
+    <string name="sheets_your_share">Aapka share (estimate)</string>
+    <string name="sheets_total_epf">Total EPF liability</string>
+    <string name="sheets_bills_to_repay">Pay karne wale bills</string>
+    <string name="sheets_approved_not_paid">Approved, paid nahi (%1$d)</string>
+    <string name="sheets_waiting_for_approval">Approval ka wait (%1$d)</string>
+    <string name="sheets_advances_due">Advances due</string>
+    <string name="sheets_open_advances">Open advances</string>
+    <string name="sheets_total_due">Total due</string>
+    <string name="sheets_no_active_advances">Koi active advance nahi</string>
+    <string name="sheets_no_active_advances_hint">Sabhi staff salary advances wapas ho chuke hain.</string>
+    <string name="sheets_disbursed">Diya gaya %1$s • %2$s</string>
+    <string name="sheets_no_whatsapp">Koi WhatsApp delivery nahi</string>
+    <string name="sheets_no_whatsapp_hint">Bheji gayi payslips aur retry statuses yahan dikhenge.</string>
+    <string name="sheets_whatsapp_attempts">%1$s • Attempts: %2$d</string>
+    <string name="sheets_opened_in_whatsapp">WhatsApp mein khula</string>
+    <string name="sheets_payslip_missing">Yeh payslip record ab available nahi hai, isliye ise bheja nahi ja sakta.</string>
+    <string name="sheets_retry">Retry</string>
+    <string name="sheets_send_again">Dobara bhejein</string>
+    <string name="sheets_no_audit">Koi audit event nahi</string>
+    <string name="sheets_no_audit_hint">Har payroll, staff aur approval action automatically log hota hai.</string>
+
+    <!-- Splash -->
+    <string name="sheets_splash_tagline">Simple staff aur payroll</string>
+</resources>

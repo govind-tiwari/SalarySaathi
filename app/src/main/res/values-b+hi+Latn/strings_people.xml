@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared buttons -->
+  <string name="people_cancel">Cancel</string>
+  <string name="people_save">Save</string>
+  <string name="people_saving">Save ho raha hai...</string>
+
+  <!-- Staff list (EmployeesScreen) -->
+  <string name="people_add_employee_cd">Staff add karein</string>
+  <string name="people_staff_title">Staff</string>
+  <string name="people_staff_subtitle">%1$d active • %2$d total</string>
+  <string name="people_clear_search_cd">Search clear karein</string>
+  <string name="people_search_placeholder">Naam ya ID se staff search karein</string>
+  <string name="people_filter_all">All</string>
+  <string name="people_filter_daily">Daily</string>
+  <string name="people_filter_monthly">Monthly</string>
+  <string name="people_status_active">Active</string>
+  <string name="people_status_inactive">Inactive</string>
+  <string name="people_empty_title">Abhi koi staff add nahi hua</string>
+  <string name="people_empty_subtitle">Attendance aur salary track karne ke liye apne daily-wage ya monthly team members add karein.</string>
+  <string name="people_no_match_title">Koi matching staff nahi mila</string>
+  <string name="people_no_match_subtitle">Search clear karein ya filter badal kar dekhein.</string>
+  <string name="people_add_first_staff">Pehla staff add karein</string>
+  <string name="people_rate_per_day">%1$s per din</string>
+  <string name="people_rate_per_month">%1$s per mahina</string>
+  <string name="people_advance_short">Advance %1$s</string>
+  <string name="people_edit_employee_cd">%1$s edit karein</string>
+
+  <!-- Staff form (EmployeeFormSheet) -->
+  <string name="people_discard_new_title">Is naye staff member ko hatayein?</string>
+  <string name="people_discard_edit_title">Changes discard karein?</string>
+  <string name="people_discard_message">Aapki daali gayi details save nahi hui hain.</string>
+  <string name="people_discard_confirm">Discard</string>
+  <string name="people_keep_editing">Edit jaari rakhein</string>
+  <string name="people_branch_required">Is staff member ke liye ek branch chunein.</string>
+  <string name="people_form_title_add">Staff add karein</string>
+  <string name="people_form_title_edit">Staff edit karein</string>
+  <string name="people_form_intro">Shuru karne ke liye naam, phone aur salary dalein. Baaki details optional hain.</string>
+  <string name="people_full_name_label">Poora naam *</string>
+  <string name="people_full_name_placeholder">jaise Raju Kumar</string>
+  <string name="people_mobile_label">Mobile ya WhatsApp number *</string>
+  <string name="people_mobile_placeholder">+91 9876543210</string>
+  <string name="people_pay_type_label">Pay type *</string>
+  <string name="people_daily_wage">Daily wage</string>
+  <string name="people_monthly_salary">Monthly salary</string>
+  <plurals name="people_rate_hint_month">
+    <item quantity="one">≈ %2$s per mahina (%1$d working din)</item>
+    <item quantity="other">≈ %2$s per mahina (%1$d working din)</item>
+  </plurals>
+  <plurals name="people_rate_hint_day">
+    <item quantity="one">≈ %2$s per din (%1$d working din)</item>
+    <item quantity="other">≈ %2$s per din (%1$d working din)</item>
+  </plurals>
+  <string name="people_daily_wage_label">Daily wage (₹) *</string>
+  <string name="people_monthly_salary_label">Monthly salary (₹) *</string>
+  <string name="people_pay_amount_label">Pay amount (₹) *</string>
+  <string name="people_more_details">Aur details (role, dates, overtime, EPF, bank, UPI)</string>
+  <string name="people_staff_id_label">Staff ID</string>
+  <string name="people_ot_rate_label">Overtime rate (₹ per ghanta)</string>
+  <string name="people_other_whatsapp_label">Doosra WhatsApp number (optional)</string>
+  <string name="people_other_whatsapp_placeholder">Default mobile number rahega</string>
+  <string name="people_department_label">Department</string>
+  <string name="people_designation_label">Designation</string>
+  <string name="people_branch_label_required">Branch ya site *</string>
+  <string name="people_branch_label">Branch ya site</string>
+  <string name="people_joining_date_label">Joining date</string>
+  <string name="people_salary_starts_label">Salary start date</string>
+  <string name="people_leaving_date_label">Aakhiri kaam ka din</string>
+  <string name="people_leaving_date_helper">Monthly salary is din tak di jati hai. Agar draft salary ready hai, to Payroll mein Recalculate par tap karein.</string>
+  <string name="people_rejoin_helper">Agar yeh person chhodkar wapas aaya hai, to joining date wapas aane wale din ki set karein. Beech ke dinon ki salary nahi lagegi.</string>
+  <string name="people_inactive_access_warning">App access on rahega. %1$s abhi bhi app mein yeh business khol sakta hai. Save karne ke baad aap Remove app access choose kar sakte hain.</string>
+  <string name="people_leaving_date_required">Aakhiri kaam ka din chunein.</string>
+  <string name="people_leaving_date_before_joining">Aakhiri kaam ka din joining date se pehle nahi ho sakta.</string>
+  <string name="people_epf_label" formatted="false">EPF lagu hai (12%)</string>
+  <string name="people_upi_label">UPI ID (optional)</string>
+  <string name="people_upi_placeholder">jaise raju@okicici</string>
+  <string name="people_bank_account_label">Bank account</string>
+  <string name="people_ifsc_label">IFSC</string>
+  <string name="people_ifsc_placeholder">SBIN0001234</string>
+  <string name="people_delete">Delete</string>
+  <string name="people_save_staff">Staff save karein</string>
+  <string name="people_update">Update</string>
+
+  <!-- Delete staff dialog -->
+  <string name="people_remove_title">%1$s ko hatayein?</string>
+  <plurals name="people_payslip_count">
+    <item quantity="one">%1$d payslip</item>
+    <item quantity="other">%1$d payslips</item>
+  </plurals>
+  <string name="people_no_payslips">Abhi koi payslip nahi</string>
+  <string name="people_keep_history_title">Payment history safe rakhein</string>
+  <string name="people_keep_history_body">Purani salaries, advances aur expenses safe rakhte hue staff ko active payroll aur login se hata deta hai. Active staff ke liye aakhiri kaam ka din aaj set hota hai. Aap ise staff form mein badal sakte hain.</string>
+  <string name="people_delete_all_title">Sab kuch permanently delete karein</string>
+  <string name="people_delete_all_body">%1$s aur saari attendance, payslips, advances aur expenses delete ho jayengi. Ise wapas nahi laya ja sakta.</string>
+  <string name="people_archive_and_keep">Archive karke rakhein</string>
+  <string name="people_delete_fully">Poori tarah delete karein</string>
+
+  <!-- Attendance (AttendanceScreen) -->
+  <string name="people_attendance_title">Attendance</string>
+  <string name="people_calendar_cd">Calendar</string>
+  <string name="people_previous_day_cd">Pichla din</string>
+  <string name="people_pick_date_cd">Attendance date chunein</string>
+  <string name="people_next_day_cd">Agla din</string>
+  <string name="people_stat_present">Present</string>
+  <string name="people_stat_half">Half</string>
+  <string name="people_stat_absent">Absent</string>
+  <string name="people_stat_not_marked">Not marked</string>
+  <string name="people_all_present">Sab present</string>
+  <string name="people_weekly_off">Weekly off</string>
+  <string name="people_holiday">Holiday</string>
+  <string name="people_all_branches">Sab branches</string>
+  <string name="people_no_branch">Koi branch nahi</string>
+  <string name="people_bulk_search_note">Ek saath kai staff mark karne ke liye search clear karein.</string>
+  <plurals name="people_pending_hidden">
+    <item quantity="one">%1$d aur check-in approval ke liye wait kar raha hai. Ise dekhne ke liye search clear karein ya Sab branches chunein.</item>
+    <item quantity="other">%1$d aur check-ins approval ke liye wait kar rahe hain. Inhe dekhne ke liye search clear karein ya Sab branches chunein.</item>
+  </plurals>
+  <string name="people_date_range">Date range</string>
+  <string name="people_no_active_staff_title">Abhi koi active staff nahi</string>
+  <string name="people_no_active_staff_subtitle">Daily attendance mark karne ke liye Staff tab mein staff add karein.</string>
+  <string name="people_all_staff">Sab staff</string>
+  <string name="people_pending_approvals_header">Pending selfie approvals (%1$d)</string>
+  <string name="people_daily_register_header">Daily register • %1$s</string>
+  <string name="people_bulk_title">%1$s mark karein?</string>
+  <string name="people_bulk_message">%3$s ko bina attendance wale %1$d staff ko %2$s mark kiya jayega.</string>
+  <string name="people_bulk_message_replaced">%1$d staff jo pehle se marked hain, unki attendance wahi rahegi.</string>
+  <string name="people_bulk_message_branch">Branch: %1$s.</string>
+  <string name="people_bulk_message_paid_day">Daily-wage staff ke liye %1$s paid day hai.</string>
+  <string name="people_bulk_confirm">%1$s mark karein</string>
+  <string name="people_today">Aaj</string>
+  <string name="people_yesterday">Kal</string>
+  <string name="people_tomorrow">Aane wala kal</string>
+  <string name="people_marked_progress">%2$d mein se %1$d marked</string>
+  <string name="people_all_marked">Sabki attendance lag gayi</string>
+  <string name="people_mark_rest_present">Baaki %1$d unmarked ko present karein</string>
+  <string name="people_register_filter_all">All %1$d</string>
+  <string name="people_filter_not_marked">Not marked %1$d</string>
+  <string name="people_filter_present">Present %1$d</string>
+  <string name="people_filter_half">Half day %1$d</string>
+  <string name="people_filter_absent">Absent %1$d</string>
+  <string name="people_filter_off">Leave ya off %1$d</string>
+  <string name="people_filter_empty">%1$s ko is group mein koi staff nahi hai.</string>
+  <string name="people_show_all">Sab staff dikhayein</string>
+  <string name="people_mark_status_cd">%1$s ko %2$s mark karein</string>
+  <string name="people_more_cd">%1$s ke liye aur options</string>
+  <string name="people_more_overtime">Overtime aur note</string>
+  <string name="people_awaiting_review">Check-in aapke review ke liye ruka hai. Upar se approve ya reject karein.</string>
+  <string name="people_month_view_cd">Month view</string>
+  <string name="people_reject_title">Attendance reject karein</string>
+  <string name="people_reject_subtitle">%1$s (%2$s)</string>
+  <string name="people_reject_reason_label">Reject karne ka reason *</string>
+  <string name="people_row_subtitle">%1$s • %2$s</string>
+  <string name="people_row_subtitle_status">%1$s • %2$s</string>
+  <string name="people_row_subtitle_ot">%1$s • %2$s • %3$s</string>
+  <string name="people_pending_approval_cd">Pending approval</string>
+  <string name="people_rejected_cd">Rejected</string>
+  <string name="people_approved_cd">Approved</string>
+  <string name="people_ot_button">Overtime</string>
+  <string name="people_ot_error_number">Overtime ghante number mein dalein.</string>
+  <string name="people_ot_error_max">Overtime 24 ghante se zyada nahi ho sakta.</string>
+  <string name="people_ot_dialog_title">%1$s • %2$s</string>
+  <string name="people_ot_no_record">Is din ki attendance abhi nahi lagi hai. Save karne par %1$s ko Present mark kar diya jayega.</string>
+  <string name="people_ot_hours_label">Overtime ghante</string>
+  <string name="people_note_label">Note (optional)</string>
+  <string name="people_note_placeholder">Reason ya overtime note</string>
+
+  <!-- Date range sheet (BulkAttendanceRangeSheet) -->
+  <string name="people_range_title">Date range ke liye attendance</string>
+  <string name="people_range_employees_selected">Staff (%1$d selected)</string>
+  <string name="people_range_all_staff">All staff (%1$d)</string>
+  <string name="people_range_start_date">Start date</string>
+  <string name="people_range_end_date">End date</string>
+  <string name="people_range_mark_every_day">Har din mark karein</string>
+  <string name="people_range_review">Changes review karein</string>
+  <plurals name="people_range_staff_members">
+    <item quantity="one">%1$d staff member</item>
+    <item quantity="other">%1$d staff members</item>
+  </plurals>
+  <string name="people_range_header">%1$s • %2$s se %3$s. Present aur Absent badalne ke liye din par tap karein.</string>
+  <string name="people_range_now">Abhi: %1$s</string>
+  <string name="people_range_now_with_approval">Abhi: %1$s (%2$s)</string>
+  <string name="people_range_no_record">Koi record nahi</string>
+  <string name="people_range_half_day">Half day</string>
+  <plurals name="people_range_overwrite">
+    <item quantity="one">%1$d conflicting record overwrite karein</item>
+    <item quantity="other">%1$d conflicting records overwrite karein</item>
+  </plurals>
+  <string name="people_range_edit_selection">Selection edit karein</string>
+  <plurals name="people_range_save_entries">
+    <item quantity="one">%1$d entry save karein</item>
+    <item quantity="other">%1$d entries save karein</item>
+  </plurals>
+  <string name="people_range_action_new">New</string>
+  <string name="people_range_action_update">Update</string>
+  <string name="people_range_action_unchanged">Koi change nahi</string>
+  <string name="people_range_action_conflict">Conflict</string>
+  <string name="people_range_action_locked">Salary locked</string>
+  <plurals name="people_range_count_new">
+    <item quantity="one">%1$d new</item>
+    <item quantity="other">%1$d new</item>
+  </plurals>
+  <plurals name="people_range_count_update">
+    <item quantity="one">%1$d update</item>
+    <item quantity="other">%1$d updates</item>
+  </plurals>
+  <plurals name="people_range_count_unchanged">
+    <item quantity="one">%1$d unchanged</item>
+    <item quantity="other">%1$d unchanged</item>
+  </plurals>
+  <plurals name="people_range_count_conflict">
+    <item quantity="one">%1$d conflict</item>
+    <item quantity="other">%1$d conflicts</item>
+  </plurals>
+  <plurals name="people_range_count_locked">
+    <item quantity="one">%1$d din locked</item>
+    <item quantity="other">%1$d din locked</item>
+  </plurals>
+  <string name="people_range_note_locked">Is mahine ki salary approved ya paid hai</string>
+  <string name="people_range_note_pending">Staff entry approval ka wait kar rahi hai</string>
+  <string name="people_access_button">App access</string>
+  <string name="people_access_title">%1$s ka app access</string>
+  <string name="people_access_now_manager">Current role: Manager. Manager team ki attendance, expenses aur draft salaries approve karta hai.</string>
+  <string name="people_access_now_staff">Current role: Staff. Staff sirf apne records dekh aur bhej sakte hain.</string>
+  <string name="people_access_make_manager">Manager banayein</string>
+  <string name="people_access_make_staff">Staff mein badlein</string>
+  <string name="people_access_remove">App access hatayein</string>
+  <string name="people_access_manager_message">%1$s sabhi staff ke records dekh sakega aur attendance, expenses aur draft salaries approve kar sakega.</string>
+  <string name="people_access_staff_message">%1$s ab doosre staff ke records nahi dekh ya approve kar sakega.</string>
+  <string name="people_access_remove_message">%1$s ab app mein yeh business nahi khol sakega. Sab records safe rahenge. Wapas aane ke liye %1$s ko nayi join request bhejni hogi.</string>
+  <string name="people_clear_mark">Mark clear karein</string>
+  <string name="people_clear_mark_title">Yeh attendance clear karein?</string>
+  <string name="people_clear_mark_message">Isse %2$s ko %1$s wapas Not marked ho jayega. Check-in photo aur location bhi delete ho jayenge.</string>
+</resources>

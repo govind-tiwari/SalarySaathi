@@ -163,6 +163,7 @@ data class UserAppearanceConfig(
   val customFonts: List<CustomFontRecord> = emptyList(),
   val fontScale: Float = FontSizePreset.DEFAULT.scale,
   val onboardingCompleted: Boolean = false,
+  val selectedLanguageCode: String = AppLanguage.ENGLISH.code,
 ) {
   fun activeCustomTheme(): CustomThemeDefinition? =
     customThemes.firstOrNull { it.id == selectedThemeId }
@@ -176,6 +177,7 @@ data class UserAppearanceConfig(
     obj.put("selectedFontId", selectedFontId)
     obj.put("fontScale", fontScale.coerceIn(FontSizePreset.MIN_SCALE, FontSizePreset.MAX_SCALE).toDouble())
     obj.put("onboardingCompleted", onboardingCompleted)
+    obj.put("selectedLanguageCode", AppLanguage.fromCode(selectedLanguageCode).code)
     obj.put("customThemes", JSONArray().apply { customThemes.forEach { put(it.toJson()) } })
     obj.put("customFonts", JSONArray().apply { customFonts.forEach { put(it.toJson()) } })
     return obj.toString()
@@ -217,6 +219,8 @@ data class UserAppearanceConfig(
           FontSizePreset.DEFAULT.scale
         }
 
+        val safeLanguageCode = AppLanguage.fromCode(obj.optString("selectedLanguageCode", AppLanguage.ENGLISH.code)).code
+
         UserAppearanceConfig(
           selectedThemeId = validThemeId,
           customThemes = themes,
@@ -224,6 +228,7 @@ data class UserAppearanceConfig(
           customFonts = fonts,
           fontScale = safeScale,
           onboardingCompleted = obj.optBoolean("onboardingCompleted", false),
+          selectedLanguageCode = safeLanguageCode,
         )
       }.getOrElse {
         UserAppearanceConfig()
@@ -303,6 +308,12 @@ class UserPreferencesStore(private val context: Context) {
     return updated
   }
 
+  fun setLanguage(userId: String?, language: AppLanguage): UserAppearanceConfig {
+    val updated = load(userId).copy(selectedLanguageCode = language.code)
+    save(userId, updated)
+    return updated
+  }
+
   fun resetAppearanceToDefaults(userId: String?, keepOnboardingCompleted: Boolean = true): UserAppearanceConfig {
     val current = load(userId)
     val reset = UserAppearanceConfig(
@@ -312,6 +323,7 @@ class UserPreferencesStore(private val context: Context) {
       customFonts = current.customFonts,
       fontScale = FontSizePreset.DEFAULT.scale,
       onboardingCompleted = if (keepOnboardingCompleted) current.onboardingCompleted else false,
+      selectedLanguageCode = current.selectedLanguageCode,
     )
     save(userId, reset)
     return reset

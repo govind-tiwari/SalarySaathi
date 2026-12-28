@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Shared -->
+  <string name="finance_back">Back</string>
+  <string name="finance_advances">Advances</string>
+  <string name="finance_expenses">Expenses</string>
+  <string name="finance_approve">Approve</string>
+  <string name="finance_decline">Decline</string>
+  <string name="finance_reject">Reject</string>
+  <string name="finance_cancel">Cancel</string>
+  <string name="finance_save">Save</string>
+  <string name="finance_saving">Save ho raha hai...</string>
+  <string name="finance_show_all">Sab dikhayein</string>
+  <string name="finance_amount_required_label">Amount (₹) *</string>
+  <string name="finance_reason_for_rejection_label">Reject karne ka kaaran *</string>
+  <string name="finance_name_and_amount">%1$s • %2$s</string>
+
+  <!-- Employee ledger -->
+  <string name="finance_ledger_code_daily_wage">%1$s • %2$s roz</string>
+  <string name="finance_ledger_code_monthly_salary">%1$s • %2$s mahina</string>
+  <string name="finance_ledger_joined_effective">Joined %1$s • Effective %2$s</string>
+  <string name="finance_ledger_net_paid">Net paid</string>
+  <string name="finance_ledger_advance_due">Advance baaki</string>
+  <string name="finance_ledger_reimbursed">Reimbursed</string>
+  <string name="finance_ledger_tab_salary">Salary</string>
+  <string name="finance_ledger_tab_attendance">Attendance</string>
+  <string name="finance_ledger_no_payroll_title">Abhi koi payroll record nahi hai</string>
+  <string name="finance_ledger_no_payroll_subtitle">%1$s ke liye bani payslips yahan dikhengi.</string>
+  <!-- No-break space (\u00A0) and word joiner (\u2060) keep each label with its amount on one line at 360 dp. -->
+  <string name="finance_ledger_payroll_earned">Earned\u00A0%1$s • Bills\u00A0repaid\u00A0%2$s</string>
+  <string name="finance_ledger_payroll_expenses_cut">\u0020• Expenses\u00A0cut\u00A0−\u2060%1$s</string>
+  <string name="finance_ledger_payroll_advance_cut">\u0020• Advance\u00A0cut\u00A0−\u2060%1$s</string>
+  <string name="finance_ledger_payroll_correction">\u0020• Correction\u00A0%1$s</string>
+  <string name="finance_ledger_payroll_other_cut">\u0020• Other\u00A0cuts\u00A0−\u2060%1$s</string>
+  <string name="finance_ledger_net_pay">Net pay</string>
+  <string name="finance_ledger_paid_via">%2$s se %1$s paid • WhatsApp: %3$s</string>
+  <string name="finance_ledger_whatsapp_sends">WhatsApp sends</string>
+  <string name="finance_ledger_whatsapp_attempts">%1$s • Attempts: %2$d</string>
+  <string name="finance_ledger_no_advances_title">Koi advance record nahi</string>
+  <string name="finance_ledger_no_advances_subtitle">Diye gaye advance aur payroll recoveries yahan dikhengi.</string>
+  <string name="finance_ledger_balance">Balance %1$s</string>
+  <string name="finance_ledger_no_expenses_title">Koi expense claim nahi</string>
+  <string name="finance_ledger_no_expenses_subtitle">%1$s dwara submit kiye expenses yahan dikhenge.</string>
+  <string name="finance_ledger_no_attendance_title">Koi attendance log nahi</string>
+  <string name="finance_ledger_no_attendance_subtitle">Mark ki gayi attendance calendar ke neeche dikhegi.</string>
+  <string name="finance_ledger_status_with_overtime">%1$s +%2$s h</string>
+  <string name="finance_payment_method_bank">Bank</string>
+  <string name="finance_payment_method_bank_transfer">Bank transfer</string>
+  <string name="finance_payment_method_upi">UPI</string>
+  <string name="finance_payment_method_cash">Cash</string>
+  <string name="finance_payment_method_razorpay">Razorpay</string>
+
+  <!-- Expense settlement line -->
+  <string name="finance_settle_deduct_from">%1$s ki salary se kaatein</string>
+  <string name="finance_settle_reimburse_in">%1$s ki salary mein reimburse karein</string>
+  <string name="finance_settle_deducted">Salary se kata</string>
+  <string name="finance_settle_reimbursed">Salary mein reimburse hua</string>
+
+  <!-- Advances and expenses screen -->
+  <string name="finance_title">Finance</string>
+  <string name="finance_give_advance">Advance dein</string>
+  <string name="finance_submit_expense">Expense add karein</string>
+  <string name="finance_outstanding_advances">Baaki advances</string>
+  <string name="finance_outstanding_advances_subtitle">Payroll mein auto-recover hota hai</string>
+  <string name="finance_filter_all">All (%1$d)</string>
+  <string name="finance_filter_requested">Requested (%1$d)</string>
+  <string name="finance_filter_active">Active (%1$d)</string>
+  <string name="finance_filter_closed">Closed (%1$d)</string>
+  <string name="finance_filter_pending">Pending (%1$d)</string>
+  <string name="finance_filter_approved">Approved (%1$d)</string>
+  <string name="finance_filter_rejected">Rejected (%1$d)</string>
+  <string name="finance_no_advances_title">Koi salary advance nahi</string>
+  <string name="finance_no_advances_subtitle">Auto recovery ke saath staff ko advance dene ke liye + tap karein.</string>
+  <string name="finance_no_advances_filter_title">Is filter mein koi advance nahi</string>
+  <string name="finance_no_advances_filter_subtitle">Sabhi advance records dekhne ke liye All par wapas jayein.</string>
+  <string name="finance_pending_review">Review pending</string>
+  <string name="finance_to_reimburse_in_payroll">Payroll mein reimburse karna hai</string>
+  <string name="finance_to_deduct">Deduct karna hai: −%1$s</string>
+  <string name="finance_no_expenses_title">Koi expense claim nahi</string>
+  <string name="finance_no_expenses_subtitle">Staff-paid bill ya expense claim log karne ke liye + tap karein.</string>
+  <string name="finance_no_expenses_filter_title">Is filter mein koi expense nahi</string>
+  <string name="finance_no_expenses_filter_subtitle">Sabhi expense claims dekhne ke liye All par wapas jayein.</string>
+  <string name="finance_decline_advance">Advance decline karein</string>
+  <string name="finance_reject_expense">Expense reject karein</string>
+
+  <!-- Advance card -->
+  <string name="finance_status_settled">Settled</string>
+  <string name="finance_status_declined">Declined</string>
+  <string name="finance_status_requested">Requested</string>
+  <string name="finance_status_active">Active</string>
+  <string name="finance_recovery_starts">Recovery shuru: %1$s</string>
+  <string name="finance_requested_approved">Requested %1$s • Approved %2$s</string>
+  <string name="finance_declined_reason">Declined: %1$s</string>
+  <string name="finance_due_amount">Baaki %1$s</string>
+  <string name="finance_of_amount_recovered">%1$s mein se (Recovered %2$s)</string>
+  <string name="finance_repay">Repay</string>
+
+  <!-- Approve advance dialog -->
+  <string name="finance_approve_error_zero">Zero se zyada amount daalein.</string>
+  <string name="finance_approve_error_exceeds">Maange gaye %1$s se zyada nahi ho sakta.</string>
+  <string name="finance_approve_advance">Advance approve karein</string>
+  <string name="finance_employee_requested">%1$s ne %2$s maanga</string>
+  <string name="finance_approved_amount_label">Approved amount (₹)</string>
+  <string name="finance_allow_current_month">Is mahine ki salary se deduction allow karein</string>
+  <string name="finance_plan_manual">Recovery: sirf manual repayments. Salary se auto-deduct nahi hoga.</string>
+  <string name="finance_plan_full">Recovery: %2$s ki salary se poora %1$s.</string>
+  <string name="finance_plan_installment">Recovery: %2$s ki salary se har mahine %1$s, jab tak %3$s poora na ho.</string>
+  <string name="finance_approve_adjust_hint">Aap Payroll screen par Adjust se ek mahine ka deduction badal sakte hain. Balance tabhi kam hoga jab woh salary pay hogi.</string>
+
+  <!-- Expense card -->
+  <string name="finance_rejected_reason">Rejected: %1$s</string>
+
+  <!-- Give advance sheet -->
+  <string name="finance_select_staff">Staff select karein</string>
+  <string name="finance_date_given">Di gayi date</string>
+  <string name="finance_repayment_plan">Repayment plan</string>
+  <string name="finance_monthly_instalment_label">Monthly installment (₹)</string>
+  <string name="finance_installment_required">Monthly installment amount daalein.</string>
+  <string name="finance_installment_helper">Har mahine ki salary se katne wala amount. Ek baar mein poora recover karne ke liye agle payroll mein poora chunein.</string>
+  <string name="finance_note_optional">Note (optional)</string>
+  <string name="finance_save_advance">Advance save karein</string>
+
+  <!-- Add expense sheet -->
+  <string name="finance_add_expense">Expense add karein</string>
+  <string name="finance_staff_member">Staff member</string>
+  <string name="finance_category">Category</string>
+  <string name="finance_description_label">Description *</string>
+  <string name="finance_description_placeholder">e.g. Fuel ya site materials</string>
+  <string name="finance_date">Date</string>
+  <string name="finance_save_expense">Expense save karein</string>
+
+  <!-- Record repayment dialog -->
+  <string name="finance_record_repayment">Repayment record karein</string>
+  <string name="finance_balance_due">Balance baaki: %1$s</string>
+  <string name="finance_note">Note</string>
+  <string name="finance_note_placeholder">Cash / UPI</string>
+
+  <!-- Approve expense confirmation -->
+  <string name="finance_approve_expense_title">Yeh expense approve karein?</string>
+  <string name="finance_approve_expense_message">Yeh %2$s ke liye %1$s approve karta hai.</string>
+  <string name="finance_approve_deduction_message">Yeh %2$s ki salary se %1$s kaat-ta hai.</string>
+  <string name="finance_delete_expense">Delete</string>
+  <string name="finance_delete_expense_title">Yeh expense delete karein?</string>
+  <string name="finance_delete_expense_message">Yeh %2$s ka %1$s expense delete kar dega. Ise undo nahi kar sakte.</string>
+  <string name="finance_approve_rejected">Phir bhi approve karein</string>
+  <string name="finance_cancel_advance">Advance cancel karein</string>
+  <string name="finance_cancel_advance_title">Yeh advance cancel karein?</string>
+  <string name="finance_cancel_advance_message">Yeh %2$s ka %1$s advance delete kar dega aur due amount se hata dega. Sirf tabhi karein jab paisa nahi diya gaya ho.</string>
+  <string name="finance_keep">Rakhein</string>
+  <string name="finance_ledger_selfie_cd">%1$s ki check-in photo</string>
+  <string name="finance_ledger_reviewed_by">%1$s dwara reviewed</string>
+  <string name="finance_ledger_waiting">Approval ka intezaar</string>
+  <string name="finance_ledger_rejected">Rejected</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Payment details as text -->
+  <string name="share_payment">Details share karein</string>
+  <string name="share_payment_chooser">Payment details share karein</string>
+  <string name="share_no_app">Is phone par ise share karne ke liye koi app nahi hai.</string>
+  <string name="share_advance_title">*%1$s* se aapka salary advance:</string>
+  <string name="share_advance_amount">Advance amount: %1$s</string>
+  <string name="share_advance_date">Date: %1$s</string>
+  <string name="share_advance_recovered">Ab tak recover hua: %1$s</string>
+  <string name="share_advance_remaining">Baaki: *%1$s*</string>
+  <string name="share_salary_title">*%2$s* se *%1$s* ki aapki salary paid ho gayi hai.</string>
+  <string name="share_salary_net_pay">Net pay: *%1$s*</string>
+  <string name="share_salary_method">Payment method: %1$s</string>
+  <string name="share_salary_date">Payment date: %1$s</string>
+
+  <!-- Payslips for many staff -->
+  <string name="share_slips_button">Kai payslips share karein</string>
+  <string name="share_slips_chooser">Payslip PDFs share karein</string>
+  <string name="share_slips_title">%1$s ki payslips share karein</string>
+  <string name="share_slips_warning">Sabhi files EK chat ya app par jayengi. Us person ko aapke chune hue har staff member ki salary dikhegi. Har kisi ko sirf uski apni payslip bhejne ke liye uske card par WhatsApp button use karein.</string>
+  <string name="share_slips_drafts_hidden">Draft salaries is list mein nahi hain.</string>
+  <string name="share_slips_selected">%2$d mein se %1$d selected</string>
+  <string name="share_slips_select_all">Sab select karein</string>
+  <string name="share_slips_clear">Clear</string>
+  <string name="share_slips_progress">%2$d mein se %1$d payslip ban rahi hai…</string>
+  <string name="share_slips_failed">Inke liye payslip nahi ban saki: %1$s.</string>
+  <plurals name="share_slips_confirm">
+    <item quantity="one">%1$d payslip share karein</item>
+    <item quantity="other">%1$d payslips share karein</item>
+  </plurals>
+  <plurals name="share_slips_confirm_rest">
+    <item quantity="one">Baaki %1$d payslip share karein</item>
+    <item quantity="other">Baaki %1$d payslips share karein</item>
+  </plurals>
+</resources>

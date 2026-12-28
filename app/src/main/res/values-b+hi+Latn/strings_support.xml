@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Language Selector -->
+    <string name="settings_language_section">Language</string>
+    <string name="settings_language_title">App ki language</string>
+    <string name="settings_language_subtitle">Change poore app mein turant apply ho jayega</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_hindi">हिन्दी</string>
+    <string name="settings_language_hinglish">Hinglish</string>
+
+    <!-- Settings Contact Support Entry -->
+    <string name="settings_contact_support_title">Support se sampark karein</string>
+    <string name="settings_contact_support_subtitle">Help aur feedback ke liye WhatsApp ya call karein</string>
+
+    <!-- Contact Support Sheet -->
+    <string name="support_title">Contact Support</string>
+    <string name="support_subtitle">Topic chunein aur WhatsApp ya phone par humse connect karein.</string>
+    <string name="support_close">Band karein</string>
+    <string name="support_category_heading">Hum aapki kya help kar sakte hain?</string>
+
+    <string name="support_cat_customisation_title">Feature customisation</string>
+    <string name="support_cat_customisation_desc">Apni team ke liye kisi existing feature mein change request karein.</string>
+    <string name="support_cat_suggestion_title">Naye feature ka suggestion</string>
+    <string name="support_cat_suggestion_desc">Koi naya feature idea share karein jo aap app mein chahte hain.</string>
+    <string name="support_cat_technical_title">Technical problem</string>
+    <string name="support_cat_technical_desc">Kisi error, crash, ya galat behaviour ki jankari dein.</string>
+    <string name="support_cat_general_title">General sawal</string>
+    <string name="support_cat_general_desc">Plans, setup, salary, attendance ya app use se jude sawal poochein.</string>
+    <string name="support_cat_other_title">Other help</string>
+    <string name="support_cat_other_desc">Kisi bhi aur topic par hamari team se baat karein.</string>
+
+    <!-- Feature Customisation Structured Form -->
+    <string name="support_custom_heading">Customisation details</string>
+    <string name="support_custom_feature_label">Kaunsa feature customise karna hai</string>
+    <string name="support_custom_feature_placeholder">Jaise: Monthly salary summary</string>
+    <string name="support_custom_current_label">Abhi kya hota hai</string>
+    <string name="support_custom_current_placeholder">Current behaviour ke baare mein likhein</string>
+    <string name="support_custom_expected_label">Kaisa hona chahiye</string>
+    <string name="support_custom_expected_placeholder">Batayein ki yeh kaise kaam karna chahiye</string>
+    <string name="support_custom_reason_label">Yeh change kyun chahiye</string>
+    <string name="support_custom_reason_placeholder">Isse aapke business ko kya help hogi?</string>
+    <string name="support_custom_notes_label">Extra details (optional)</string>
+    <string name="support_custom_notes_placeholder">Koi example ya extra context</string>
+
+    <!-- General Message -->
+    <string name="support_message_heading">Aapka message (optional)</string>
+    <string name="support_message_placeholder">WhatsApp mein bhejne ke liye short message likhein</string>
+
+    <!-- Actions & Disclaimers -->
+    <string name="support_whatsapp_button">WhatsApp kholein (%1$s)</string>
+    <string name="support_call_button">Support ko call karein (%1$s)</string>
+    <string name="support_whatsapp_disclaimer">WhatsApp kholein par tap karne se prefilled message WhatsApp mein khulega taaki aap review karke khud bhej sakein. Request apne aap submit nahi hoti.</string>
+    <string name="support_whatsapp_unavailable">Is device par WhatsApp ya browser nahi khul saka. Aap seedhe %1$s par message kar sakte hain ya call kar sakte hain.</string>
+    <string name="support_call_unavailable">Is device par phone dialer nahi khul saka. Please %1$s par directly call karein.</string>
+</resources>

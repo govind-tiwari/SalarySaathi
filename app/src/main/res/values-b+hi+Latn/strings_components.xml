@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Common buttons -->
+  <string name="common_select">Select</string>
+  <string name="common_cancel">Cancel</string>
+  <string name="common_close">Close</string>
+  <string name="common_next">Next</string>
+  <string name="common_back">Back</string>
+  <string name="common_skip">Skip</string>
+  <string name="common_try_again">Dobara try karein</string>
+
+  <!-- Date and time pickers -->
+  <string name="common_open_calendar_picker_for">%1$s ke liye calendar picker kholein</string>
+  <string name="common_open_time_picker_for">%1$s ke liye time picker kholein</string>
+  <string name="common_choose_field">%1$s chunein</string>
+  <string name="common_select_time">Time select karein</string>
+  <string name="common_set_time">Time set karein</string>
+  <string name="common_select_payroll_month">Payroll month select karein</string>
+  <string name="common_previous_year">Pichla saal</string>
+  <string name="common_next_year">Agla saal</string>
+  <string-array name="common_month_short_names">
+    <item>Jan</item>
+    <item>Feb</item>
+    <item>Mar</item>
+    <item>Apr</item>
+    <item>May</item>
+    <item>Jun</item>
+    <item>Jul</item>
+    <item>Aug</item>
+    <item>Sep</item>
+    <item>Oct</item>
+    <item>Nov</item>
+    <item>Dec</item>
+  </string-array>
+
+  <!-- Attendance monthly calendar -->
+  <string name="common_previous_month">Pichla mahina</string>
+  <string name="common_next_month">Agla mahina</string>
+  <string name="common_calendar_tap_any_date">Dekhne ke liye kisi bhi date par tap karein</string>
+  <string name="common_calendar_active_staff">%1$d active staff</string>
+  <string name="common_calendar_legend_present">Present (%1$d)</string>
+  <string name="common_calendar_legend_half">Half (%1$d)</string>
+  <string name="common_calendar_legend_absent">Absent (%1$d)</string>
+  <string name="common_calendar_legend_not_marked">Mark nahi (%1$d)</string>
+  <string name="common_calendar_legend_off">Weekly off ya holiday</string>
+  <string-array name="common_weekday_initials">
+    <item>S</item>
+    <item>M</item>
+    <item>T</item>
+    <item>W</item>
+    <item>T</item>
+    <item>F</item>
+    <item>S</item>
+  </string-array>
+  <string name="common_calendar_day_today">aaj</string>
+  <string name="common_calendar_day_present">present</string>
+  <string name="common_calendar_day_half_day">half day</string>
+  <string name="common_calendar_day_absent">absent</string>
+  <string name="common_calendar_day_not_filled">mark nahi</string>
+  <string name="common_calendar_day_approval_pending">approval pending</string>
+  <string name="common_state_selected">Selected</string>
+  <string name="common_state_not_selected">Selected nahi</string>
+
+  <!-- Minimal components -->
+  <string name="common_settings">Settings</string>
+  <string name="common_hide_section">%1$s chhupayein</string>
+  <string name="common_show_section">%1$s dikhayein</string>
+
+  <!-- Feedback and dialogs -->
+  <string name="common_error">Error</string>
+  <string name="common_dismiss_error">Error hatayein</string>
+
+  <!-- Onboarding tour -->
+  <string name="common_onboarding_step_counter">Step %1$d / %2$d</string>
+  <string name="common_onboarding_change_theme">Theme aur text size badlein</string>
+  <string name="common_onboarding_get_started">Shuru karein</string>
+
+  <!-- Offline banner -->
+  <string name="common_offline_banner">Internet nahi hai. Aap kaam jaari rakh sakte hain; online aane par changes bhej diye jayenge.</string>
+
+  <!-- Finance widgets -->
+  <string name="common_salary_settlement">Salary settlement</string>
+  <string name="common_settle_this_month">Is mahine ki salary mein settle karein</string>
+  <string name="common_settlement_after_approval">Yeh amount sirf approval ke baad aur sirf ek baar apply hota hai.</string>
+  <string name="common_history">History</string>
+  <!-- Attendance monthly calendar: off-day mark, spoken off-day words, legend without counts (all-staff view) -->
+  <string name="common_calendar_off_mark">Off</string>
+  <string name="common_calendar_day_weekly_off">weekly off</string>
+  <string name="common_calendar_day_holiday">holiday</string>
+  <string name="common_calendar_legend_present_plain">Present</string>
+  <string name="common_calendar_legend_half_plain">Half</string>
+  <string name="common_calendar_legend_absent_plain">Absent</string>
+  <string name="common_calendar_legend_not_marked_plain">Mark nahi</string>
+  <!-- Attendance monthly calendar, all-staff view: spoken count of staff for each status on one day -->
+  <plurals name="common_calendar_count_present">
+    <item quantity="one">%d present</item>
+    <item quantity="other">%d present</item>
+  </plurals>
+  <plurals name="common_calendar_count_half_day">
+    <item quantity="one">%d half day</item>
+    <item quantity="other">%d half days</item>
+  </plurals>
+  <plurals name="common_calendar_count_absent">
+    <item quantity="one">%d absent</item>
+    <item quantity="other">%d absent</item>
+  </plurals>
+  <plurals name="common_calendar_count_not_marked">
+    <item quantity="one">%d mark nahi</item>
+    <item quantity="other">%d mark nahi</item>
+  </plurals>
+  <plurals name="common_calendar_count_weekly_off">
+    <item quantity="one">%d weekly off par</item>
+    <item quantity="other">%d weekly off par</item>
+  </plurals>
+  <plurals name="common_calendar_count_holiday">
+    <item quantity="one">%d holiday par</item>
+    <item quantity="other">%d holiday par</item>
+  </plurals>
+</resources>
