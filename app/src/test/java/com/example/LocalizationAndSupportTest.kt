@@ -95,11 +95,12 @@ class LocalizationAndSupportTest {
   }
 
   @Test
-  fun `ContactSupportHelper exposes exact WhatsApp and phone constants`() {
+  fun `ContactSupportHelper exposes exact WhatsApp, phone, and email constants`() {
     assertEquals("+91 99343 09053", ContactSupportHelper.WHATSAPP_DISPLAY)
     assertEquals("https://wa.me/919934309053", ContactSupportHelper.WHATSAPP_BASE_URL)
     assertEquals("7903603102", ContactSupportHelper.PHONE_DISPLAY)
     assertEquals("tel:7903603102", ContactSupportHelper.PHONE_TEL_URL)
+    assertEquals("support@whishpertales.store", ContactSupportHelper.SUPPORT_EMAIL)
   }
 
   @Test
@@ -208,5 +209,51 @@ class LocalizationAndSupportTest {
 
     val decoded = URLDecoder.decode(encodedQuery, "UTF-8")
     assertEquals(rawMessage, decoded)
+  }
+
+  @Test
+  fun `buildEmailSubject supports all 5 categories across all 3 languages`() {
+    for (language in AppLanguage.entries) {
+      for (category in SupportCategory.entries) {
+        val subject = ContactSupportHelper.buildEmailSubject(language, category)
+        assertTrue(subject.contains("SalarySaathi"))
+        assertTrue(subject.contains(": "))
+        assertTrue(subject.substringAfter(": ").isNotBlank())
+      }
+    }
+    assertEquals(
+      "SalarySaathi Support: Technical issue",
+      ContactSupportHelper.buildEmailSubject(AppLanguage.ENGLISH, SupportCategory.TECHNICAL_ISSUE),
+    )
+    assertEquals(
+      "SalarySaathi सपोर्ट: तकनीकी समस्या",
+      ContactSupportHelper.buildEmailSubject(AppLanguage.HINDI, SupportCategory.TECHNICAL_ISSUE),
+    )
+    assertEquals(
+      "SalarySaathi Support: Technical problem",
+      ContactSupportHelper.buildEmailSubject(AppLanguage.HINGLISH, SupportCategory.TECHNICAL_ISSUE),
+    )
+  }
+
+  @Test
+  fun `buildEmailMailtoUri encodes recipient, subject, body, special chars, and Devanagari UTF-8`() {
+    val rawSubject = "SalarySaathi Support: R&D? #100"
+    val rawBody = "नमस्ते SalarySaathi!\nTopic: Payroll & Ledger? #1\nPlease help."
+    val uri = ContactSupportHelper.buildEmailMailtoUri(rawSubject, rawBody)
+
+    assertTrue(uri.startsWith("mailto:${ContactSupportHelper.SUPPORT_EMAIL}?subject="))
+    val encodedSubject = uri.substringAfter("?subject=").substringBefore("&body=")
+    val encodedBody = uri.substringAfter("&body=")
+
+    for (part in listOf(encodedSubject, encodedBody)) {
+      assertFalse("Spaces should be %20, not +", part.contains("+"))
+      assertFalse("Raw '&' must be encoded", part.contains("&"))
+      assertFalse("Raw '?' must be encoded", part.contains("?"))
+      assertFalse("Raw '#' must be encoded", part.contains("#"))
+      assertFalse("Raw newline must be encoded", part.contains("\n"))
+    }
+    assertTrue("Spaces should encode to %20", encodedBody.contains("%20"))
+    assertEquals(rawSubject, URLDecoder.decode(encodedSubject, "UTF-8"))
+    assertEquals(rawBody, URLDecoder.decode(encodedBody, "UTF-8"))
   }
 }

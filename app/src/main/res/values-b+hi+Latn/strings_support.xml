@@ -10,11 +10,11 @@
 
     <!-- Settings Contact Support Entry -->
     <string name="settings_contact_support_title">Support se sampark karein</string>
-    <string name="settings_contact_support_subtitle">Help aur feedback ke liye WhatsApp ya call karein</string>
+    <string name="settings_contact_support_subtitle">Help aur feedback ke liye WhatsApp, email ya call karein</string>
 
     <!-- Contact Support Sheet -->
     <string name="support_title">Contact Support</string>
-    <string name="support_subtitle">Topic chunein aur WhatsApp ya phone par humse connect karein.</string>
+    <string name="support_subtitle">Topic chunein aur WhatsApp, email ya phone par humse connect karein.</string>
     <string name="support_close">Band karein</string>
     <string name="support_category_heading">Hum aapki kya help kar sakte hain?</string>
 
@@ -44,12 +44,14 @@
 
     <!-- General Message -->
     <string name="support_message_heading">Aapka message (optional)</string>
-    <string name="support_message_placeholder">WhatsApp mein bhejne ke liye short message likhein</string>
+    <string name="support_message_placeholder">WhatsApp ya email mein bhejne ke liye short message likhein</string>
 
     <!-- Actions & Disclaimers -->
     <string name="support_whatsapp_button">WhatsApp kholein (%1$s)</string>
+    <string name="support_email_button">Email bhejein (%1$s)</string>
     <string name="support_call_button">Support ko call karein (%1$s)</string>
-    <string name="support_whatsapp_disclaimer">WhatsApp kholein par tap karne se prefilled message WhatsApp mein khulega taaki aap review karke khud bhej sakein. Request apne aap submit nahi hoti.</string>
-    <string name="support_whatsapp_unavailable">Is device par WhatsApp ya browser nahi khul saka. Aap seedhe %1$s par message kar sakte hain ya call kar sakte hain.</string>
+    <string name="support_whatsapp_disclaimer">WhatsApp kholein ya Email bhejein par tap karne se prefilled message aapke app mein khulega taaki aap review karke khud bhej sakein. Request apne aap submit nahi hoti.</string>
+    <string name="support_whatsapp_unavailable">Is device par WhatsApp ya browser nahi khul saka. Aap seedhe %1$s par message kar sakte hain, email kar sakte hain ya call kar sakte hain.</string>
+    <string name="support_email_unavailable">Is device par email app nahi khul saka. Please %1$s par directly email karein.</string>
     <string name="support_call_unavailable">Is device par phone dialer nahi khul saka. Please %1$s par directly call karein.</string>
 </resources>

@@ -10,11 +10,11 @@
 
     <!-- Settings Contact Support Entry -->
     <string name="settings_contact_support_title">Contact Support</string>
-    <string name="settings_contact_support_subtitle">WhatsApp or call us for help &amp; feedback</string>
+    <string name="settings_contact_support_subtitle">WhatsApp, email, or call us for help &amp; feedback</string>
 
     <!-- Contact Support Sheet -->
     <string name="support_title">Contact Support</string>
-    <string name="support_subtitle">Choose a topic and reach us on WhatsApp or by phone.</string>
+    <string name="support_subtitle">Choose a topic and reach us on WhatsApp, by email, or by phone.</string>
     <string name="support_close">Close</string>
     <string name="support_category_heading">How can we help?</string>
 
@@ -44,12 +44,14 @@
 
     <!-- General Message -->
     <string name="support_message_heading">Your message (optional)</string>
-    <string name="support_message_placeholder">Write a short message to include in WhatsApp</string>
+    <string name="support_message_placeholder">Write a short message to include in WhatsApp or email</string>
 
     <!-- Actions & Disclaimers -->
     <string name="support_whatsapp_button">Open WhatsApp (%1$s)</string>
+    <string name="support_email_button">Email Support (%1$s)</string>
     <string name="support_call_button">Call Support (%1$s)</string>
-    <string name="support_whatsapp_disclaimer">Tapping Open WhatsApp opens WhatsApp with a prefilled message so you can review and send it yourself. Requests are not submitted automatically.</string>
-    <string name="support_whatsapp_unavailable">Could not open WhatsApp or a browser on this device. You can message us manually at %1$s or call support.</string>
+    <string name="support_whatsapp_disclaimer">Tapping Open WhatsApp or Email Support opens your app with a prefilled message so you can review and send it yourself. Requests are not submitted automatically.</string>
+    <string name="support_whatsapp_unavailable">Could not open WhatsApp or a browser on this device. You can message us manually at %1$s, email us, or call support.</string>
+    <string name="support_email_unavailable">Could not open an email app on this device. Please email us manually at %1$s.</string>
     <string name="support_call_unavailable">Could not open the phone dialer on this device. Please dial %1$s manually.</string>
 </resources>

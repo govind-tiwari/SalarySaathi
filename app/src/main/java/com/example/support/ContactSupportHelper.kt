@@ -30,6 +30,7 @@ object ContactSupportHelper {
   const val WHATSAPP_BASE_URL = "https://wa.me/919934309053"
   const val PHONE_DISPLAY = "7903603102"
   const val PHONE_TEL_URL = "tel:7903603102"
+  const val SUPPORT_EMAIL = "support@whishpertales.store"
 
   fun buildWhatsAppMessage(
     language: AppLanguage,
@@ -124,6 +125,41 @@ object ContactSupportHelper {
       true
     } catch (_: Exception) {
       false
+    }
+  }
+
+  fun buildEmailSubject(language: AppLanguage, category: SupportCategory): String = when (language) {
+    AppLanguage.ENGLISH -> "SalarySaathi Support: ${categoryLabelEnglish(category)}"
+    AppLanguage.HINDI -> "SalarySaathi सपोर्ट: ${categoryLabelHindi(category)}"
+    AppLanguage.HINGLISH -> "SalarySaathi Support: ${categoryLabelHinglish(category)}"
+  }
+
+  fun buildEmailMailtoUri(subject: String, body: String): String {
+    val encodedSubject = URLEncoder.encode(subject, "UTF-8").replace("+", "%20")
+    val encodedBody = URLEncoder.encode(body, "UTF-8").replace("+", "%20")
+    return "mailto:$SUPPORT_EMAIL?subject=$encodedSubject&body=$encodedBody"
+  }
+
+  fun openEmail(context: Context, subject: String, body: String): Boolean {
+    return try {
+      val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+        if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(intent)
+      true
+    } catch (_: Exception) {
+      try {
+        val fallbackIntent = Intent(Intent.ACTION_SENDTO, Uri.parse(buildEmailMailtoUri(subject, body))).apply {
+          if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(fallbackIntent)
+        true
+      } catch (_: Exception) {
+        false
+      }
     }
   }
 

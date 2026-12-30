@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.SupportAgent
@@ -57,6 +58,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
@@ -133,6 +135,10 @@ fun ContactSupportSheet(
   val whatsappUnavailableText = stringResource(
     R.string.support_whatsapp_unavailable,
     ContactSupportHelper.WHATSAPP_DISPLAY,
+  )
+  val emailUnavailableText = stringResource(
+    R.string.support_email_unavailable,
+    ContactSupportHelper.SUPPORT_EMAIL,
   )
   val callUnavailableText = stringResource(
     R.string.support_call_unavailable,
@@ -333,27 +339,30 @@ fun ContactSupportSheet(
         }
       }
 
+      val buildSupportMessage: () -> String = {
+        ContactSupportHelper.buildWhatsAppMessage(
+          language = selectedLanguage,
+          category = selectedCategory,
+          userMessage = generalMessage,
+          customization = if (selectedCategory == SupportCategory.FEATURE_CUSTOMISATION) {
+            FeatureCustomizationDetails(
+              featureName = featureName,
+              currentBehavior = currentBehavior,
+              expectedBehavior = expectedBehavior,
+              reason = reason,
+              additionalNotes = additionalNotes,
+            )
+          } else {
+            null
+          },
+        )
+      }
+
       Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Button(
           onClick = {
             actionError = null
-            val message = ContactSupportHelper.buildWhatsAppMessage(
-              language = selectedLanguage,
-              category = selectedCategory,
-              userMessage = generalMessage,
-              customization = if (selectedCategory == SupportCategory.FEATURE_CUSTOMISATION) {
-                FeatureCustomizationDetails(
-                  featureName = featureName,
-                  currentBehavior = currentBehavior,
-                  expectedBehavior = expectedBehavior,
-                  reason = reason,
-                  additionalNotes = additionalNotes,
-                )
-              } else {
-                null
-              },
-            )
-            val opened = ContactSupportHelper.openWhatsApp(context, message)
+            val opened = ContactSupportHelper.openWhatsApp(context, buildSupportMessage())
             if (!opened) {
               actionError = whatsappUnavailableText
             }
@@ -373,6 +382,35 @@ fun ContactSupportSheet(
           Text(
             text = stringResource(R.string.support_whatsapp_button, ContactSupportHelper.WHATSAPP_DISPLAY),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+
+        OutlinedButton(
+          onClick = {
+            actionError = null
+            val subject = ContactSupportHelper.buildEmailSubject(selectedLanguage, selectedCategory)
+            val opened = ContactSupportHelper.openEmail(context, subject, buildSupportMessage())
+            if (!opened) {
+              actionError = emailUnavailableText
+            }
+          },
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 50.dp)
+            .testTag("support_email_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Outlined.Email,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(Modifier.width(8.dp))
+          Text(
+            text = stringResource(R.string.support_email_button, ContactSupportHelper.SUPPORT_EMAIL),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
           )
         }
 
