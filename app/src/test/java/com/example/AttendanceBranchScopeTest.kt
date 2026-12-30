@@ -81,7 +81,9 @@ class AttendanceBranchScopeTest {
   @Test
   fun `holiday and date range follow the branch filter`() {
     show()
+    composeRule.onNodeWithTag("attendance_open_filters_button").performClick()
     composeRule.onNodeWithTag("attendance_branch_b2").performScrollTo().performClick()
+    composeRule.onNodeWithTag("filter_sheet_done_button").performClick()
     composeRule.onNodeWithText("0 of 1 marked").assertIsDisplayed()
     composeRule.onNodeWithTag("open_attendance_range_button").performClick()
     composeRule.onNodeWithTag("bulk_holiday_button").performClick()
@@ -96,12 +98,14 @@ class AttendanceBranchScopeTest {
   @Test
   fun `staff without a branch can be found, and a deleted branch falls back to all`() {
     show()
+    composeRule.onNodeWithTag("attendance_open_filters_button").performClick()
     composeRule.onNodeWithTag("attendance_branch_none").performScrollTo().performClick()
-    composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("register_filter_all"))
+    composeRule.onNodeWithTag("register_filter_all").performScrollTo()
     composeRule.onNodeWithText("All 1").assertIsDisplayed()
 
-    composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("branch_chip_row"))
+    composeRule.onNodeWithTag("branch_chip_row").performScrollTo()
     composeRule.onNodeWithTag("attendance_branch_b2").performScrollTo().performClick()
+    composeRule.onNodeWithTag("filter_sheet_done_button").performClick()
     composeRule.runOnIdle { data = data.copy(branches = listOf(Branch(id = "b1", name = "Main Shop"), Branch(id = "b3", name = "Site"))) }
     composeRule.onNodeWithText("0 of 3 marked").assertIsDisplayed()
   }

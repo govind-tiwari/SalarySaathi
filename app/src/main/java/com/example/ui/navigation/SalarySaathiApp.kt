@@ -6,8 +6,15 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -46,9 +53,10 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HowToReg
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +65,7 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -79,9 +88,11 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -99,9 +110,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.R
 import com.example.ads.AdsManager
@@ -118,12 +131,15 @@ import com.example.data.preferences.UserPreferencesStore
 import com.example.data.repository.LedgerRepository
 import com.example.data.repository.SalarySaathiRepository
 import com.example.domain.FormValidators
+import com.example.ui.components.BottomSheetDialogFrame
+import com.example.ui.components.leftEdgeSwipeBack
 import com.example.ui.components.OfflineBanner
 import com.example.ui.components.ActionableErrorBanner
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.FieldValidationText
 import com.example.ui.components.OnboardingTourDialog
 import com.example.ui.components.SettingsProfileButton
+import com.example.ui.components.WorkspaceSkeletonLoader
 import com.example.ui.screens.AdvancesExpensesScreen
 import com.example.ui.screens.AppearanceSettingsSheet
 import com.example.ui.screens.AttendanceScreen
@@ -560,14 +576,16 @@ private fun AuthenticatedWorkspace(
           Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.widthIn(max = 420.dp),
+            modifier = Modifier
+              .fillMaxWidth()
+              .widthIn(max = 460.dp),
           ) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            WorkspaceSkeletonLoader()
             Text(
               text = stringResource(R.string.shell_loading_title),
-              style = MaterialTheme.typography.titleMedium,
-              color = MaterialTheme.colorScheme.onBackground,
-              fontWeight = FontWeight.SemiBold,
+              style = MaterialTheme.typography.titleSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              fontWeight = FontWeight.Medium,
               textAlign = TextAlign.Center,
             )
             if (isTakingLong) {
@@ -770,35 +788,47 @@ private fun AuthenticatedWorkspace(
         showReportsScreen = false
       }
 
-      // Secondary full-screen routes (Owner only) with BackHandler inside each screen
+      // Secondary full-screen routes (Owner only) with BackHandler inside each screen + left-edge swipe back
       if (ledgerEmployee != null && role == WorkspaceRole.OWNER) {
         WithRoleBar(role, company) {
-          EmployeeLedgerScreen(
-            employee = ledgerEmployee,
-            data = data,
-            onBack = { ledgerEmployeeId = null },
-            onOpenPayslip = { rec ->
-              viewModel.selectMonthKey(rec.periodKey)
-              ledgerEmployeeId = null
-              selectedTab = 4
-            },
-          )
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .leftEdgeSwipeBack(onBack = { ledgerEmployeeId = null }),
+          ) {
+            EmployeeLedgerScreen(
+              employee = ledgerEmployee,
+              data = data,
+              onBack = { ledgerEmployeeId = null },
+              onOpenPayslip = { rec ->
+                viewModel.selectMonthKey(rec.periodKey)
+                ledgerEmployeeId = null
+                selectedTab = 4
+              },
+            )
+          }
         }
         return
       }
 
       if (showReportsScreen && role == WorkspaceRole.OWNER) {
         WithRoleBar(role, company) {
-          ReportsAndLogsScreen(
-            data = data,
-            onRetryWhatsApp = { log, newStatus ->
-              company?.let { viewModel.retryWhatsAppDelivery(it.id, log, newStatus) }
-            },
-            onBack = { showReportsScreen = false },
-            snackbarHostState = snackbarHostState,
-            sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
-            onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
-          )
+          Box(
+            modifier = Modifier
+              .fillMaxSize()
+              .leftEdgeSwipeBack(onBack = { showReportsScreen = false }),
+          ) {
+            ReportsAndLogsScreen(
+              data = data,
+              onRetryWhatsApp = { log, newStatus ->
+                company?.let { viewModel.retryWhatsAppDelivery(it.id, log, newStatus) }
+              },
+              onBack = { showReportsScreen = false },
+              snackbarHostState = snackbarHostState,
+              sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
+              onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
+            )
+          }
         }
         return
       }
@@ -926,52 +956,79 @@ private fun AuthenticatedWorkspace(
                   )
                 }
 
+                val routeKey = when {
+                  showPersonalLedger -> "personal_ledger"
+                  showSettings -> "settings"
+                  else -> "tab_${role.name}_${company?.id}_$safeTab"
+                }
+                AnimatedContent(
+                  targetState = routeKey,
+                  transitionSpec = {
+                    (fadeIn(tween(190)) + scaleIn(
+                      animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+                      initialScale = 0.96f,
+                    )) togetherWith fadeOut(tween(120))
+                  },
+                  label = "screen_container_transition",
+                ) { activeKey ->
                 when {
-                  showPersonalLedger -> SharedLedgerHub(
-                    ledgerViewModel = ledgerViewModel,
-                    currentUserId = currentUserId,
-                    ownerDisplayName = userName,
-                    isCompanyOwner = company != null && role == WorkspaceRole.OWNER,
-                    companyId = company?.id,
-                    companyName = company?.name,
-                    companyEmployees = if (company != null && role == WorkspaceRole.OWNER) data.employees else emptyList(),
-                    defaultToPersonal = company == null || role == WorkspaceRole.OWNER,
-                    sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
-                    onBack = { showPersonalLedger = false },
-                    onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
-                  )
+                  activeKey == "personal_ledger" -> Box(
+                    modifier = Modifier
+                      .fillMaxSize()
+                      .leftEdgeSwipeBack(onBack = { showPersonalLedger = false }),
+                  ) {
+                    SharedLedgerHub(
+                      ledgerViewModel = ledgerViewModel,
+                      currentUserId = currentUserId,
+                      ownerDisplayName = userName,
+                      isCompanyOwner = company != null && role == WorkspaceRole.OWNER,
+                      companyId = company?.id,
+                      companyName = company?.name,
+                      companyEmployees = if (company != null && role == WorkspaceRole.OWNER) data.employees else emptyList(),
+                      defaultToPersonal = company == null || role == WorkspaceRole.OWNER,
+                      sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
+                      onBack = { showPersonalLedger = false },
+                      onMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                    )
+                  }
 
-                  showSettings -> SettingsScreen(
-                    data = data,
-                    userName = userName,
-                    userEmail = userEmail,
-                    onBack = { showSettings = false },
-                    onSelectCompany = switchCompany,
-                    onOpenJoinCompany = { showJoinCompanySheet = true },
-                    onOpenRegisterCompany = { showRegisterCompanySheet = true },
-                    onSignOut = { showSignOutConfirm = true },
-                    onEditCompany = { showEditCompanySheet = true },
-                    onAddBranch = { showAddBranchDialog = true },
-                    onOpenBranding = { showBrandingSheet = true },
-                    onOpenBilling = { showRazorpayBillingSheet = true },
-                    onOpenAppearance = { showAppearanceSheet = true },
-                    onShowGuide = {
-                      onUpdateAppearance(appearanceConfig.copy(onboardingCompleted = false))
-                      showOnboardingTour = true
-                    },
-                    onEditBranch = { editingBranchId = it.id },
-                    onOpenLedger = {
-                      showSettings = false
-                      showPersonalLedger = true
-                    },
-                    sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
-                    onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
-                    notificationPreferences = notificationPreferences,
-                    onUpdateNotificationPreferences = viewModel::updateNotificationPreferences,
-                    selectedLanguage = selectedLanguage,
-                    onSelectLanguage = onSelectLanguage,
-                    onOpenSupport = { showContactSupportSheet = true },
-                  )
+                  activeKey == "settings" -> Box(
+                    modifier = Modifier
+                      .fillMaxSize()
+                      .leftEdgeSwipeBack(onBack = { showSettings = false }),
+                  ) {
+                    SettingsScreen(
+                      data = data,
+                      userName = userName,
+                      userEmail = userEmail,
+                      onBack = { showSettings = false },
+                      onSelectCompany = switchCompany,
+                      onOpenJoinCompany = { showJoinCompanySheet = true },
+                      onOpenRegisterCompany = { showRegisterCompanySheet = true },
+                      onSignOut = { showSignOutConfirm = true },
+                      onEditCompany = { showEditCompanySheet = true },
+                      onAddBranch = { showAddBranchDialog = true },
+                      onOpenBranding = { showBrandingSheet = true },
+                      onOpenBilling = { showRazorpayBillingSheet = true },
+                      onOpenAppearance = { showAppearanceSheet = true },
+                      onShowGuide = {
+                        onUpdateAppearance(appearanceConfig.copy(onboardingCompleted = false))
+                        showOnboardingTour = true
+                      },
+                      onEditBranch = { editingBranchId = it.id },
+                      onOpenLedger = {
+                        showSettings = false
+                        showPersonalLedger = true
+                      },
+                      sharedLedgerEnabled = featurePreferences.sharedLedgerEnabled,
+                      onToggleSharedLedger = viewModel::updateSharedLedgerEnabled,
+                      notificationPreferences = notificationPreferences,
+                      onUpdateNotificationPreferences = viewModel::updateNotificationPreferences,
+                      selectedLanguage = selectedLanguage,
+                      onSelectLanguage = onSelectLanguage,
+                      onOpenSupport = { showContactSupportSheet = true },
+                    )
+                  }
 
                   company == null || role == WorkspaceRole.OWNER -> {
                     when (safeTab) {
@@ -1336,6 +1393,7 @@ private fun AuthenticatedWorkspace(
                     )
                   }
                 }
+                }
               }
             }
           }
@@ -1631,102 +1689,129 @@ private fun AddBranchDialog(
     return
   }
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(if (existing == null) R.string.shell_branch_dialog_title else R.string.shell_branch_edit_title)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-          value = name,
-          onValueChange = {
-            name = it
-            if (hasSubmitted) fieldErrors = FormValidators.validateBranchForm(it, phone).fieldErrors
-          },
-          label = { Text(stringResource(R.string.shell_branch_name_label)) },
-          placeholder = { Text(stringResource(R.string.shell_branch_name_placeholder)) },
-          isError = fieldErrors.containsKey("name"),
-          supportingText = { FieldValidationText(fieldErrors["name"]) },
-          singleLine = true,
-          modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(nameFocus)
-            .testTag("branch_name_input"),
-        )
-        OutlinedTextField(
-          value = address,
-          onValueChange = { address = it },
-          label = { Text(stringResource(R.string.shell_branch_address_label)) },
-          modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-          value = phone,
-          onValueChange = {
-            phone = it
-            if (hasSubmitted) fieldErrors = FormValidators.validateBranchForm(name, it).fieldErrors
-          },
-          label = { Text(stringResource(R.string.shell_branch_phone_label)) },
-          placeholder = { Text(stringResource(R.string.shell_branch_phone_placeholder)) },
-          isError = fieldErrors.containsKey("phone"),
-          supportingText = { FieldValidationText(fieldErrors["phone"]) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-          singleLine = true,
-          modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(phoneFocus)
-            .testTag("branch_phone_input"),
-        )
-        FieldValidationText(errorMessage = saveError)
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting) return@Button
-          hasSubmitted = true
-          val validation = FormValidators.validateBranchForm(name, phone)
-          fieldErrors = validation.fieldErrors
-          if (!validation.isValid) {
-            when (validation.firstErrorField) {
-              "name" -> runCatching { nameFocus.requestFocus() }
-              "phone" -> runCatching { phoneFocus.requestFocus() }
-            }
-            return@Button
-          }
-          isSubmitting = true
-          saveError = null
-          onConfirm(
-            (existing ?: Branch()).copy(
-              name = name.trim(),
-              address = address.trim().takeIf { it.isNotEmpty() },
-              phone = phone.trim().takeIf { it.isNotEmpty() },
-            )
-          ) { err ->
-            isSubmitting = false
-            saveError = err
-          }
-        },
-        enabled = !isSubmitting,
-        modifier = Modifier.heightIn(min = 48.dp).testTag("confirm_add_branch_button"),
+  val focusManager = LocalFocusManager.current
+  val nextField = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
+
+  BottomSheetDialogFrame(
+    title = stringResource(if (existing == null) R.string.shell_branch_dialog_title else R.string.shell_branch_edit_title),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Text(stringResource(if (existing == null) R.string.shell_branch_add else R.string.shell_branch_save))
-      }
-    },
-    dismissButton = {
-      // The head office stays, because a company always has one.
-      if (existing != null && !existing.isHeadOffice) {
-        TextButton(
-          onClick = { confirmDelete = true },
+        OutlinedButton(
+          onClick = onDismiss,
           enabled = !isSubmitting,
-          modifier = Modifier.heightIn(min = 48.dp).testTag("delete_branch_button"),
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
         ) {
-          Text(stringResource(R.string.shell_branch_delete), color = MaterialTheme.colorScheme.error)
+          Text(stringResource(R.string.shell_cancel))
+        }
+        Button(
+          onClick = {
+            if (isSubmitting) return@Button
+            hasSubmitted = true
+            val validation = FormValidators.validateBranchForm(name, phone)
+            fieldErrors = validation.fieldErrors
+            if (!validation.isValid) {
+              when (validation.firstErrorField) {
+                "name" -> runCatching { nameFocus.requestFocus() }
+                "phone" -> runCatching { phoneFocus.requestFocus() }
+              }
+              return@Button
+            }
+            isSubmitting = true
+            saveError = null
+            onConfirm(
+              (existing ?: Branch()).copy(
+                name = name.trim(),
+                address = address.trim().takeIf { it.isNotEmpty() },
+                phone = phone.trim().takeIf { it.isNotEmpty() },
+              )
+            ) { err ->
+              isSubmitting = false
+              saveError = err
+            }
+          },
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1.2f)
+            .heightIn(min = 48.dp)
+            .testTag("confirm_add_branch_button"),
+        ) {
+          Text(stringResource(if (existing == null) R.string.shell_branch_add else R.string.shell_branch_save))
         }
       }
-      TextButton(onClick = onDismiss, enabled = !isSubmitting, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text(stringResource(R.string.shell_cancel))
-      }
     },
-  )
+  ) {
+    OutlinedTextField(
+      value = name,
+      onValueChange = {
+        name = it
+        if (hasSubmitted) fieldErrors = FormValidators.validateBranchForm(it, phone).fieldErrors
+      },
+      label = { Text(stringResource(R.string.shell_branch_name_label)) },
+      placeholder = { Text(stringResource(R.string.shell_branch_name_placeholder)) },
+      isError = fieldErrors.containsKey("name"),
+      supportingText = { FieldValidationText(fieldErrors["name"]) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(nameFocus)
+        .testTag("branch_name_input"),
+    )
+    OutlinedTextField(
+      value = address,
+      onValueChange = { address = it },
+      label = { Text(stringResource(R.string.shell_branch_address_label)) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = phone,
+      onValueChange = {
+        phone = it
+        if (hasSubmitted) fieldErrors = FormValidators.validateBranchForm(name, it).fieldErrors
+      },
+      label = { Text(stringResource(R.string.shell_branch_phone_label)) },
+      placeholder = { Text(stringResource(R.string.shell_branch_phone_placeholder)) },
+      isError = fieldErrors.containsKey("phone"),
+      supportingText = { FieldValidationText(fieldErrors["phone"]) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      singleLine = true,
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(phoneFocus)
+        .testTag("branch_phone_input"),
+    )
+    FieldValidationText(errorMessage = saveError)
+    // Keep Delete branch visually separated from Save/Cancel.
+    if (existing != null && !existing.isHeadOffice) {
+      Spacer(Modifier.size(8.dp))
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+      OutlinedButton(
+        onClick = { confirmDelete = true },
+        enabled = !isSubmitting,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp)
+          .testTag("delete_branch_button"),
+      ) {
+        Text(stringResource(R.string.shell_branch_delete))
+      }
+    }
+  }
 }
 
 @Composable

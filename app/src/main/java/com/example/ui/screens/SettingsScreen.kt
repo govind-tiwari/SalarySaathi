@@ -98,6 +98,8 @@ import com.example.ui.components.displayLabel
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.MinimalCard
 import com.example.ui.components.MinimalListRow
+import com.example.ui.components.SlidingSegmentedTabs
+import com.example.ui.components.SlidingTabItem
 import com.example.ui.components.MinimalSectionHeader
 import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.CompanyWorkspaceData
@@ -460,36 +462,20 @@ private fun LanguageSelectorRow(
       title = stringResource(R.string.settings_language_title),
       subtitle = stringResource(R.string.settings_language_subtitle),
     )
-    SingleChoiceSegmentedButtonRow(
+    val currentIndex = options.indexOfFirst { it.first == selectedLanguage }.coerceAtLeast(0)
+    SlidingSegmentedTabs(
+      items = options.map { (language, labelRes) ->
+        SlidingTabItem(
+          label = stringResource(labelRes),
+          testTag = "language_option_${language.code}",
+        )
+      },
+      selectedIndex = currentIndex,
+      onSelect = { idx -> onSelectLanguage(options[idx].first) },
       modifier = Modifier
-        .fillMaxWidth()
         .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.m)
         .testTag("settings_language_selector"),
-    ) {
-      options.forEachIndexed { index, (language, labelRes) ->
-        val isSelected = selectedLanguage == language
-        SegmentedButton(
-          selected = isSelected,
-          onClick = { onSelectLanguage(language) },
-          shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-          icon = {
-            if (isSelected) {
-              Icon(
-                imageVector = Icons.Rounded.Check,
-                contentDescription = null,
-                modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-              )
-            }
-          },
-          modifier = Modifier.testTag("language_option_${language.code}"),
-        ) {
-          Text(
-            text = stringResource(labelRes),
-            maxLines = 1,
-          )
-        }
-      }
-    }
+    )
   }
 }
 

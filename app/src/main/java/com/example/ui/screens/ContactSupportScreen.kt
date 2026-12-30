@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
@@ -43,13 +47,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
@@ -145,9 +152,12 @@ fun ContactSupportSheet(
       WindowCompat.getInsetsController(window, sheetView).isAppearanceLightStatusBars = lightBars
     }
 
+    val focusManager = LocalFocusManager.current
     Column(
       modifier = Modifier
         .fillMaxWidth()
+        .imePadding()
+        .navigationBarsPadding()
         .verticalScroll(rememberScrollState())
         .padding(horizontal = Spacing.l, vertical = Spacing.s),
       verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -170,7 +180,9 @@ fun ContactSupportSheet(
         }
         TextButton(
           onClick = onDismiss,
-          modifier = Modifier.testTag("close_support_button"),
+          modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag("close_support_button"),
         ) {
           Text(stringResource(R.string.support_close))
         }
@@ -247,6 +259,8 @@ fun ContactSupportSheet(
             onValueChange = { featureName = it },
             label = { Text(stringResource(R.string.support_custom_feature_label)) },
             placeholder = { Text(stringResource(R.string.support_custom_feature_placeholder)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("support_custom_feature_input"),
           )

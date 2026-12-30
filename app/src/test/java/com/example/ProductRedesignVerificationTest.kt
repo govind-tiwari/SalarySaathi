@@ -387,13 +387,17 @@ class ProductRedesignVerificationTest {
     composeRule.onNodeWithTag("add_expense_fab").assertIsDisplayed()
     composeRule.onNodeWithText("Pending review").assertIsDisplayed()
 
-    // Filter to Approved only
-    composeRule.onNodeWithTag("expenses_filter_approved").performScrollTo().performClick()
+    // Filter to Approved only (via bottom sheet)
+    composeRule.onNodeWithTag("expenses_open_filters_button").performClick()
+    composeRule.onNodeWithTag("expenses_filter_approved").performClick()
+    composeRule.onNodeWithTag("filter_sheet_done_button").performClick()
     composeRule.onNodeWithText("Miscellaneous • Diesel generator fuel").assertIsDisplayed()
     composeRule.onNodeWithText("Miscellaneous • Hardware bolts").assertDoesNotExist()
 
     // Filter to Rejected (empty -> offers Show all recovery CTA)
-    composeRule.onNodeWithTag("expenses_filter_rejected").performScrollTo().performClick()
+    composeRule.onNodeWithTag("expenses_open_filters_button").performClick()
+    composeRule.onNodeWithTag("expenses_filter_rejected").performClick()
+    composeRule.onNodeWithTag("filter_sheet_done_button").performClick()
     composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Show all"))
     composeRule.onNodeWithText("No expenses in this filter").assertIsDisplayed()
     composeRule.onNodeWithText("Show all").performClick()

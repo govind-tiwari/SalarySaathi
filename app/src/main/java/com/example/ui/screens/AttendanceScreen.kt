@@ -6,6 +6,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,9 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -34,7 +38,6 @@ import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -44,6 +47,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,16 +58,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.CalendarViewMonth
@@ -82,6 +94,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.ui.components.BackToTopButton
+import com.example.ui.components.BottomSheetDialogFrame
+import com.example.ui.components.FilterBottomSheet
+import com.example.ui.components.ThumbSearchDock
 import com.example.R
 import com.example.data.model.AttendanceApprovalStatus
 import com.example.data.model.AttendanceRecord
@@ -106,6 +122,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AttendanceScreen(
   data: CompanyWorkspaceData,
@@ -146,6 +163,8 @@ fun AttendanceScreen(
   var showMonthlyCalendar by remember { mutableStateOf(false) }
   var calendarEmployeeId by remember(branchId) { mutableStateOf<String?>(null) }
   var calendarMonthKey by remember(selectedDate) { mutableStateOf(selectedDate.take(7)) }
+  var showFilterSheet by rememberSaveable { mutableStateOf(false) }
+  val listState = rememberLazyListState()
   val searching = searchQuery.isNotBlank()
   val searchMatches = remember(branchStaff, searchQuery) {
     val q = searchQuery.trim()
@@ -185,6 +204,10 @@ fun AttendanceScreen(
     searchMatches.filter { filter.matches(dateAttendanceMap[it.id]?.status) }
   }
   val haptics = LocalHapticFeedback.current
+  val undoScope = rememberCoroutineScope()
+  val undoSnackbarState = remember { SnackbarHostState() }
+  val undoLabel = stringResource(R.string.ergonomics_undo)
+  val clearedTemplate = stringResource(R.string.ergonomics_attendance_cleared)
 
   Column(
     modifier = modifier
@@ -288,19 +311,28 @@ fun AttendanceScreen(
         subtitle = stringResource(R.string.people_no_active_staff_subtitle),
       )
     } else {
-      // One scroll for the whole page, so the staff list gets the screen, not the controls.
-      LazyColumn(
-        contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        if (data.branches.size > 1) {
-          item(key = "branch_filters") {
-            Row(
+      val activeFilterCount = (if (branchId != null) 1 else 0) + (if (filter != RegisterFilter.ALL) 1 else 0)
+      if (showFilterSheet) {
+        FilterBottomSheet(
+          activeCount = activeFilterCount,
+          onClearAll = {
+            pickedBranchId = null
+            filter = RegisterFilter.ALL
+          },
+          onDismiss = { showFilterSheet = false },
+        ) {
+          if (data.branches.size > 1) {
+            Text(
+              text = stringResource(R.string.people_all_branches),
+              style = MaterialTheme.typography.labelLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
               modifier = Modifier
                 .fillMaxWidth()
-                .testTag("branch_chip_row")
-                .horizontalScroll(rememberScrollState()),
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .testTag("branch_chip_row"),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               BranchChip(stringResource(R.string.people_all_branches), branchId == null, "attendance_branch_all") { pickedBranchId = null }
               data.branches.forEach { branch ->
@@ -313,60 +345,18 @@ fun AttendanceScreen(
               }
             }
           }
-        }
-
-        item(key = "day_progress") {
-          DayProgressCard(
-            markedCount = markedCount,
-            totalCount = branchStaff.size,
-            bulkFillableCount = bulkFillableStaff.size,
-            searching = searching,
-            onMarkRestPresent = { pendingBulkStatus = AttendanceStatus.PRESENT },
-            onWeeklyOff = { pendingBulkStatus = AttendanceStatus.WEEKLY_OFF },
-            onHoliday = { pendingBulkStatus = AttendanceStatus.HOLIDAY },
-            onOpenRangeEntry = {
-              // Inactive staff stay in the range list, so past days can still be corrected.
-              onOpenRangeEntry(branchId?.let { id -> data.employees.inBranch(id, data.branches).map { it.id } })
-            },
+          Text(
+            text = stringResource(R.string.ergonomics_filters),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-        }
-
-        item(key = "register_search") {
-          OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-            trailingIcon = {
-              if (searchQuery.isNotEmpty()) {
-                IconButton(onClick = { searchQuery = "" }) {
-                  Icon(Icons.Default.Close, contentDescription = stringResource(R.string.people_clear_search_cd), modifier = Modifier.size(18.dp))
-                }
-              }
-            },
-            placeholder = { Text(stringResource(R.string.people_search_placeholder)) },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-              focusedContainerColor = MaterialTheme.colorScheme.surface,
-              unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-              unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            ),
-            modifier = Modifier
-              .fillMaxWidth()
-              .testTag("search_attendance_input"),
-          )
-        }
-
-        item(key = "register_filters") {
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             RegisterFilter.entries.forEach { f ->
               val count = filterCounts[f] ?: 0
-              // Hide empty groups, but keep the selected one so the user can clear it.
               if (count > 0 || f == RegisterFilter.ALL || f == filter) {
                 FilterChip(
                   selected = filter == f,
@@ -384,6 +374,30 @@ fun AttendanceScreen(
             }
           }
         }
+      }
+
+      Box(modifier = Modifier.weight(1f)) {
+        // One scroll for the whole page, so the staff list gets the screen, not the controls.
+        LazyColumn(
+          state = listState,
+          contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          item(key = "day_progress") {
+            DayProgressCard(
+              markedCount = markedCount,
+              totalCount = branchStaff.size,
+              bulkFillableCount = bulkFillableStaff.size,
+              searching = searching,
+              onMarkRestPresent = { pendingBulkStatus = AttendanceStatus.PRESENT },
+              onWeeklyOff = { pendingBulkStatus = AttendanceStatus.WEEKLY_OFF },
+              onHoliday = { pendingBulkStatus = AttendanceStatus.HOLIDAY },
+              onOpenRangeEntry = {
+                // Inactive staff stay in the range list, so past days can still be corrected.
+                onOpenRangeEntry(branchId?.let { id -> data.employees.inBranch(id, data.branches).map { it.id } })
+              },
+            )
+          }
 
         if (showMonthlyCalendar) {
           item(key = "calendar_filter_chips") {
@@ -505,10 +519,53 @@ fun AttendanceScreen(
               )
             },
             onOpenOvertime = { editingOtEmployee = emp to existing },
-            onClear = existing?.let { { clearingRecord = it } },
+            onClear = existing?.let { rec ->
+              {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClearAttendance(rec) { err ->
+                  if (err == null) {
+                    undoScope.launch {
+                      undoSnackbarState.currentSnackbarData?.dismiss()
+                      val res = undoSnackbarState.showSnackbar(
+                        message = clearedTemplate.format(rec.employeeName),
+                        actionLabel = undoLabel,
+                        duration = SnackbarDuration.Short,
+                      )
+                      if (res == SnackbarResult.ActionPerformed) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onMarkAttendance(rec) {}
+                      }
+                    }
+                  }
+                }
+              }
+            },
           )
         }
+        }
+        SnackbarHost(
+          hostState = undoSnackbarState,
+          modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = 12.dp),
+        )
+        BackToTopButton(
+          listState = listState,
+          modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(bottom = 12.dp),
+        )
       }
+
+      ThumbSearchDock(
+        query = searchQuery,
+        onQueryChange = { searchQuery = it },
+        placeholder = stringResource(R.string.people_search_placeholder),
+        searchTestTag = "search_attendance_input",
+        activeFilterCount = activeFilterCount,
+        onOpenFilters = { showFilterSheet = true },
+        filterTestTag = "attendance_open_filters_button",
+      )
     }
   }
 
@@ -552,16 +609,8 @@ fun AttendanceScreen(
     )
   }
 
-  clearingRecord?.let { rec ->
-    ConfirmAndWaitDialog(
-      title = stringResource(R.string.people_clear_mark_title),
-      message = stringResource(R.string.people_clear_mark_message, rec.employeeName, formatIsoDateForDisplay(rec.date)),
-      confirmLabel = stringResource(R.string.people_clear_mark),
-      confirmTestTag = "confirm_clear_attendance",
-      onConfirm = { done -> onClearAttendance(rec, done) },
-      onDismiss = { clearingRecord = null },
-    )
-  }
+  // Single-mark clears now execute immediately with an Undo snackbar instead of a blocking dialog.
+  clearingRecord?.let { clearingRecord = null }
 
   rejectingRecord?.let { rec ->
     ReasonPromptDialog(
@@ -1010,60 +1059,83 @@ private fun OvertimeAndNotesDialog(
     else -> null
   }
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.people_ot_dialog_title, employee.name, formatIsoDateForDisplay(selectedDate))) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (existing == null) {
-          Text(
-            stringResource(R.string.people_ot_no_record, employee.name),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        OutlinedTextField(
-          value = otText,
-          onValueChange = { otText = it.filter { c -> c.isDigit() || c == '.' } },
-          isError = otError != null,
-          supportingText = { FieldValidationText(otError) },
-          label = { Text(stringResource(R.string.people_ot_hours_label)) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-          value = note,
-          onValueChange = { note = it },
-          label = { Text(stringResource(R.string.people_note_label)) },
-          placeholder = { Text(stringResource(R.string.people_note_placeholder)) },
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-        )
-        if (!saveError.isNullOrBlank()) {
-          FieldValidationText(errorMessage = saveError, testTagName = "overtime_save_error")
-        }
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting) return@Button
-          isSubmitting = true
-          saveError = null
-          onSave(status, otValue ?: 0.0, note.trim().takeIf { it.isNotEmpty() }) { err ->
-            isSubmitting = false
-            if (err != null) saveError = err
-          }
-        },
-        enabled = otError == null && !isSubmitting,
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.people_ot_dialog_title, employee.name, formatIsoDateForDisplay(selectedDate)),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Text(stringResource(if (isSubmitting) R.string.people_saving else R.string.people_save))
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.people_cancel))
+        }
+        Button(
+          onClick = {
+            if (isSubmitting) return@Button
+            isSubmitting = true
+            saveError = null
+            onSave(status, otValue ?: 0.0, note.trim().takeIf { it.isNotEmpty() }) { err ->
+              isSubmitting = false
+              if (err != null) saveError = err
+            }
+          },
+          enabled = otError == null && !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(if (isSubmitting) R.string.people_saving else R.string.people_save))
+        }
       }
     },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.people_cancel)) } },
-  )
+  ) {
+    if (existing == null) {
+      Text(
+        stringResource(R.string.people_ot_no_record, employee.name),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    OutlinedTextField(
+      value = otText,
+      onValueChange = { otText = it.filter { c -> c.isDigit() || c == '.' } },
+      isError = otError != null,
+      supportingText = { FieldValidationText(otError) },
+      label = { Text(stringResource(R.string.people_ot_hours_label)) },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Decimal,
+        imeAction = ImeAction.Next,
+      ),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = note,
+      onValueChange = { note = it },
+      label = { Text(stringResource(R.string.people_note_label)) },
+      placeholder = { Text(stringResource(R.string.people_note_placeholder)) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    if (!saveError.isNullOrBlank()) {
+      FieldValidationText(errorMessage = saveError, testTagName = "overtime_save_error")
+    }
+  }
 }
 
 private fun shiftIsoDate(isoDate: String, deltaDays: Int): String {

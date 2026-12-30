@@ -81,6 +81,7 @@ fun buildSalarySaathiTypography(
       fontSize = 32f.scaled(),
       lineHeight = 38f.scaled(),
       letterSpacing = (-0.6).sp,
+      fontFeatureSettings = "tnum",
     ),
     headlineMedium = TextStyle(
       fontFamily = headingFont,
@@ -88,6 +89,7 @@ fun buildSalarySaathiTypography(
       fontSize = 24f.scaled(),
       lineHeight = 30f.scaled(),
       letterSpacing = (-0.4).sp,
+      fontFeatureSettings = "tnum",
     ),
     headlineSmall = TextStyle(
       fontFamily = headingFont,
@@ -95,6 +97,7 @@ fun buildSalarySaathiTypography(
       fontSize = 21f.scaled(),
       lineHeight = 28f.scaled(),
       letterSpacing = (-0.3).sp,
+      fontFeatureSettings = "tnum",
     ),
     titleLarge = TextStyle(
       fontFamily = headingFont,
@@ -150,6 +153,7 @@ fun buildSalarySaathiTypography(
       fontWeight = FontWeight.Medium,
       fontSize = 11f.scaled(),
       lineHeight = 15f.scaled(),
+      fontFeatureSettings = "tnum",
     ),
   )
 }

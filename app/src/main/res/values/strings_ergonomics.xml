@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ergonomics_filter">Filter</string>
+  <string name="ergonomics_filters">Filters</string>
+  <string name="ergonomics_filter_count">Filter (%1$d)</string>
+  <string name="ergonomics_clear_filters">Clear all</string>
+  <string name="ergonomics_apply_filters">Done</string>
+  <string name="ergonomics_back_to_top">Back to top</string>
+  <string name="ergonomics_clear_search">Clear search</string>
+  <string name="ergonomics_close">Close</string>
+  <string name="ergonomics_danger_zone">Danger action</string>
+  <string name="ergonomics_undo">Undo</string>
+  <string name="ergonomics_attendance_cleared">Cleared mark for %1$s</string>
+</resources>

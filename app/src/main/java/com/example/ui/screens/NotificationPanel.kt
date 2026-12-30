@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,6 +58,7 @@ import com.example.R
 import com.example.data.model.AppNotification
 import com.example.ui.components.ActionableErrorBanner
 import com.example.ui.components.HairlineDivider
+import com.example.ui.components.ListSkeletonLoader
 import com.example.ui.components.MinimalEmptyState
 import com.example.ui.viewmodel.UiState
 import com.example.utils.ActionableError
@@ -73,7 +74,7 @@ fun NotificationBell(unreadCount: Int, onClick: () -> Unit, modifier: Modifier =
       }
     }) {
       Icon(
-        Icons.Default.Notifications,
+        Icons.Outlined.NotificationsNone,
         contentDescription = if (unreadCount > 0) {
           stringResource(R.string.shell_notifications_unread_description, unreadCount)
         } else {
@@ -177,24 +178,20 @@ fun NotificationPanelSheet(
 
       when (notificationsState) {
         is UiState.Loading -> {
-          Box(
+          Column(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(vertical = 36.dp)
+              .padding(vertical = 8.dp)
               .testTag("notifications_loading"),
-            contentAlignment = Alignment.Center,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
           ) {
-            Column(
-              horizontalAlignment = Alignment.CenterHorizontally,
-              verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-              CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
-              Text(
-                stringResource(R.string.shell_notifications_loading),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
+            ListSkeletonLoader(itemCount = 3)
+            Text(
+              stringResource(R.string.shell_notifications_loading),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
           }
         }
 
@@ -232,7 +229,7 @@ fun NotificationPanelSheet(
 
           if (visibleNotifications.isEmpty()) {
             MinimalEmptyState(
-              icon = Icons.Default.Notifications,
+              icon = Icons.Outlined.NotificationsNone,
               title = if (unreadOnly && resolvedList.isNotEmpty()) {
                 stringResource(R.string.shell_notifications_caught_up)
               } else {

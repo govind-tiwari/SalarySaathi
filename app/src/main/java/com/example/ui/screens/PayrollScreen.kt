@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,9 +21,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,12 +46,12 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -68,7 +71,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -76,6 +81,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,6 +111,11 @@ import com.example.domain.FormValidators
 import com.example.domain.PayrollAdjustments
 import com.example.domain.PayrollEngine
 import com.example.data.model.roundMoney
+import com.example.ui.components.BackToTopButton
+import com.example.ui.components.AnimatedRollNumber
+import com.example.ui.components.BottomSheetDialogFrame
+import com.example.ui.components.MorphButtonState
+import com.example.ui.components.MorphingConfirmButton
 import com.example.ui.components.displayLabel
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.ConfirmAndWaitDialog
@@ -118,7 +129,9 @@ import com.example.ui.components.MinimalEmptyState
 import com.example.ui.components.MonthPickerDialog
 import com.example.ui.components.PillTone
 import com.example.ui.components.StatusPill
+import com.example.ui.components.rememberSuccessHaptic
 import com.example.ui.components.signedInr
+import com.example.ui.components.withTabularNums
 import com.example.ui.theme.JetBrainsMono
 import com.example.ui.viewmodel.CompanyWorkspaceData
 import com.example.ui.viewmodel.payrollRunStaff
@@ -419,10 +432,13 @@ fun PayrollScreen(
         )
       }
     } else {
-      LazyColumn(
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
+      val payrollListState = rememberLazyListState()
+      Box(modifier = Modifier.weight(1f)) {
+        LazyColumn(
+          state = payrollListState,
+          contentPadding = PaddingValues(bottom = 76.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
         item {
           Column {
             periodHeader()
@@ -460,10 +476,12 @@ fun PayrollScreen(
                     value = signedInr(ledgerTotal),
                   )
                 }
+                val netTotal = periodRecords.sumOf { it.netPayable }
                 TotalsMetric(
                   label = stringResource(R.string.payroll_total_net_pay),
-                  value = formatInr(periodRecords.sumOf { it.netPayable }),
+                  value = formatInr(netTotal),
                   highlight = true,
+                  rollValue = netTotal,
                   alignment = Alignment.End,
                 )
               }
@@ -520,6 +538,13 @@ fun PayrollScreen(
             },
           )
         }
+      }
+      BackToTopButton(
+        listState = payrollListState,
+        modifier = Modifier
+          .align(Alignment.BottomEnd)
+          .padding(bottom = 16.dp),
+      )
       }
     }
   }
@@ -877,6 +902,7 @@ private fun TotalsMetric(
   label: String,
   value: String,
   highlight: Boolean = false,
+  rollValue: Double? = null,
   alignment: Alignment.Horizontal = Alignment.Start,
 ) {
   Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -885,12 +911,22 @@ private fun TotalsMetric(
       style = MaterialTheme.typography.labelSmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(
-      text = value,
-      style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMono),
-      color = if (highlight) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
-      fontWeight = if (highlight) FontWeight.Bold else FontWeight.SemiBold,
-    )
+    if (rollValue != null) {
+      AnimatedRollNumber(
+        targetValue = rollValue,
+        formatter = { formatInr(it) },
+        style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMono),
+        color = if (highlight) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+        fontWeight = if (highlight) FontWeight.Bold else FontWeight.SemiBold,
+      )
+    } else {
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMono).withTabularNums(),
+        color = if (highlight) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+        fontWeight = if (highlight) FontWeight.Bold else FontWeight.SemiBold,
+      )
+    }
   }
 }
 
@@ -1238,67 +1274,87 @@ private fun PayrollCorrectionDialog(
   var submitError by remember { mutableStateOf<String?>(null) }
   val amount = amountText.toDoubleOrNull()
   val valid = amount != null && amount != 0.0 && reason.trim().length >= 3
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.payroll_correction_title)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          stringResource(R.string.payroll_correction_message, record.employeeName, monthLabel(record.periodKey)),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          FilterChip(
-            selected = !recover,
-            onClick = { recover = false },
-            label = { Text(stringResource(R.string.payroll_add_to_pay)) },
-            modifier = Modifier.fillMaxWidth().semantics { role = Role.RadioButton }.testTag("correction_add_chip"),
-          )
-          FilterChip(
-            selected = recover,
-            onClick = { recover = true },
-            label = { Text(stringResource(R.string.payroll_recover_from_pay)) },
-            modifier = Modifier.fillMaxWidth().semantics { role = Role.RadioButton }.testTag("correction_recover_chip"),
-          )
-        }
-        OutlinedTextField(
-          value = amountText,
-          onValueChange = { v -> amountText = v.filter { c -> c.isDigit() || c == '.' } },
-          label = { Text(stringResource(R.string.payroll_amount_label)) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.payroll_correction_title),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
           shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth().testTag("correction_amount_input"),
-        )
-        OutlinedTextField(
-          value = reason,
-          onValueChange = { reason = it },
-          label = { Text(stringResource(R.string.payroll_reason_required)) },
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.payroll_cancel)) }
+        Button(
+          onClick = {
+            if (amount != null && !isSubmitting) {
+              isSubmitting = true
+              submitError = null
+              onConfirm(if (recover) -amount else amount, reason.trim()) { err ->
+                isSubmitting = false
+                if (err == null) onDismiss() else submitError = err
+              }
+            }
+          },
+          enabled = valid && !isSubmitting,
           shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth().testTag("correction_reason_input"),
-        )
-        FieldValidationText(submitError)
+          modifier = Modifier
+            .weight(1.2f)
+            .heightIn(min = 48.dp),
+        ) { Text(if (isSubmitting) stringResource(R.string.payroll_saving) else stringResource(R.string.payroll_save_correction)) }
       }
     },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (amount != null && !isSubmitting) {
-            isSubmitting = true
-            submitError = null
-            onConfirm(if (recover) -amount else amount, reason.trim()) { err ->
-              isSubmitting = false
-              if (err == null) onDismiss() else submitError = err
-            }
-          }
-        },
-        enabled = valid && !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
-      ) { Text(if (isSubmitting) stringResource(R.string.payroll_saving) else stringResource(R.string.payroll_save_correction)) }
-    },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.payroll_cancel)) } },
-  )
+  ) {
+    Text(
+      stringResource(R.string.payroll_correction_message, record.employeeName, monthLabel(record.periodKey)),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      FilterChip(
+        selected = !recover,
+        onClick = { recover = false },
+        label = { Text(stringResource(R.string.payroll_add_to_pay)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.RadioButton }.testTag("correction_add_chip"),
+      )
+      FilterChip(
+        selected = recover,
+        onClick = { recover = true },
+        label = { Text(stringResource(R.string.payroll_recover_from_pay)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.RadioButton }.testTag("correction_recover_chip"),
+      )
+    }
+    OutlinedTextField(
+      value = amountText,
+      onValueChange = { v -> amountText = v.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_amount_label)) },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Decimal,
+        imeAction = ImeAction.Next,
+      ),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth().testTag("correction_amount_input"),
+    )
+    OutlinedTextField(
+      value = reason,
+      onValueChange = { reason = it },
+      label = { Text(stringResource(R.string.payroll_reason_required)) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth().testTag("correction_reason_input"),
+    )
+    FieldValidationText(submitError)
+  }
 }
 
 @Composable
@@ -1330,141 +1386,159 @@ private fun PayrollAdjustmentDialog(
   } else null
   val recoveryTooHigh = preview?.recoveryTooHigh == true
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.payroll_adjust_title, record.employeeName)) },
-    text = {
-      Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          OutlinedTextField(
-            value = bonus,
-            onValueChange = { bonus = it.filter { c -> c.isDigit() || c == '.' } },
-            label = { Text(stringResource(R.string.payroll_bonus_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-          )
-          OutlinedTextField(
-            value = incentive,
-            onValueChange = { incentive = it.filter { c -> c.isDigit() || c == '.' } },
-            label = { Text(stringResource(R.string.payroll_incentive_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
-        OutlinedTextField(
-          value = otherAdd,
-          onValueChange = { otherAdd = it.filter { c -> c.isDigit() || c == '.' } },
-          label = { Text(stringResource(R.string.payroll_other_additions_label)) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
+  val focusManager = LocalFocusManager.current
+  val nextField = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.payroll_adjust_title, record.employeeName),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      preview?.let {
+        Text(
+          stringResource(R.string.payroll_adjust_new_net_pay, formatInr(it.netPay)),
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.testTag("adjust_new_net_pay"),
         )
-        OutlinedTextField(
-          value = advRec,
-          onValueChange = { advRec = it.filter { c -> c.isDigit() || c == '.' } },
-          label = { Text(stringResource(R.string.payroll_advance_recovery_label)) },
-          isError = recoveryTooHigh,
-          supportingText = {
-            val max = formatInr(preview?.maxRecovery ?: maxAdvanceDue)
-            Text(if (recoveryTooHigh) stringResource(R.string.payroll_adjust_recovery_too_high, max) else stringResource(R.string.payroll_up_to, max))
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.payroll_cancel)) }
+        Button(
+          onClick = {
+            if (isSubmitting || recoveryTooHigh) return@Button
+            val adj = adjustments ?: return@Button
+            isSubmitting = true
+            submitError = null
+            onSave(adj) { err ->
+              isSubmitting = false
+              if (err == null) onDismiss() else submitError = err
+            }
           },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
+          enabled = reason.isNotBlank() && amountsValid && !recoveryTooHigh && !isSubmitting,
           shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          OutlinedTextField(
-            value = loanRec,
-            onValueChange = { loanRec = it.filter { c -> c.isDigit() || c == '.' } },
-            label = { Text(stringResource(R.string.payroll_loan_recovery_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-          )
-          OutlinedTextField(
-            value = otherDed,
-            onValueChange = { otherDed = it.filter { c -> c.isDigit() || c == '.' } },
-            label = { Text(stringResource(R.string.payroll_other_deductions_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
-          )
+          modifier = Modifier
+            .weight(1.2f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(if (isSubmitting) stringResource(R.string.payroll_saving) else stringResource(R.string.payroll_apply))
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          FilterChip(
-            selected = !prevRecover,
-            onClick = { prevRecover = false },
-            label = { Text(stringResource(R.string.payroll_add_to_pay)) },
-            modifier = Modifier.fillMaxWidth().semantics { role = Role.RadioButton }.testTag("prev_adj_add_chip"),
-          )
-          FilterChip(
-            selected = prevRecover,
-            onClick = { prevRecover = true },
-            label = { Text(stringResource(R.string.payroll_recover_from_pay)) },
-            modifier = Modifier.fillMaxWidth().semantics { role = Role.RadioButton }.testTag("prev_adj_recover_chip"),
-          )
-        }
-        OutlinedTextField(
-          value = prevAdj,
-          onValueChange = { prevAdj = it.filter { c -> c.isDigit() || c == '.' } },
-          label = { Text(stringResource(R.string.payroll_correction_label)) },
-          supportingText = { Text(stringResource(R.string.payroll_carried_from_last_month)) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-          value = reason,
-          onValueChange = { reason = it },
-          label = { Text(stringResource(R.string.payroll_reason_required)) },
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-        )
-        if (!amountsValid) FieldValidationText(stringResource(R.string.payroll_amounts_invalid))
-        preview?.let {
-          Text(
-            stringResource(R.string.payroll_adjust_new_net_pay, formatInr(it.netPay)),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.testTag("adjust_new_net_pay"),
-          )
-        }
-        FieldValidationText(submitError)
       }
     },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting || recoveryTooHigh) return@Button
-          val adj = adjustments ?: return@Button
-          isSubmitting = true
-          submitError = null
-          onSave(adj) { err ->
-            isSubmitting = false
-            if (err == null) onDismiss() else submitError = err
-          }
-        },
-        enabled = reason.isNotBlank() && amountsValid && !recoveryTooHigh && !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
-      ) {
-        Text(if (isSubmitting) stringResource(R.string.payroll_saving) else stringResource(R.string.payroll_apply))
-      }
-    },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.payroll_cancel)) } },
-  )
+  ) {
+    OutlinedTextField(
+      value = bonus,
+      onValueChange = { bonus = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_bonus_label)) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = incentive,
+      onValueChange = { incentive = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_incentive_label)) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = otherAdd,
+      onValueChange = { otherAdd = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_other_additions_label)) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = advRec,
+      onValueChange = { advRec = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_advance_recovery_label)) },
+      isError = recoveryTooHigh,
+      supportingText = {
+        val max = formatInr(preview?.maxRecovery ?: maxAdvanceDue)
+        Text(if (recoveryTooHigh) stringResource(R.string.payroll_adjust_recovery_too_high, max) else stringResource(R.string.payroll_up_to, max))
+      },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = loanRec,
+      onValueChange = { loanRec = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_loan_recovery_label)) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = otherDed,
+      onValueChange = { otherDed = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_other_deductions_label)) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      FilterChip(
+        selected = !prevRecover,
+        onClick = { prevRecover = false },
+        label = { Text(stringResource(R.string.payroll_add_to_pay)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.RadioButton }.testTag("prev_adj_add_chip"),
+      )
+      FilterChip(
+        selected = prevRecover,
+        onClick = { prevRecover = true },
+        label = { Text(stringResource(R.string.payroll_recover_from_pay)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.RadioButton }.testTag("prev_adj_recover_chip"),
+      )
+    }
+    OutlinedTextField(
+      value = prevAdj,
+      onValueChange = { prevAdj = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.payroll_correction_label)) },
+      supportingText = { Text(stringResource(R.string.payroll_carried_from_last_month)) },
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+      keyboardActions = nextField,
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = reason,
+      onValueChange = { reason = it },
+      label = { Text(stringResource(R.string.payroll_reason_required)) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    if (!amountsValid) FieldValidationText(stringResource(R.string.payroll_amounts_invalid))
+    FieldValidationText(submitError)
+  }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarkPaidDialog(
   record: PayrollRecord,
@@ -1473,82 +1547,105 @@ private fun MarkPaidDialog(
   onConfirm: (String, (String?) -> Unit) -> Unit,
 ) {
   var method by remember { mutableStateOf<String?>(null) }
-  var isSubmitting by remember { mutableStateOf(false) }
+  var buttonState by remember { mutableStateOf(MorphButtonState.IDLE) }
   var submitError by remember { mutableStateOf<String?>(null) }
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.payroll_record_payment)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        MinimalCard(contentPadding = 12.dp) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Text(record.employeeName, style = MaterialTheme.typography.titleSmall)
-            Text(
-              formatInr(record.netPayable),
-              style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMono),
-              color = MaterialTheme.colorScheme.secondary,
-              fontWeight = FontWeight.Bold,
-            )
-          }
-        }
-        Row(
+  val isBusy = buttonState != MorphButtonState.IDLE
+  androidx.compose.runtime.LaunchedEffect(buttonState) {
+    if (buttonState == MorphButtonState.SUCCESS) {
+      kotlinx.coroutines.delay(520)
+      onDismiss()
+    }
+  }
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.payroll_record_payment),
+    dismissible = !isBusy,
+    onDismiss = { if (!isBusy) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isBusy,
+          shape = RoundedCornerShape(12.dp),
           modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          listOf("UPI", "BANK_TRANSFER", "CASH", "RAZORPAY").forEach { m ->
-            FilterChip(
-              selected = method == m,
-              onClick = { method = m },
-              label = { Text(ledgerPaymentMethodLabel(m), maxLines = 1) },
-              modifier = Modifier.testTag("pay_method_${m.lowercase()}"),
-            )
-          }
-        }
-        if (method == "RAZORPAY") {
-          Text(
-            text = stringResource(R.string.payroll_razorpay_opens, formatInr(record.netPayable)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        FieldValidationText(submitError)
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = {
-          method?.let { m ->
-            if (!isSubmitting) {
-              isSubmitting = true
-              submitError = null
-              onConfirm(m) { err ->
-                isSubmitting = false
-                if (err == null) onDismiss() else submitError = err
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.payroll_cancel)) }
+        MorphingConfirmButton(
+          state = buttonState,
+          idleText = if (method == "RAZORPAY") {
+            stringResource(R.string.payroll_pay_with_razorpay)
+          } else {
+            stringResource(R.string.payroll_confirm_paid)
+          },
+          loadingText = stringResource(R.string.payroll_saving),
+          successText = stringResource(R.string.home_status_paid),
+          enabled = method != null,
+          onClick = {
+            method?.let { m ->
+              if (buttonState == MorphButtonState.IDLE) {
+                buttonState = MorphButtonState.LOADING
+                submitError = null
+                onConfirm(m) { err ->
+                  if (err == null) {
+                    buttonState = MorphButtonState.SUCCESS
+                  } else {
+                    buttonState = MorphButtonState.IDLE
+                    submitError = err
+                  }
+                }
               }
             }
-          }
-        },
-        enabled = method != null && !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.testTag("confirm_mark_paid_button"),
-      ) {
-        Text(
-          when {
-            isSubmitting -> stringResource(R.string.payroll_saving)
-            method == "RAZORPAY" -> stringResource(R.string.payroll_pay_with_razorpay)
-            else -> stringResource(R.string.payroll_confirm_paid)
           },
+          modifier = Modifier
+            .weight(1.3f)
+            .testTag("confirm_mark_paid_button"),
         )
       }
     },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.payroll_cancel)) } },
-  )
+  ) {
+    MinimalCard(contentPadding = 12.dp) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(record.employeeName, style = MaterialTheme.typography.titleSmall)
+        Text(
+          formatInr(record.netPayable),
+          style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMono),
+          color = MaterialTheme.colorScheme.secondary,
+          fontWeight = FontWeight.Bold,
+        )
+      }
+    }
+    FlowRow(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      listOf("UPI", "BANK_TRANSFER", "CASH", "RAZORPAY").forEach { m ->
+        FilterChip(
+          selected = method == m,
+          onClick = { method = m },
+          label = { Text(ledgerPaymentMethodLabel(m), maxLines = 1) },
+          modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag("pay_method_${m.lowercase()}"),
+        )
+      }
+    }
+    if (method == "RAZORPAY") {
+      Text(
+        text = stringResource(R.string.payroll_razorpay_opens, formatInr(record.netPayable)),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    FieldValidationText(submitError)
+  }
 }
 
 @Composable
@@ -1569,43 +1666,13 @@ private fun ReversePayrollDialog(
   val reasonFieldLabel = stringResource(R.string.payroll_reversal_reason)
   val reasonExample = stringResource(R.string.payroll_reversal_example)
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(title) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          message,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-          value = reason,
-          onValueChange = {
-            reason = it
-            if (hasSubmitted) {
-              reasonError = FormValidators.validateRequiredText(
-                fieldLabel = reasonFieldLabel,
-                value = it,
-                minLength = 3,
-                maxLength = 250,
-                example = reasonExample,
-              ).errorMessage
-            }
-          },
-          label = { Text(stringResource(R.string.payroll_reason_required)) },
-          placeholder = { Text(stringResource(R.string.payroll_reversal_placeholder)) },
-          isError = reasonError != null,
-          supportingText = { FieldValidationText(reasonError) },
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(reasonFocus),
-        )
-        FieldValidationText(submitError)
-      }
-    },
-    confirmButton = {
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = title,
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      // Keep destructive Reverse separated above the safe Cancel button.
       Button(
         onClick = {
           if (isSubmitting) return@Button
@@ -1630,14 +1697,59 @@ private fun ReversePayrollDialog(
           }
         },
         enabled = !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp),
       ) {
         Text(if (isSubmitting) stringResource(R.string.payroll_saving) else confirmLabel)
       }
+      Spacer(Modifier.height(6.dp))
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+      Spacer(Modifier.height(2.dp))
+      OutlinedButton(
+        onClick = onDismiss,
+        enabled = !isSubmitting,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp),
+      ) { Text(stringResource(R.string.payroll_cancel)) }
     },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.payroll_cancel)) } },
-  )
+  ) {
+    Text(
+      message,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+      value = reason,
+      onValueChange = {
+        reason = it
+        if (hasSubmitted) {
+          reasonError = FormValidators.validateRequiredText(
+            fieldLabel = reasonFieldLabel,
+            value = it,
+            minLength = 3,
+            maxLength = 250,
+            example = reasonExample,
+          ).errorMessage
+        }
+      },
+      label = { Text(stringResource(R.string.payroll_reason_required)) },
+      placeholder = { Text(stringResource(R.string.payroll_reversal_placeholder)) },
+      isError = reasonError != null,
+      supportingText = { FieldValidationText(reasonError) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(reasonFocus),
+    )
+    FieldValidationText(submitError)
+  }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

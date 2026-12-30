@@ -22,11 +22,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -82,7 +82,7 @@ fun SettingsProfileButton(onClick: () -> Unit, modifier: Modifier = Modifier, me
       )
       if (memberPlan != null) {
         Icon(
-          Icons.Default.Star,
+          Icons.Outlined.StarOutline,
           contentDescription = null,
           tint = MaterialTheme.colorScheme.onTertiaryContainer,
           modifier = Modifier
@@ -170,7 +170,10 @@ fun MinimalCard(
       color = containerColor,
       border = BorderStroke(1.dp, borderColor),
       // A disabled card must not look tappable.
-      modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.5f),
+      modifier = modifier
+        .fillMaxWidth()
+        .alpha(if (enabled) 1f else 0.5f)
+        .let { if (enabled) it.pointerPressBounce(0.98f) else it },
     ) {
       Column(
         modifier = Modifier.padding(contentPadding),
@@ -369,7 +372,7 @@ fun MinimalListRow(
       trailing()
     } else if (onClick != null) {
       Icon(
-        imageVector = Icons.Default.ChevronRight,
+        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(20.dp),
@@ -473,7 +476,7 @@ fun CollapsibleOptionalSection(
           color = MaterialTheme.colorScheme.onSurface,
         )
         Icon(
-          imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+          imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
           contentDescription = if (expanded) {
             stringResource(R.string.common_hide_section, title)
           } else {

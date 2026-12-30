@@ -19,13 +19,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,12 +39,12 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +75,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,21 +87,27 @@ import com.example.data.model.EmploymentType
 import com.example.data.model.UserRole
 import com.example.data.model.currentDateIso
 import com.example.data.model.formatInr
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import com.example.domain.FormValidationResult
 import com.example.domain.FormValidators
+import com.example.ui.components.BackToTopButton
+import com.example.ui.components.BottomSheetDialogFrame
 import com.example.ui.components.CalendarDatePickerField
 import com.example.ui.components.CollapsibleOptionalSection
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.ConfirmAndWaitDialog
 import com.example.ui.components.FieldValidationText
+import com.example.ui.components.FilterBottomSheet
 import com.example.ui.components.InitialsAvatar
 import com.example.ui.components.MinimalCard
 import com.example.ui.components.MinimalEmptyState
 import com.example.ui.components.PillTone
 import com.example.ui.components.ScreenTopHeader
 import com.example.ui.components.StatusPill
+import com.example.ui.components.ThumbSearchDock
 import com.example.domain.planStatus
 import com.example.ui.components.PlanStaffLine
 import com.example.ui.theme.JetBrainsMono
@@ -119,6 +130,7 @@ internal fun filterStaffByBranch(employees: List<Employee>, branchIds: Set<Strin
     else -> employees.filter { it.branchId == branchFilter }
   }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EmployeesScreen(
   data: CompanyWorkspaceData,
@@ -184,6 +196,10 @@ fun EmployeesScreen(
     }
   }
 
+  val listState = rememberLazyListState()
+  var showFilterSheet by rememberSaveable { mutableStateOf(false) }
+  val activeFilterCount = (if (filterType != "ALL") 1 else 0) + (if (branchFilter != null) 1 else 0)
+
   Scaffold(
     modifier = modifier.fillMaxSize(),
     containerColor = MaterialTheme.colorScheme.background,
@@ -196,7 +212,9 @@ fun EmployeesScreen(
           containerColor = MaterialTheme.colorScheme.primary,
           contentColor = MaterialTheme.colorScheme.onPrimary,
           shape = RoundedCornerShape(16.dp),
-          modifier = Modifier.testTag("add_employee_fab"),
+          modifier = Modifier
+            .padding(bottom = 68.dp)
+            .testTag("add_employee_fab"),
         ) {
           Icon(Icons.Default.Add, contentDescription = stringResource(R.string.people_add_employee_cd))
         }
@@ -206,52 +224,94 @@ fun EmployeesScreen(
     Column(
       modifier = Modifier
         .fillMaxSize()
-        .padding(innerPadding)
-        .padding(horizontal = 16.dp),
+        .padding(innerPadding),
     ) {
-      ScreenTopHeader(
-        title = stringResource(R.string.people_staff_title),
-        subtitle = stringResource(
-          R.string.people_staff_subtitle,
-          data.employees.count { it.status == EmployeeStatus.ACTIVE.name },
-          data.employees.size,
-        ),
-        trailing = { notificationBell() },
-      )
-      if (plan != null) PlanStaffLine(plan = plan, onAction = onOpenPlans)
-      Spacer(Modifier.height(10.dp))
+      Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        ScreenTopHeader(
+          title = stringResource(R.string.people_staff_title),
+          subtitle = stringResource(
+            R.string.people_staff_subtitle,
+            data.employees.count { it.status == EmployeeStatus.ACTIVE.name },
+            data.employees.size,
+          ),
+          trailing = { notificationBell() },
+        )
+        if (plan != null) PlanStaffLine(plan = plan, onAction = onOpenPlans)
+      }
+      Spacer(Modifier.height(6.dp))
 
-      // Clean Minimal Search Bar
-      OutlinedTextField(
-        value = searchQuery,
-        onValueChange = { searchQuery = it },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
-        trailingIcon = {
-          if (searchQuery.isNotBlank()) {
-            IconButton(onClick = { searchQuery = "" }) {
-              Icon(Icons.Default.Close, contentDescription = stringResource(R.string.people_clear_search_cd), modifier = Modifier.size(18.dp))
+      Box(
+        modifier = Modifier
+          .weight(1f)
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp),
+      ) {
+        if (filteredEmployees.isEmpty()) {
+          MinimalEmptyState(
+            icon = Icons.Outlined.Groups,
+            title = stringResource(if (data.employees.isEmpty()) R.string.people_empty_title else R.string.people_no_match_title),
+            subtitle = stringResource(
+              if (data.employees.isEmpty()) R.string.people_empty_subtitle else R.string.people_no_match_subtitle,
+            ),
+            actionLabel = if (data.employees.isEmpty() && data.selectedCompany != null) stringResource(R.string.people_add_first_staff) else null,
+            onAction = if (data.employees.isEmpty() && data.selectedCompany != null) {
+              { openAddForm() }
+            } else {
+              null
+            },
+            modifier = Modifier.padding(top = 12.dp),
+          )
+        } else {
+          LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(top = 4.dp, bottom = 92.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            items(filteredEmployees, key = { it.id }) { emp ->
+              EmployeeRowCard(
+                employee = emp,
+                onOpenLedger = { onOpenEmployeeLedger(emp) },
+                onEdit = {
+                  editingEmployeeId = emp.id
+                  showAddSheet = true
+                },
+              )
             }
           }
-        },
-        placeholder = { Text(stringResource(R.string.people_search_placeholder)) },
-        singleLine = true,
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-          focusedContainerColor = MaterialTheme.colorScheme.surface,
-          unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-          unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-        ),
-        modifier = Modifier
-          .fillMaxWidth()
-          .testTag("search_employees_input"),
-      )
+          BackToTopButton(
+            listState = listState,
+            modifier = Modifier
+              .align(Alignment.BottomStart)
+              .padding(bottom = 16.dp),
+          )
+        }
+      }
 
-      Spacer(Modifier.height(10.dp))
-      Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .horizontalScroll(rememberScrollState()),
+      ThumbSearchDock(
+        query = searchQuery,
+        onQueryChange = { searchQuery = it },
+        placeholder = stringResource(R.string.people_search_placeholder),
+        searchTestTag = "search_employees_input",
+        activeFilterCount = activeFilterCount,
+        onOpenFilters = { showFilterSheet = true },
+        filterTestTag = "employees_open_filters_button",
+      )
+    }
+  }
+
+  if (showFilterSheet) {
+    FilterBottomSheet(
+      activeCount = activeFilterCount,
+      onClearAll = {
+        filterType = "ALL"
+        pickedBranchFilter = null
+      },
+      onDismiss = { showFilterSheet = false },
+    ) {
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         listOf(
           "ALL" to R.string.people_filter_all,
@@ -265,15 +325,20 @@ fun EmployeesScreen(
             onClick = { filterType = key },
             label = { Text(stringResource(labelRes), maxLines = 1) },
             shape = RoundedCornerShape(999.dp),
+            modifier = Modifier.heightIn(min = 48.dp),
           )
         }
       }
       if (showBranchFilter) {
-        Row(
-          modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+        Text(
+          text = stringResource(R.string.staff_details_all_branches),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+          modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           buildList<Pair<String?, String>> {
             add(null to stringResource(R.string.staff_details_all_branches))
@@ -285,41 +350,9 @@ fun EmployeesScreen(
               onClick = { pickedBranchFilter = key },
               label = { Text(label, maxLines = 1) },
               shape = RoundedCornerShape(999.dp),
-              modifier = Modifier.testTag("staff_branch_filter_${key ?: "all"}"),
-            )
-          }
-        }
-      }
-      Spacer(Modifier.height(10.dp))
-
-      if (filteredEmployees.isEmpty()) {
-        MinimalEmptyState(
-          icon = Icons.Outlined.Groups,
-          title = stringResource(if (data.employees.isEmpty()) R.string.people_empty_title else R.string.people_no_match_title),
-          subtitle = stringResource(
-            if (data.employees.isEmpty()) R.string.people_empty_subtitle else R.string.people_no_match_subtitle,
-          ),
-          actionLabel = if (data.employees.isEmpty() && data.selectedCompany != null) stringResource(R.string.people_add_first_staff) else null,
-          onAction = if (data.employees.isEmpty() && data.selectedCompany != null) {
-            { openAddForm() }
-          } else {
-            null
-          },
-          modifier = Modifier.padding(top = 12.dp),
-        )
-      } else {
-        LazyColumn(
-          contentPadding = PaddingValues(bottom = 92.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          items(filteredEmployees, key = { it.id }) { emp ->
-            EmployeeRowCard(
-              employee = emp,
-              onOpenLedger = { onOpenEmployeeLedger(emp) },
-              onEdit = {
-                editingEmployeeId = emp.id
-                showAddSheet = true
-              },
+              modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("staff_branch_filter_${key ?: "all"}"),
             )
           }
         }
@@ -657,6 +690,8 @@ fun EmployeeFormSheet(
     }
   }
 
+  val focusManager = LocalFocusManager.current
+
   ModalBottomSheet(
     onDismissRequest = { if (!isSubmitting) onDismiss() },
     sheetState = sheetState,
@@ -669,10 +704,17 @@ fun EmployeeFormSheet(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 20.dp, vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+        .imePadding()
+        .navigationBarsPadding(),
     ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f, fill = false)
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
       Text(
         text = stringResource(if (existing == null) R.string.people_form_title_add else R.string.people_form_title_edit),
         style = MaterialTheme.typography.headlineSmall,
@@ -699,6 +741,8 @@ fun EmployeeFormSheet(
             testTagName = "employee_name_error",
           )
         },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
@@ -722,7 +766,8 @@ fun EmployeeFormSheet(
             testTagName = "employee_mobile_error",
           )
         },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
+        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
@@ -805,7 +850,8 @@ fun EmployeeFormSheet(
             testTagName = "employee_salary_error",
           )
         },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
@@ -831,6 +877,8 @@ fun EmployeeFormSheet(
             label = { Text(stringResource(R.string.people_staff_id_label)) },
             isError = fieldErrors.containsKey("employeeCode"),
             supportingText = { FieldValidationText(fieldErrors["employeeCode"]) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
@@ -847,7 +895,8 @@ fun EmployeeFormSheet(
             label = { Text(stringResource(R.string.people_ot_rate_label)) },
             isError = fieldErrors.containsKey("otRate"),
             supportingText = { FieldValidationText(fieldErrors["otRate"]) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
@@ -866,7 +915,8 @@ fun EmployeeFormSheet(
           placeholder = { Text(stringResource(R.string.people_other_whatsapp_placeholder)) },
           isError = fieldErrors.containsKey("whatsapp"),
           supportingText = { FieldValidationText(fieldErrors["whatsapp"]) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
+          keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -879,6 +929,8 @@ fun EmployeeFormSheet(
             value = department,
             onValueChange = { department = it },
             label = { Text(stringResource(R.string.people_department_label)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Right) }),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.weight(1f),
@@ -887,6 +939,8 @@ fun EmployeeFormSheet(
             value = designation,
             onValueChange = { designation = it },
             label = { Text(stringResource(R.string.people_designation_label)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.weight(1f),
@@ -951,6 +1005,7 @@ fun EmployeeFormSheet(
         Row(
           modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .toggleable(value = epfApplicable, role = Role.Switch, onValueChange = { epfApplicable = it }),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -969,6 +1024,8 @@ fun EmployeeFormSheet(
           placeholder = { Text(stringResource(R.string.people_upi_placeholder)) },
           isError = fieldErrors.containsKey("upiId"),
           supportingText = { FieldValidationText(fieldErrors["upiId"]) },
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+          keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -986,7 +1043,8 @@ fun EmployeeFormSheet(
             label = { Text(stringResource(R.string.people_bank_account_label)) },
             isError = fieldErrors.containsKey("bankAccount"),
             supportingText = { FieldValidationText(fieldErrors["bankAccount"]) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Right) }),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
@@ -1004,6 +1062,8 @@ fun EmployeeFormSheet(
             placeholder = { Text(stringResource(R.string.people_ifsc_placeholder)) },
             isError = fieldErrors.containsKey("ifsc"),
             supportingText = { FieldValidationText(fieldErrors["ifsc"]) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
@@ -1056,6 +1116,8 @@ fun EmployeeFormSheet(
           label = { Text(stringResource(R.string.staff_details_emergency_name)) },
           isError = fieldErrors.containsKey("emergencyContactName"),
           supportingText = { FieldValidationText(fieldErrors["emergencyContactName"]) },
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+          keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -1071,6 +1133,8 @@ fun EmployeeFormSheet(
           label = { Text(stringResource(R.string.staff_details_emergency_relation)) },
           isError = fieldErrors.containsKey("emergencyContactRelation"),
           supportingText = { FieldValidationText(fieldErrors["emergencyContactRelation"]) },
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+          keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -1086,7 +1150,8 @@ fun EmployeeFormSheet(
           label = { Text(stringResource(R.string.staff_details_emergency_phone)) },
           isError = fieldErrors.containsKey("emergencyContactPhone"),
           supportingText = { FieldValidationText(fieldErrors["emergencyContactPhone"]) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
+          keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -1171,33 +1236,58 @@ fun EmployeeFormSheet(
         }
       }
 
-      Row(
+      // Destructive action stays inside the scrollable body, separated from the pinned Save/Cancel bar.
+      if (existing != null) {
+        HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+        // Keeps the old per-row tag; one tag per node.
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .testTag("delete_employee_${existing.employeeCode}"),
+        ) {
+          OutlinedButton(
+            onClick = { onRequestDelete(existing) },
+            enabled = !isSubmitting,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+              .fillMaxWidth()
+              .heightIn(min = 48.dp)
+              .testTag("sheet_delete_employee_button"),
+          ) {
+            Icon(Icons.Default.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.people_delete))
+          }
+        }
+      }
+      Spacer(Modifier.height(4.dp))
+      }
+
+      // Pinned footer stays above the keyboard and keeps Save far from Delete.
+      HorizontalDivider()
+      val hiddenFieldError = listOf("dateOfBirth", "emergencyContactName", "emergencyContactRelation").firstNotNullOfOrNull { fieldErrors[it] }
+      Column(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(top = 8.dp, bottom = 20.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+          .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        if (existing != null) {
-          // Keeps the old per-row tag; one tag per node.
-          Box(Modifier.testTag("delete_employee_${existing.employeeCode}")) {
-            OutlinedButton(
-              onClick = { onRequestDelete(existing) },
-              enabled = !isSubmitting,
-              colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-              shape = RoundedCornerShape(12.dp),
-              modifier = Modifier.testTag("sheet_delete_employee_button"),
-            ) {
-              Icon(Icons.Default.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(Modifier.width(4.dp))
-              Text(stringResource(R.string.people_delete))
-            }
-          }
-        } else {
-          Spacer(Modifier.width(1.dp))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          TextButton(onClick = { requestClose() }, enabled = !isSubmitting) { Text(stringResource(R.string.people_cancel)) }
+        FieldValidationText(errorMessage = saveError ?: hiddenFieldError)
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          OutlinedButton(
+            onClick = { requestClose() },
+            enabled = !isSubmitting,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+              .weight(1f)
+              .heightIn(min = 48.dp),
+          ) { Text(stringResource(R.string.people_cancel)) }
           Button(
             onClick = {
               if (isSubmitting) return@Button
@@ -1273,7 +1363,10 @@ fun EmployeeFormSheet(
             },
             enabled = !isSubmitting,
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.testTag("save_employee_button"),
+            modifier = Modifier
+              .weight(1f)
+              .heightIn(min = 48.dp)
+              .testTag("save_employee_button"),
           ) {
             Text(
               stringResource(
@@ -1287,10 +1380,6 @@ fun EmployeeFormSheet(
           }
         }
       }
-      // These fields can be off screen when Save is tapped, so their error also shows here.
-      val hiddenFieldError = listOf("dateOfBirth", "emergencyContactName", "emergencyContactRelation").firstNotNullOfOrNull { fieldErrors[it] }
-      FieldValidationText(errorMessage = saveError ?: hiddenFieldError)
-      Spacer(Modifier.height(12.dp))
     }
   }
 }
@@ -1327,31 +1416,37 @@ private fun AppAccessDialog(
       onConfirm = { done -> onChange(null, done) },
       onDismiss = onDismiss,
     )
-    else -> AlertDialog(
-      onDismissRequest = onDismiss,
-      title = { Text(stringResource(R.string.people_access_title, employee.name)) },
-      text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(
-            stringResource(if (wasManager) R.string.people_access_now_manager else R.string.people_access_now_staff),
-            style = MaterialTheme.typography.bodyMedium,
-          )
-          OutlinedButton(
-            onClick = { confirmRole = true },
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("access_change_role"),
-          ) { Text(otherRoleLabel) }
-          OutlinedButton(
-            onClick = { confirmRemove = true },
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("access_remove"),
-          ) { Text(stringResource(R.string.people_access_remove)) }
-        }
+    else -> BottomSheetDialogFrame(
+      title = stringResource(R.string.people_access_title, employee.name),
+      onDismiss = onDismiss,
+      bottomBar = {
+        OutlinedButton(
+          onClick = onDismiss,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+        ) { Text(stringResource(R.string.people_cancel)) }
       },
-      confirmButton = {},
-      dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.people_cancel)) } },
-    )
+    ) {
+      Text(
+        stringResource(if (wasManager) R.string.people_access_now_manager else R.string.people_access_now_staff),
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      OutlinedButton(
+        onClick = { confirmRole = true },
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("access_change_role"),
+      ) { Text(otherRoleLabel) }
+      Spacer(Modifier.height(6.dp))
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+      OutlinedButton(
+        onClick = { confirmRemove = true },
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("access_remove"),
+      ) { Text(stringResource(R.string.people_access_remove)) }
+    }
   }
 }
 
@@ -1367,85 +1462,12 @@ private fun DeleteEmployeeDialog(
   var isSubmitting by remember(employee.id) { mutableStateOf(false) }
   var saveError by remember(employee.id) { mutableStateOf<String?>(null) }
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.people_remove_title, employee.name)) },
-    text = {
-      Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()).selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Text(
-          listOfNotNull(
-            employee.employeeCode,
-            if (payrollCount > 0) {
-              pluralStringResource(R.plurals.people_payslip_count, payrollCount, payrollCount)
-            } else {
-              stringResource(R.string.people_no_payslips)
-            },
-            if (employee.outstandingAdvance > 0.0) {
-              stringResource(R.string.people_advance_short, formatInr(employee.outstandingAdvance))
-            } else {
-              null
-            },
-          ).joinToString(" • "),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Surface(
-          shape = RoundedCornerShape(12.dp),
-          color = if (keepFinancialHistory) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-          border = BorderStroke(
-            1.dp,
-            if (keepFinancialHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-          ),
-          modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = keepFinancialHistory, enabled = !isSubmitting, role = Role.RadioButton) { keepFinancialHistory = true }
-            .testTag("delete_option_keep_finance"),
-        ) {
-          Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
-            RadioButton(selected = keepFinancialHistory, onClick = null)
-            Column(modifier = Modifier.padding(start = 6.dp)) {
-              Text(stringResource(R.string.people_keep_history_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-              Text(
-                stringResource(R.string.people_keep_history_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-        }
-
-        Surface(
-          shape = RoundedCornerShape(12.dp),
-          color = if (!keepFinancialHistory) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface,
-          border = BorderStroke(
-            1.dp,
-            if (!keepFinancialHistory) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
-          ),
-          modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = !keepFinancialHistory, enabled = !isSubmitting, role = Role.RadioButton) { keepFinancialHistory = false }
-            .testTag("delete_option_full"),
-        ) {
-          Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
-            RadioButton(selected = !keepFinancialHistory, onClick = null)
-            Column(modifier = Modifier.padding(start = 6.dp)) {
-              Text(stringResource(R.string.people_delete_all_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-              Text(
-                stringResource(R.string.people_delete_all_body, employee.name),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-        }
-        saveError?.let { FieldValidationText(it) }
-      }
-    },
-    confirmButton = {
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.people_remove_title, employee.name),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      // Keep confirm/delete separated above the safe Cancel button closest to the thumb edge.
       Button(
         onClick = {
           if (isSubmitting) return@Button
@@ -1457,16 +1479,104 @@ private fun DeleteEmployeeDialog(
           }
         },
         enabled = !isSubmitting,
+        shape = RoundedCornerShape(12.dp),
         colors = if (keepFinancialHistory) {
           ButtonDefaults.buttonColors()
         } else {
           ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
         },
-        modifier = Modifier.testTag("confirm_delete_employee_button"),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp)
+          .testTag("confirm_delete_employee_button"),
       ) {
         Text(stringResource(if (keepFinancialHistory) R.string.people_archive_and_keep else R.string.people_delete_fully))
       }
+      Spacer(Modifier.height(6.dp))
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+      Spacer(Modifier.height(2.dp))
+      OutlinedButton(
+        onClick = onDismiss,
+        enabled = !isSubmitting,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp),
+      ) { Text(stringResource(R.string.people_cancel)) }
     },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.people_cancel)) } },
-  )
+  ) {
+    Column(
+      modifier = Modifier.selectableGroup(),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Text(
+        listOfNotNull(
+          employee.employeeCode,
+          if (payrollCount > 0) {
+            pluralStringResource(R.plurals.people_payslip_count, payrollCount, payrollCount)
+          } else {
+            stringResource(R.string.people_no_payslips)
+          },
+          if (employee.outstandingAdvance > 0.0) {
+            stringResource(R.string.people_advance_short, formatInr(employee.outstandingAdvance))
+          } else {
+            null
+          },
+        ).joinToString(" • "),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = if (keepFinancialHistory) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+          1.dp,
+          if (keepFinancialHistory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier
+          .fillMaxWidth()
+          .selectable(selected = keepFinancialHistory, enabled = !isSubmitting, role = Role.RadioButton) { keepFinancialHistory = true }
+          .testTag("delete_option_keep_finance"),
+      ) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+          RadioButton(selected = keepFinancialHistory, onClick = null)
+          Column(modifier = Modifier.padding(start = 6.dp)) {
+            Text(stringResource(R.string.people_keep_history_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+              stringResource(R.string.people_keep_history_body),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+
+      Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = if (!keepFinancialHistory) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+          1.dp,
+          if (!keepFinancialHistory) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier
+          .fillMaxWidth()
+          .selectable(selected = !keepFinancialHistory, enabled = !isSubmitting, role = Role.RadioButton) { keepFinancialHistory = false }
+          .testTag("delete_option_full"),
+      ) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+          RadioButton(selected = !keepFinancialHistory, onClick = null)
+          Column(modifier = Modifier.padding(start = 6.dp)) {
+            Text(stringResource(R.string.people_delete_all_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+              stringResource(R.string.people_delete_all_body, employee.name),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+      saveError?.let { FieldValidationText(it) }
+    }
+  }
 }

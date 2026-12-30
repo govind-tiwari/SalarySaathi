@@ -73,6 +73,12 @@ import com.example.data.model.currentMonthKey
 import com.example.data.model.currentDateIso
 import com.example.data.model.formatInr
 import com.example.data.model.monthLabel
+import com.example.ui.components.AnimatedRollNumber
+import com.example.ui.components.WordByWordRevealText
+import com.example.ui.components.pointerPressBounce
+import com.example.ui.components.subtleTilt
+import com.example.ui.components.touchGlow
+import com.example.ui.components.withTabularNums
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.MinimalCard
@@ -445,7 +451,11 @@ fun DashboardScreen(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+          .fillMaxWidth()
+          .subtleTilt(maxDegrees = 2.6f)
+          .clip(RoundedCornerShape(20.dp))
+          .touchGlow(),
       ) {
         Column(
           modifier = Modifier.padding(20.dp),
@@ -479,7 +489,7 @@ fun DashboardScreen(
           }
 
           Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
+            WordByWordRevealText(
               text = stringResource(R.string.home_net_pay_this_month),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -493,8 +503,9 @@ fun DashboardScreen(
                 modifier = Modifier.testTag("hero_net_pay_not_calculated"),
               )
             } else {
-              Text(
-                text = formatInr(totalNetThisMonth),
+              AnimatedRollNumber(
+                targetValue = totalNetThisMonth,
+                formatter = { formatInr(it) },
                 style = MaterialTheme.typography.displaySmall.copy(fontFamily = JetBrainsMono),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
@@ -521,6 +532,7 @@ fun DashboardScreen(
             modifier = Modifier
               .fillMaxWidth()
               .heightIn(min = 48.dp)
+              .pointerPressBounce(0.97f)
               .testTag("hero_run_payroll_button"),
           ) {
             Icon(Icons.Outlined.CurrencyRupee, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -579,7 +591,7 @@ private fun QuietMetric(label: String, value: String) {
     )
     Text(
       text = value,
-      style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMono),
+      style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMono).withTabularNums(),
       color = MaterialTheme.colorScheme.onSurface,
       fontWeight = FontWeight.SemiBold,
     )
@@ -599,7 +611,9 @@ private fun QuickActionTile(
     shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    modifier = modifier.heightIn(min = 76.dp),
+    modifier = modifier
+      .heightIn(min = 76.dp)
+      .pointerPressBounce(0.965f),
   ) {
     Row(
       modifier = Modifier.padding(14.dp),

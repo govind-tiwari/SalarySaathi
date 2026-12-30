@@ -10,16 +10,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -34,11 +39,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -129,6 +137,9 @@ fun CompanyFormSheet(
     "Logistics and transport" to R.string.home_business_logistics,
   )
 
+  val focusManager = LocalFocusManager.current
+  val nextField = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
+
   ModalBottomSheet(
     onDismissRequest = { if (!isSubmitting) onDismiss() },
     sheetState = sheetState,
@@ -136,10 +147,17 @@ fun CompanyFormSheet(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 20.dp, vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+        .imePadding()
+        .navigationBarsPadding(),
     ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f, fill = false)
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
       Text(
         text = stringResource(if (existingCompany == null) R.string.home_register_company_title else R.string.home_company_settings),
         style = MaterialTheme.typography.headlineSmall,
@@ -167,6 +185,8 @@ fun CompanyFormSheet(
             testTagName = "company_name_error",
           )
         },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        keyboardActions = nextField,
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
@@ -206,7 +226,8 @@ fun CompanyFormSheet(
             testTagName = "company_phone_error",
           )
         },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
+        keyboardActions = nextField,
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
@@ -225,6 +246,8 @@ fun CompanyFormSheet(
           label = { Text(stringResource(R.string.home_main_branch)) },
           isError = fieldErrors.containsKey("branch"),
           supportingText = { FieldValidationText(fieldErrors["branch"]) },
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+          keyboardActions = nextField,
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -249,7 +272,8 @@ fun CompanyFormSheet(
           placeholder = { Text(stringResource(R.string.home_whatsapp_placeholder)) },
           isError = fieldErrors.containsKey("whatsapp"),
           supportingText = { FieldValidationText(fieldErrors["whatsapp"]) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
+          keyboardActions = nextField,
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -262,6 +286,8 @@ fun CompanyFormSheet(
           onValueChange = { address = it },
           label = { Text(stringResource(R.string.home_business_address)) },
           placeholder = { Text(stringResource(R.string.home_address_placeholder)) },
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+          keyboardActions = nextField,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier.fillMaxWidth(),
         )
@@ -281,7 +307,8 @@ fun CompanyFormSheet(
             label = { Text(stringResource(R.string.home_working_days)) },
             isError = fieldErrors.containsKey("workingDays"),
             supportingText = { FieldValidationText(fieldErrors["workingDays"]) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+            keyboardActions = nextField,
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
@@ -299,7 +326,8 @@ fun CompanyFormSheet(
             supportingText = {
               FieldValidationText(fieldErrors["otMultiplier"], helperText = stringResource(R.string.home_ot_multiplier_helper))
             },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+            keyboardActions = nextField,
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
@@ -319,6 +347,8 @@ fun CompanyFormSheet(
           placeholder = { Text(stringResource(R.string.home_gstin_placeholder)) },
           isError = fieldErrors.containsKey("gstin"),
           supportingText = { FieldValidationText(fieldErrors["gstin"]) },
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+          keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
@@ -348,16 +378,24 @@ fun CompanyFormSheet(
       }
 
       FieldValidationText(errorMessage = saveError)
+      }
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(top = 8.dp, bottom = 20.dp),
-        horizontalArrangement = Arrangement.End,
+          .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        TextButton(onClick = onDismiss, enabled = !isSubmitting, modifier = Modifier.heightIn(min = 48.dp)) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
           Text(stringResource(R.string.home_cancel))
         }
-        Spacer(Modifier.width(8.dp))
         Button(
           onClick = {
             if (isSubmitting) return@Button
@@ -404,13 +442,13 @@ fun CompanyFormSheet(
           enabled = !isSubmitting,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
+            .weight(1.3f)
             .heightIn(min = 48.dp)
             .testTag("save_company_button"),
         ) {
           Text(stringResource(if (existingCompany == null) R.string.home_register_company_button else R.string.home_save_changes))
         }
       }
-      Spacer(modifier = Modifier.height(12.dp))
     }
   }
 }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Undo
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +35,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -56,13 +57,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.ui.components.BottomSheetDialogFrame
 import com.example.R
 import com.example.data.model.Employee
 import com.example.data.model.EmployeeStatus
@@ -519,62 +523,79 @@ fun RecordLedgerEntrySheet(
     var catErr by remember { mutableStateOf<String?>(null) }
     var savingCat by remember { mutableStateOf(false) }
 
-    AlertDialog(
-      onDismissRequest = { if (!savingCat) showCustomCatDialog = false },
-      title = { Text(stringResource(R.string.ledger_custom_category_title)) },
-      text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          OutlinedTextField(
-            value = catName,
-            onValueChange = {
-              catName = it.take(40)
-              catErr = null
-            },
-            label = { Text(stringResource(R.string.ledger_custom_category_hint)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+    val focusManager = LocalFocusManager.current
+    BottomSheetDialogFrame(
+      title = stringResource(R.string.ledger_custom_category_title),
+      dismissible = !savingCat,
+      onDismiss = { if (!savingCat) showCustomCatDialog = false },
+      bottomBar = {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          OutlinedButton(
+            onClick = { if (!savingCat) showCustomCatDialog = false },
+            enabled = !savingCat,
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier
-              .fillMaxWidth()
-              .testTag("ledger_custom_cat_input"),
-          )
-          if (!catErr.isNullOrBlank()) {
-            Text(catErr!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+              .weight(1f)
+              .heightIn(min = 48.dp),
+          ) {
+            Text(stringResource(R.string.common_cancel))
+          }
+          Button(
+            enabled = !savingCat,
+            onClick = {
+              val trimmed = catName.trim()
+              if (trimmed.isEmpty()) {
+                catErr = "Enter a category name."
+              } else if (LedgerCalculator.isDuplicateCategory(trimmed, customCategories)) {
+                catErr = "\"$trimmed\" already exists."
+              } else {
+                savingCat = true
+                onCreateCategory(trimmed) { created, err ->
+                  savingCat = false
+                  if (created != null) {
+                    selectedCategory = LedgerCategoryOption(id = created.slug, name = created.name, isCustom = true)
+                    showCustomCatDialog = false
+                  } else {
+                    catErr = err
+                  }
+                }
+              }
+            },
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+              .weight(1f)
+              .heightIn(min = 48.dp)
+              .testTag("ledger_custom_cat_save"),
+          ) {
+            Text(stringResource(R.string.finance_save))
           }
         }
       },
-      confirmButton = {
-        Button(
-          enabled = !savingCat,
-          onClick = {
-            val trimmed = catName.trim()
-            if (trimmed.isEmpty()) {
-              catErr = "Enter a category name."
-            } else if (LedgerCalculator.isDuplicateCategory(trimmed, customCategories)) {
-              catErr = "\"$trimmed\" already exists."
-            } else {
-              savingCat = true
-              onCreateCategory(trimmed) { created, err ->
-                savingCat = false
-                if (created != null) {
-                  selectedCategory = LedgerCategoryOption(id = created.slug, name = created.name, isCustom = true)
-                  showCustomCatDialog = false
-                } else {
-                  catErr = err
-                }
-              }
-            }
-          },
-          modifier = Modifier.testTag("ledger_custom_cat_save"),
-        ) {
-          Text(stringResource(R.string.finance_save))
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = { if (!savingCat) showCustomCatDialog = false }) {
-          Text(stringResource(R.string.common_cancel))
-        }
-      },
-    )
+    ) {
+      OutlinedTextField(
+        value = catName,
+        onValueChange = {
+          catName = it.take(40)
+          catErr = null
+        },
+        label = { Text(stringResource(R.string.ledger_custom_category_hint)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+          capitalization = KeyboardCapitalization.Words,
+          imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        modifier = Modifier
+          .fillMaxWidth()
+          .testTag("ledger_custom_cat_input"),
+      )
+      if (!catErr.isNullOrBlank()) {
+        Text(catErr!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+      }
+    }
   }
 }
 
@@ -957,42 +978,21 @@ fun ReverseEntryDialog(
   var reason by remember { mutableStateOf("") }
   var errorText by remember { mutableStateOf<String?>(null) }
 
-  AlertDialog(
-    onDismissRequest = { if (!isBusy) onDismiss() },
-    icon = { Icon(Icons.Outlined.Undo, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-    title = { Text(stringResource(R.string.ledger_reverse_title)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          stringResource(R.string.ledger_reverse_message, LedgerCalculator.formatPaise(entry.amountPaise)),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-          value = reason,
-          onValueChange = {
-            reason = it.take(300)
-            errorText = null
-          },
-          label = { Text(stringResource(R.string.ledger_reverse_reason_label)) },
-          placeholder = { Text("Entered wrong amount") },
-          maxLines = 3,
-          modifier = Modifier
-            .fillMaxWidth()
-            .testTag("ledger_reverse_reason_input"),
-        )
-        if (!errorText.isNullOrBlank()) {
-          Text(errorText!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
-      }
-    },
-    confirmButton = {
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.ledger_reverse_title),
+    dismissible = !isBusy,
+    onDismiss = { if (!isBusy) onDismiss() },
+    leadingIcon = { Icon(Icons.Outlined.Undo, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+    bottomBar = {
+      // Keep destructive Reverse separated above the safe Cancel button.
       Button(
         enabled = !isBusy,
         colors = ButtonDefaults.buttonColors(
           containerColor = MaterialTheme.colorScheme.error,
           contentColor = MaterialTheme.colorScheme.onError,
         ),
+        shape = RoundedCornerShape(12.dp),
         onClick = {
           if (reason.trim().length < 3) {
             errorText = "Enter a short reason (at least 3 characters)."
@@ -1000,15 +1000,50 @@ fun ReverseEntryDialog(
             onConfirm(reason.trim()) { err -> errorText = err }
           }
         },
-        modifier = Modifier.testTag("ledger_reverse_confirm_button"),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp)
+          .testTag("ledger_reverse_confirm_button"),
       ) {
         Text(stringResource(R.string.ledger_reverse_action))
       }
-    },
-    dismissButton = {
-      TextButton(onClick = { if (!isBusy) onDismiss() }) {
+      Spacer(Modifier.height(6.dp))
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+      Spacer(Modifier.height(2.dp))
+      OutlinedButton(
+        onClick = { if (!isBusy) onDismiss() },
+        enabled = !isBusy,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .heightIn(min = 48.dp),
+      ) {
         Text(stringResource(R.string.common_cancel))
       }
     },
-  )
+  ) {
+    Text(
+      stringResource(R.string.ledger_reverse_message, LedgerCalculator.formatPaise(entry.amountPaise)),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+      value = reason,
+      onValueChange = {
+        reason = it.take(300)
+        errorText = null
+      },
+      label = { Text(stringResource(R.string.ledger_reverse_reason_label)) },
+      placeholder = { Text("Entered wrong amount") },
+      maxLines = 3,
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      modifier = Modifier
+        .fillMaxWidth()
+        .testTag("ledger_reverse_reason_input"),
+    )
+    if (!errorText.isNullOrBlank()) {
+      Text(errorText!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
+  }
 }

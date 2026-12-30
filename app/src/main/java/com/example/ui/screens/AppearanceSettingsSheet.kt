@@ -93,6 +93,8 @@ import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.FieldValidationText
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.MinimalCard
+import com.example.ui.components.SlidingSegmentedTabs
+import com.example.ui.components.SlidingTabItem
 import com.example.ui.components.MinimalSectionHeader
 import com.example.ui.components.PillTone
 import com.example.ui.components.StatusPill
@@ -180,35 +182,27 @@ fun AppearanceSettingsSheet(
         }
       }
 
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        SegmentedButton(
-          selected = selectedSection == 0,
-          onClick = { selectedSection = 0 },
-          shape = SegmentedButtonDefaults.itemShape(0, 3),
-          icon = { Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(16.dp)) },
-          modifier = Modifier.testTag("appearance_tab_themes"),
-        ) {
-          Text(stringResource(R.string.sheets_tab_themes), maxLines = 1)
-        }
-        SegmentedButton(
-          selected = selectedSection == 1,
-          onClick = { selectedSection = 1 },
-          shape = SegmentedButtonDefaults.itemShape(1, 3),
-          icon = { Icon(Icons.Outlined.TextFields, contentDescription = null, modifier = Modifier.size(16.dp)) },
-          modifier = Modifier.testTag("appearance_tab_fonts"),
-        ) {
-          Text(stringResource(R.string.sheets_tab_fonts), maxLines = 1)
-        }
-        SegmentedButton(
-          selected = selectedSection == 2,
-          onClick = { selectedSection = 2 },
-          shape = SegmentedButtonDefaults.itemShape(2, 3),
-          icon = { Icon(Icons.Outlined.FormatSize, contentDescription = null, modifier = Modifier.size(16.dp)) },
-          modifier = Modifier.testTag("appearance_tab_size"),
-        ) {
-          Text(stringResource(R.string.sheets_tab_size), maxLines = 1)
-        }
-      }
+      SlidingSegmentedTabs(
+        items = listOf(
+          SlidingTabItem(
+            label = stringResource(R.string.sheets_tab_themes),
+            testTag = "appearance_tab_themes",
+            icon = { Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(16.dp)) },
+          ),
+          SlidingTabItem(
+            label = stringResource(R.string.sheets_tab_fonts),
+            testTag = "appearance_tab_fonts",
+            icon = { Icon(Icons.Outlined.TextFields, contentDescription = null, modifier = Modifier.size(16.dp)) },
+          ),
+          SlidingTabItem(
+            label = stringResource(R.string.sheets_tab_size),
+            testTag = "appearance_tab_size",
+            icon = { Icon(Icons.Outlined.FormatSize, contentDescription = null, modifier = Modifier.size(16.dp)) },
+          ),
+        ),
+        selectedIndex = selectedSection,
+        onSelect = { selectedSection = it },
+      )
 
       when (selectedSection) {
         0 -> {

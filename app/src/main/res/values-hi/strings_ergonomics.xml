@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ergonomics_filter">फ़िल्टर</string>
+  <string name="ergonomics_filters">फ़िल्टर</string>
+  <string name="ergonomics_filter_count">फ़िल्टर (%1$d)</string>
+  <string name="ergonomics_clear_filters">सब हटाएं</string>
+  <string name="ergonomics_apply_filters">हो गया</string>
+  <string name="ergonomics_back_to_top">ऊपर जाएं</string>
+  <string name="ergonomics_clear_search">खोज साफ़ करें</string>
+  <string name="ergonomics_close">बंद करें</string>
+  <string name="ergonomics_danger_zone">सावधानी</string>
+  <string name="ergonomics_undo">वापस लें</string>
+  <string name="ergonomics_attendance_cleared">%1$s की हाज़िरी हटाई गई</string>
+</resources>

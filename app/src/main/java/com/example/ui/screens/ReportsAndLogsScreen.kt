@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -70,6 +72,7 @@ import com.example.data.model.roundMoney
 import com.example.ui.components.displayLabel
 import com.example.ui.components.formatIsoDateForDisplay
 import com.example.ui.components.shiftCalendarMonth
+import com.example.ui.components.BackToTopButton
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.MinimalCard
 import com.example.ui.components.MinimalEmptyState
@@ -132,13 +135,18 @@ fun ReportsAndLogsScreen(
       )
     },
   ) { innerPadding ->
-    LazyColumn(
+    val listState = rememberLazyListState()
+    Box(
       modifier = Modifier
         .fillMaxSize()
         .padding(innerPadding),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+      LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 76.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
       item {
         Row(
           modifier = Modifier
@@ -437,6 +445,13 @@ fun ReportsAndLogsScreen(
           }
         }
       }
+      }
+      BackToTopButton(
+        listState = listState,
+        modifier = Modifier
+          .align(Alignment.BottomEnd)
+          .padding(end = 16.dp, bottom = 16.dp),
+      )
     }
   }
 }

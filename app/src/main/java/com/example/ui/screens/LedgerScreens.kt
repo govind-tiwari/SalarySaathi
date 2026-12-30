@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -83,13 +84,19 @@ import com.example.data.model.LedgerRelationship
 import com.example.data.model.LedgerScopeType
 import com.example.data.model.LedgerShareStatus
 import com.example.domain.LedgerCalculator
+import com.example.ui.components.BackToTopButton
+import com.example.ui.components.ThumbSearchDock
+import com.example.ui.components.leftEdgeSwipeBack
 import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.HairlineDivider
 import com.example.ui.components.InitialsAvatar
+import com.example.ui.components.ListSkeletonLoader
 import com.example.ui.components.MinimalCard
 import com.example.ui.components.MinimalEmptyState
 import com.example.ui.components.MinimalSectionHeader
 import com.example.ui.components.PillTone
+import com.example.ui.components.SlidingSegmentedTabs
+import com.example.ui.components.SlidingTabItem
 import com.example.ui.components.StatusPill
 import com.example.ui.components.formatIsoDateForDisplay
 import com.example.ui.theme.JetBrainsMono
@@ -599,31 +606,31 @@ private fun LedgerHubListPane(
     }
 
     if (availableTabs.size > 1) {
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        availableTabs.forEachIndexed { idx, tab ->
-          SegmentedButton(
-            selected = safeTabIndex == idx,
-            onClick = { onSelectTab(idx) },
-            shape = SegmentedButtonDefaults.itemShape(idx, availableTabs.size),
-            modifier = Modifier
-              .heightIn(min = 48.dp)
-              .testTag("ledger_scope_${tab.name.lowercase()}"),
-          ) {
-            val label = when (tab) {
-              LedgerTabFilter.COMPANY -> stringResource(R.string.ledger_scope_company)
-              LedgerTabFilter.PERSONAL -> stringResource(R.string.ledger_scope_personal)
-              LedgerTabFilter.SHARED -> stringResource(R.string.ledger_scope_shared_short)
-            }
-            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-          }
+      val scopeTabs = availableTabs.map { tab ->
+        val label = when (tab) {
+          LedgerTabFilter.COMPANY -> stringResource(R.string.ledger_scope_company)
+          LedgerTabFilter.PERSONAL -> stringResource(R.string.ledger_scope_personal)
+          LedgerTabFilter.SHARED -> stringResource(R.string.ledger_scope_shared_short)
         }
+        SlidingTabItem(
+          label = label,
+          testTag = "ledger_scope_${tab.name.lowercase()}",
+        )
       }
+      SlidingSegmentedTabs(
+        items = scopeTabs,
+        selectedIndex = safeTabIndex,
+        onSelect = onSelectTab,
+      )
       Spacer(Modifier.height(10.dp))
     }
 
+    val listState = rememberLazyListState()
+    Box(modifier = Modifier.weight(1f)) {
     LazyColumn(
+      state = listState,
       modifier = Modifier.fillMaxSize(),
-      contentPadding = PaddingValues(bottom = 32.dp),
+      contentPadding = PaddingValues(bottom = 72.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       if (!uiState.errorMessage.isNullOrBlank()) {
@@ -742,32 +749,14 @@ private fun LedgerHubListPane(
         }
       }
 
-      if (filteredList.isNotEmpty() || searchQuery.isNotBlank()) {
-        item(key = "search_bar") {
-          OutlinedTextField(
-            value = searchQuery,
-            onValueChange = onSearchChange,
-            placeholder = { Text(stringResource(R.string.ledger_search_hint)) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier
-              .fillMaxWidth()
-              .testTag("ledger_search_input"),
-          )
-        }
-      }
+
 
       if (uiState.isLoading) {
         item(key = "loading") {
-          Box(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(vertical = 28.dp),
-            contentAlignment = Alignment.Center,
-          ) {
-            CircularProgressIndicator()
-          }
+          ListSkeletonLoader(
+            itemCount = 4,
+            modifier = Modifier.padding(vertical = 8.dp),
+          )
         }
       } else if (filteredList.isEmpty()) {
         item(key = "empty_state") {
@@ -810,6 +799,22 @@ private fun LedgerHubListPane(
           )
         }
       }
+    }
+    BackToTopButton(
+      listState = listState,
+      modifier = Modifier
+        .align(Alignment.BottomEnd)
+        .padding(bottom = 12.dp),
+    )
+    }
+
+    if (filteredList.isNotEmpty() || searchQuery.isNotBlank() || !uiState.isLoading) {
+      ThumbSearchDock(
+        query = searchQuery,
+        onQueryChange = onSearchChange,
+        placeholder = stringResource(R.string.ledger_search_hint),
+        searchTestTag = "ledger_search_input",
+      )
     }
   }
 }
@@ -1049,7 +1054,12 @@ private fun LedgerDetailView(
   }
   val hiddenReversedCount = entries.size - visibleEntries.size
 
-  Column(modifier = modifier.fillMaxSize()) {
+  val detailListState = rememberLazyListState()
+  Column(
+    modifier = modifier
+      .fillMaxSize()
+      .leftEdgeSwipeBack(enabled = showBackButton, onBack = onBack),
+  ) {
     Row(
       modifier = Modifier
         .fillMaxWidth()
@@ -1110,9 +1120,11 @@ private fun LedgerDetailView(
       }
     }
 
+    Box(modifier = Modifier.weight(1f)) {
     LazyColumn(
+      state = detailListState,
       modifier = Modifier.fillMaxSize(),
-      contentPadding = PaddingValues(bottom = 32.dp),
+      contentPadding = PaddingValues(bottom = 72.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       if (!errorMessage.isNullOrBlank()) {
@@ -1245,7 +1257,7 @@ private fun LedgerDetailView(
               )
             }
           }
-          AnimatedVisibility(visible = auditExpanded) {
+          androidx.compose.animation.AnimatedVisibility(visible = auditExpanded) {
             MinimalCard(
               contentPadding = 12.dp,
               modifier = Modifier.padding(top = 8.dp),
@@ -1293,6 +1305,13 @@ private fun LedgerDetailView(
           }
         }
       }
+    }
+    BackToTopButton(
+      listState = detailListState,
+      modifier = Modifier
+        .align(Alignment.BottomEnd)
+        .padding(bottom = 12.dp),
+    )
     }
   }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ergonomics_filter">Filter</string>
+  <string name="ergonomics_filters">Filters</string>
+  <string name="ergonomics_filter_count">Filter (%1$d)</string>
+  <string name="ergonomics_clear_filters">Sab hatayein</string>
+  <string name="ergonomics_apply_filters">Ho gaya</string>
+  <string name="ergonomics_back_to_top">Upar jayein</string>
+  <string name="ergonomics_clear_search">Search clear karein</string>
+  <string name="ergonomics_close">Band karein</string>
+  <string name="ergonomics_danger_zone">Dhyan dein</string>
+  <string name="ergonomics_undo">Undo</string>
+  <string name="ergonomics_attendance_cleared">%1$s ka mark hata diya</string>
+</resources>

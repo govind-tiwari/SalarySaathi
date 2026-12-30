@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,7 +50,6 @@ import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -81,21 +81,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import com.example.ads.isFreePlanForAds
 import com.example.ads.rememberRewardedDownloadGate
+import com.example.ui.components.BottomSheetDialogFrame
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -2236,89 +2240,111 @@ private fun StaffAdvanceRequestDialog(
     return amountError == null && reasonError == null
   }
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.staff_request_advance)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          stringResource(R.string.staff_advance_intro, nextMonth),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-          value = amountText,
-          onValueChange = {
-            val filtered = it.filter { c -> c.isDigit() || c == '.' }
-            amountText = filtered
-            if (hasSubmitted) validateAll(filtered, reason)
-          },
-          label = { Text(stringResource(R.string.staff_amount_label)) },
-          isError = amountError != null,
-          supportingText = { FieldValidationText(amountError) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(amountFocus),
-        )
-        OutlinedTextField(
-          value = reason,
-          onValueChange = {
-            reason = it
-            if (hasSubmitted) validateAll(amountText, it)
-          },
-          label = { Text(stringResource(R.string.staff_reason_label)) },
-          placeholder = { Text(stringResource(R.string.staff_advance_reason_placeholder)) },
-          isError = reasonError != null,
-          supportingText = { FieldValidationText(reasonError) },
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(reasonFocus),
-        )
-        if (!submitError.isNullOrBlank()) FieldValidationText(errorMessage = submitError)
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting) return@Button
-          hasSubmitted = true
-          if (!validateAll(amountText, reason)) {
-            if (amountError != null) runCatching { amountFocus.requestFocus() }
-            else if (reasonError != null) runCatching { reasonFocus.requestFocus() }
-            return@Button
-          }
-          isSubmitting = true
-          submitError = null
-          val amt = amountText.toDoubleOrNull() ?: 0.0
-          onSubmit(
-            Advance(
-              employeeId = employeeId,
-              employeeName = employeeName,
-              amount = amt,
-              recoveredAmount = 0.0,
-              remainingBalance = amt,
-              disbursementDate = currentDateIso(),
-              recoveryMode = RecoveryMode.FULL_NEXT_PAYROLL.name,
-              installmentAmount = amt,
-              reason = reason.trim(),
-            )
-          ) { err ->
-            isSubmitting = false
-            if (err == null) onDismiss() else submitError = err
-          }
-        },
-        enabled = !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.staff_request_advance),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Text(stringResource(R.string.staff_send_request))
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.staff_cancel))
+        }
+        Button(
+          onClick = {
+            if (isSubmitting) return@Button
+            hasSubmitted = true
+            if (!validateAll(amountText, reason)) {
+              if (amountError != null) runCatching { amountFocus.requestFocus() }
+              else if (reasonError != null) runCatching { reasonFocus.requestFocus() }
+              return@Button
+            }
+            isSubmitting = true
+            submitError = null
+            val amt = amountText.toDoubleOrNull() ?: 0.0
+            onSubmit(
+              Advance(
+                employeeId = employeeId,
+                employeeName = employeeName,
+                amount = amt,
+                recoveredAmount = 0.0,
+                remainingBalance = amt,
+                disbursementDate = currentDateIso(),
+                recoveryMode = RecoveryMode.FULL_NEXT_PAYROLL.name,
+                installmentAmount = amt,
+                reason = reason.trim(),
+              )
+            ) { err ->
+              isSubmitting = false
+              if (err == null) onDismiss() else submitError = err
+            }
+          },
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1.3f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.staff_send_request))
+        }
       }
     },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.staff_cancel)) } },
-  )
+  ) {
+    Text(
+      stringResource(R.string.staff_advance_intro, nextMonth),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+      value = amountText,
+      onValueChange = {
+        val filtered = it.filter { c -> c.isDigit() || c == '.' }
+        amountText = filtered
+        if (hasSubmitted) validateAll(filtered, reason)
+      },
+      label = { Text(stringResource(R.string.staff_amount_label)) },
+      isError = amountError != null,
+      supportingText = { FieldValidationText(amountError) },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Decimal,
+        imeAction = ImeAction.Next,
+      ),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(amountFocus),
+    )
+    OutlinedTextField(
+      value = reason,
+      onValueChange = {
+        reason = it
+        if (hasSubmitted) validateAll(amountText, it)
+      },
+      label = { Text(stringResource(R.string.staff_reason_label)) },
+      placeholder = { Text(stringResource(R.string.staff_advance_reason_placeholder)) },
+      isError = reasonError != null,
+      supportingText = { FieldValidationText(reasonError) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(reasonFocus),
+    )
+    if (!submitError.isNullOrBlank()) FieldValidationText(errorMessage = submitError)
+  }
 }
 
 @Composable
@@ -2339,73 +2365,91 @@ fun ReasonPromptDialog(
   val reasonFieldLabel = stringResource(R.string.staff_reason)
   val reasonExample = stringResource(R.string.staff_reject_reason_example)
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(title) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          subtitle,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-          value = reason,
-          onValueChange = {
-            reason = it
-            if (hasSubmitted) {
-              reasonError = FormValidators.validateRequiredText(
-                fieldLabel = reasonFieldLabel,
-                value = it,
-                minLength = 3,
-                maxLength = 250,
-                example = reasonExample,
-              ).errorMessage
-            }
-          },
-          label = { Text(label) },
-          isError = reasonError != null,
-          supportingText = { FieldValidationText(reasonError) },
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = title,
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(reasonFocus),
-        )
-        saveError?.let { FieldValidationText(it) }
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.staff_cancel))
+        }
+        Button(
+          onClick = {
+            if (isSubmitting) return@Button
+            hasSubmitted = true
+            saveError = null
+            val v = FormValidators.validateRequiredText(
+              fieldLabel = reasonFieldLabel,
+              value = reason,
+              minLength = 3,
+              maxLength = 250,
+              example = reasonExample,
+            )
+            reasonError = v.errorMessage
+            if (!v.isValid) {
+              runCatching { reasonFocus.requestFocus() }
+              return@Button
+            }
+            isSubmitting = true
+            onConfirm(reason.trim()) { err ->
+              isSubmitting = false
+              saveError = err
+            }
+          },
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(if (isSubmitting) R.string.staff_saving else R.string.staff_confirm))
+        }
       }
     },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting) return@Button
-          hasSubmitted = true
-          saveError = null
-          val v = FormValidators.validateRequiredText(
+  ) {
+    Text(
+      subtitle,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+      value = reason,
+      onValueChange = {
+        reason = it
+        if (hasSubmitted) {
+          reasonError = FormValidators.validateRequiredText(
             fieldLabel = reasonFieldLabel,
-            value = reason,
+            value = it,
             minLength = 3,
             maxLength = 250,
             example = reasonExample,
-          )
-          reasonError = v.errorMessage
-          if (!v.isValid) {
-            runCatching { reasonFocus.requestFocus() }
-            return@Button
-          }
-          isSubmitting = true
-          onConfirm(reason.trim()) { err ->
-            isSubmitting = false
-            saveError = err
-          }
-        },
-        enabled = !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
-      ) {
-        Text(stringResource(if (isSubmitting) R.string.staff_saving else R.string.staff_confirm))
-      }
-    },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.staff_cancel)) } },
-  )
+          ).errorMessage
+        }
+      },
+      label = { Text(label) },
+      isError = reasonError != null,
+      supportingText = { FieldValidationText(reasonError) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(reasonFocus),
+    )
+    saveError?.let { FieldValidationText(it) }
+  }
 }
 
 @Composable

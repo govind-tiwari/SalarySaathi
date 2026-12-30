@@ -12,6 +12,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -28,9 +29,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,7 +45,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.ReceiptLong
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -73,17 +75,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.R
+import com.example.ui.components.BackToTopButton
+import com.example.ui.components.BottomSheetDialogFrame
+import com.example.ui.components.FilterBottomSheet
+import com.example.ui.components.FilterSheetButton
 import com.example.data.model.Advance
 import com.example.data.model.AdvanceStatus
 import com.example.data.model.AdvanceTransaction
@@ -113,6 +122,8 @@ import com.example.ui.components.MinimalCard
 import com.example.ui.components.MinimalEmptyState
 import com.example.ui.components.PillTone
 import com.example.ui.components.ScreenTopHeader
+import com.example.ui.components.SlidingSegmentedTabs
+import com.example.ui.components.SlidingTabItem
 import com.example.ui.components.StatusPill
 import com.example.ui.components.expenseSettlementLine
 import com.example.ui.components.formatIsoDateForDisplay
@@ -124,7 +135,7 @@ import com.example.utils.LocationAndImageHelper
 import com.example.utils.WhatsAppDeliveryHelper
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AdvancesExpensesScreen(
   data: CompanyWorkspaceData,
@@ -220,34 +231,18 @@ fun AdvancesExpensesScreen(
       )
       Spacer(Modifier.height(10.dp))
 
-      SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        SegmentedButton(
-          selected = selectedTab == 0,
-          onClick = { selectedTab = 0 },
-          shape = SegmentedButtonDefaults.itemShape(0, tabCount),
-          modifier = Modifier.heightIn(min = 48.dp).testTag("tab_advances"),
-        ) {
-          Text(stringResource(R.string.finance_advances), maxLines = 1)
-        }
-        SegmentedButton(
-          selected = selectedTab == 1,
-          onClick = { selectedTab = 1 },
-          shape = SegmentedButtonDefaults.itemShape(1, tabCount),
-          modifier = Modifier.heightIn(min = 48.dp).testTag("tab_expenses"),
-        ) {
-          Text(stringResource(R.string.finance_expenses), maxLines = 1)
-        }
+      val financeTabs = buildList {
+        add(SlidingTabItem(label = stringResource(R.string.finance_advances), testTag = "tab_advances"))
+        add(SlidingTabItem(label = stringResource(R.string.finance_expenses), testTag = "tab_expenses"))
         if (ledgerTabContent != null) {
-          SegmentedButton(
-            selected = selectedTab == 2,
-            onClick = { selectedTab = 2 },
-            shape = SegmentedButtonDefaults.itemShape(2, tabCount),
-            modifier = Modifier.heightIn(min = 48.dp).testTag("tab_ledger"),
-          ) {
-            Text(stringResource(R.string.ledger_title), maxLines = 1)
-          }
+          add(SlidingTabItem(label = stringResource(R.string.ledger_title), testTag = "tab_ledger"))
         }
       }
+      SlidingSegmentedTabs(
+        items = financeTabs,
+        selectedIndex = selectedTab,
+        onSelect = { selectedTab = it },
+      )
       Spacer(Modifier.height(12.dp))
 
       if (selectedTab == 0) {
@@ -275,76 +270,125 @@ fun AdvancesExpensesScreen(
         }
         Spacer(Modifier.height(10.dp))
 
+        val advancesListState = rememberLazyListState()
+        var showAdvanceFilterSheet by rememberSaveable { mutableStateOf(false) }
+        val activeAdvanceFilterCount = if (advanceFilter == "ALL") 0 else 1
+        val advanceFilterOptions = listOf(
+          "ALL" to stringResource(R.string.finance_filter_all, data.advances.size),
+          "REQUESTED" to stringResource(R.string.finance_filter_requested, data.advances.count { it.status == AdvanceStatus.PENDING_OWNER.name }),
+          "ACTIVE" to stringResource(R.string.finance_filter_active, data.advances.count { it.status == AdvanceStatus.ACTIVE.name }),
+          "SETTLED" to stringResource(R.string.finance_filter_closed, data.advances.count { it.status == AdvanceStatus.SETTLED.name || it.status == AdvanceStatus.REJECTED.name }),
+        )
+
         if (data.advances.isNotEmpty()) {
           Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
           ) {
-            listOf(
-              "ALL" to stringResource(R.string.finance_filter_all, data.advances.size),
-              "REQUESTED" to stringResource(R.string.finance_filter_requested, data.advances.count { it.status == AdvanceStatus.PENDING_OWNER.name }),
-              "ACTIVE" to stringResource(R.string.finance_filter_active, data.advances.count { it.status == AdvanceStatus.ACTIVE.name }),
-              "SETTLED" to stringResource(R.string.finance_filter_closed, data.advances.count { it.status == AdvanceStatus.SETTLED.name || it.status == AdvanceStatus.REJECTED.name }),
-            ).forEach { (key, label) ->
-              FilterChip(
-                selected = advanceFilter == key,
-                onClick = { advanceFilter = key },
-                label = { Text(label, maxLines = 1) },
-                shape = RoundedCornerShape(999.dp),
-                modifier = Modifier.testTag("advances_filter_${key.lowercase()}"),
-              )
-            }
+            Text(
+              text = advanceFilterOptions.firstOrNull { it.first == advanceFilter }?.second.orEmpty(),
+              style = MaterialTheme.typography.labelLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FilterSheetButton(
+              activeCount = activeAdvanceFilterCount,
+              onClick = { showAdvanceFilterSheet = true },
+              testTag = "advances_open_filters_button",
+            )
           }
           Spacer(Modifier.height(8.dp))
         }
 
-        LazyColumn(
-          contentPadding = PaddingValues(bottom = 92.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          if (data.advances.isEmpty()) {
-            item(key = "empty_advances") {
-              MinimalEmptyState(
-                icon = Icons.Outlined.AccountBalanceWallet,
-                title = stringResource(R.string.finance_no_advances_title),
-                subtitle = stringResource(R.string.finance_no_advances_subtitle),
-              )
-            }
-          } else if (filteredAdvances.isEmpty()) {
-            item(key = "empty_advances_filter") {
-              MinimalEmptyState(
-                icon = Icons.Outlined.AccountBalanceWallet,
-                title = stringResource(R.string.finance_no_advances_filter_title),
-                subtitle = stringResource(R.string.finance_no_advances_filter_subtitle),
-                actionLabel = stringResource(R.string.finance_show_all),
-                onAction = { advanceFilter = "ALL" },
-              )
-            }
-          } else {
-            items(filteredAdvances, key = { it.id }) { adv ->
-              AdvanceCard(
-                advance = adv,
-                transactions = data.advanceTransactions.filter { it.advanceId == adv.id },
-                onRepay = { repayTarget = adv },
-                onApproveRequest = { approveAdvanceTarget = adv },
-                onRejectRequest = { rejectAdvanceTarget = adv },
-                onCancel = { cancelAdvanceTarget = adv },
-                onShare = {
-                  val emp = data.employees.firstOrNull { it.id == adv.employeeId }
-                  val message = WhatsAppDeliveryHelper.buildAdvanceMessage(context, data.selectedCompany?.name.orEmpty(), adv)
-                  if (!WhatsAppDeliveryHelper.shareText(context, emp?.whatsappNumber?.takeIf { it.isNotBlank() } ?: emp?.mobile, message)) {
-                    Toast.makeText(context, R.string.share_no_app, Toast.LENGTH_LONG).show()
-                  }
-                },
-              )
+        if (showAdvanceFilterSheet) {
+          FilterBottomSheet(
+            activeCount = activeAdvanceFilterCount,
+            onClearAll = { advanceFilter = "ALL" },
+            onDismiss = { showAdvanceFilterSheet = false },
+          ) {
+            FlowRow(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              advanceFilterOptions.forEach { (key, label) ->
+                FilterChip(
+                  selected = advanceFilter == key,
+                  onClick = { advanceFilter = key },
+                  label = { Text(label, maxLines = 1) },
+                  shape = RoundedCornerShape(999.dp),
+                  modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("advances_filter_${key.lowercase()}"),
+                )
+              }
             }
           }
+        }
+
+        Box(modifier = Modifier.weight(1f)) {
+          LazyColumn(
+            state = advancesListState,
+            contentPadding = PaddingValues(bottom = 92.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            if (data.advances.isEmpty()) {
+              item(key = "empty_advances") {
+                MinimalEmptyState(
+                  icon = Icons.Outlined.AccountBalanceWallet,
+                  title = stringResource(R.string.finance_no_advances_title),
+                  subtitle = stringResource(R.string.finance_no_advances_subtitle),
+                )
+              }
+            } else if (filteredAdvances.isEmpty()) {
+              item(key = "empty_advances_filter") {
+                MinimalEmptyState(
+                  icon = Icons.Outlined.AccountBalanceWallet,
+                  title = stringResource(R.string.finance_no_advances_filter_title),
+                  subtitle = stringResource(R.string.finance_no_advances_filter_subtitle),
+                  actionLabel = stringResource(R.string.finance_show_all),
+                  onAction = { advanceFilter = "ALL" },
+                )
+              }
+            } else {
+              items(filteredAdvances, key = { it.id }) { adv ->
+                AdvanceCard(
+                  advance = adv,
+                  transactions = data.advanceTransactions.filter { it.advanceId == adv.id },
+                  onRepay = { repayTarget = adv },
+                  onApproveRequest = { approveAdvanceTarget = adv },
+                  onRejectRequest = { rejectAdvanceTarget = adv },
+                  onCancel = { cancelAdvanceTarget = adv },
+                  onShare = {
+                    val emp = data.employees.firstOrNull { it.id == adv.employeeId }
+                    val message = WhatsAppDeliveryHelper.buildAdvanceMessage(context, data.selectedCompany?.name.orEmpty(), adv)
+                    if (!WhatsAppDeliveryHelper.shareText(context, emp?.whatsappNumber?.takeIf { it.isNotBlank() } ?: emp?.mobile, message)) {
+                      Toast.makeText(context, R.string.share_no_app, Toast.LENGTH_LONG).show()
+                    }
+                  },
+                )
+              }
+            }
+          }
+          BackToTopButton(
+            listState = advancesListState,
+            modifier = Modifier
+              .align(Alignment.BottomStart)
+              .padding(bottom = 16.dp),
+          )
         }
       } else if (selectedTab == 2 && ledgerTabContent != null) {
         ledgerTabContent()
       } else {
+        val expensesListState = rememberLazyListState()
+        var showExpenseFilterSheet by rememberSaveable { mutableStateOf(false) }
+        val activeExpenseFilterCount = if (expenseFilter == "ALL") 0 else 1
+        val expenseFilterOptions = listOf(
+          "ALL" to stringResource(R.string.finance_filter_all, data.expenses.size),
+          "PENDING" to stringResource(R.string.finance_filter_pending, data.expenses.count { it.status == ExpenseStatus.PENDING_MANAGER.name || it.status == ExpenseStatus.PENDING_OWNER.name }),
+          "APPROVED" to stringResource(R.string.finance_filter_approved, data.expenses.count { it.status == ExpenseStatus.APPROVED.name || it.status == ExpenseStatus.REIMBURSED.name }),
+          "REJECTED" to stringResource(R.string.finance_filter_rejected, data.expenses.count { it.status == ExpenseStatus.REJECTED.name }),
+        )
         val pendingTotal = data.expenses.filter {
           it.status == ExpenseStatus.PENDING_MANAGER.name || it.status == ExpenseStatus.PENDING_OWNER.name
         }.sumOf { it.amount }
@@ -383,61 +427,91 @@ fun AdvancesExpensesScreen(
 
         if (data.expenses.isNotEmpty()) {
           Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
           ) {
-            listOf(
-              "ALL" to stringResource(R.string.finance_filter_all, data.expenses.size),
-              "PENDING" to stringResource(R.string.finance_filter_pending, data.expenses.count { it.status == ExpenseStatus.PENDING_MANAGER.name || it.status == ExpenseStatus.PENDING_OWNER.name }),
-              "APPROVED" to stringResource(R.string.finance_filter_approved, data.expenses.count { it.status == ExpenseStatus.APPROVED.name || it.status == ExpenseStatus.REIMBURSED.name }),
-              "REJECTED" to stringResource(R.string.finance_filter_rejected, data.expenses.count { it.status == ExpenseStatus.REJECTED.name }),
-            ).forEach { (key, label) ->
-              FilterChip(
-                selected = expenseFilter == key,
-                onClick = { expenseFilter = key },
-                label = { Text(label, maxLines = 1) },
-                shape = RoundedCornerShape(999.dp),
-                modifier = Modifier.testTag("expenses_filter_${key.lowercase()}"),
-              )
-            }
+            Text(
+              text = expenseFilterOptions.firstOrNull { it.first == expenseFilter }?.second.orEmpty(),
+              style = MaterialTheme.typography.labelLarge,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FilterSheetButton(
+              activeCount = activeExpenseFilterCount,
+              onClick = { showExpenseFilterSheet = true },
+              testTag = "expenses_open_filters_button",
+            )
           }
           Spacer(Modifier.height(8.dp))
         }
 
-        LazyColumn(
-          contentPadding = PaddingValues(bottom = 92.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          if (data.expenses.isEmpty()) {
-            item(key = "empty_expenses") {
-              MinimalEmptyState(
-                icon = Icons.Outlined.ReceiptLong,
-                title = stringResource(R.string.finance_no_expenses_title),
-                subtitle = stringResource(R.string.finance_no_expenses_subtitle),
-              )
-            }
-          } else if (filteredExpenses.isEmpty()) {
-            item(key = "empty_expenses_filter") {
-              MinimalEmptyState(
-                icon = Icons.Outlined.ReceiptLong,
-                title = stringResource(R.string.finance_no_expenses_filter_title),
-                subtitle = stringResource(R.string.finance_no_expenses_filter_subtitle),
-                actionLabel = stringResource(R.string.finance_show_all),
-                onAction = { expenseFilter = "ALL" },
-              )
-            }
-          } else {
-            items(filteredExpenses, key = { it.id }) { exp ->
-              ExpenseCard(
-                expense = exp,
-                onApprove = { onApproveExpense(exp) },
-                onReject = { rejectTarget = exp },
-                onDelete = { deleteExpenseTarget = exp },
-              )
+        if (showExpenseFilterSheet) {
+          FilterBottomSheet(
+            activeCount = activeExpenseFilterCount,
+            onClearAll = { expenseFilter = "ALL" },
+            onDismiss = { showExpenseFilterSheet = false },
+          ) {
+            FlowRow(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              expenseFilterOptions.forEach { (key, label) ->
+                FilterChip(
+                  selected = expenseFilter == key,
+                  onClick = { expenseFilter = key },
+                  label = { Text(label, maxLines = 1) },
+                  shape = RoundedCornerShape(999.dp),
+                  modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("expenses_filter_${key.lowercase()}"),
+                )
+              }
             }
           }
+        }
+
+        Box(modifier = Modifier.weight(1f)) {
+          LazyColumn(
+            state = expensesListState,
+            contentPadding = PaddingValues(bottom = 92.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            if (data.expenses.isEmpty()) {
+              item(key = "empty_expenses") {
+                MinimalEmptyState(
+                  icon = Icons.Outlined.ReceiptLong,
+                  title = stringResource(R.string.finance_no_expenses_title),
+                  subtitle = stringResource(R.string.finance_no_expenses_subtitle),
+                )
+              }
+            } else if (filteredExpenses.isEmpty()) {
+              item(key = "empty_expenses_filter") {
+                MinimalEmptyState(
+                  icon = Icons.Outlined.ReceiptLong,
+                  title = stringResource(R.string.finance_no_expenses_filter_title),
+                  subtitle = stringResource(R.string.finance_no_expenses_filter_subtitle),
+                  actionLabel = stringResource(R.string.finance_show_all),
+                  onAction = { expenseFilter = "ALL" },
+                )
+              }
+            } else {
+              items(filteredExpenses, key = { it.id }) { exp ->
+                ExpenseCard(
+                  expense = exp,
+                  onApprove = { onApproveExpense(exp) },
+                  onReject = { rejectTarget = exp },
+                  onDelete = { deleteExpenseTarget = exp },
+                )
+              }
+            }
+          }
+          BackToTopButton(
+            listState = expensesListState,
+            modifier = Modifier
+              .align(Alignment.BottomStart)
+              .padding(bottom = 16.dp),
+          )
         }
       }
     }
@@ -719,73 +793,96 @@ private fun ApproveAdvanceDialog(
     amount > requested -> stringResource(R.string.finance_approve_error_exceeds, formatInr(requested))
     else -> null
   }
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.finance_approve_advance)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.finance_employee_requested, advance.employeeName, formatInr(requested)), style = MaterialTheme.typography.bodyMedium)
-        OutlinedTextField(
-          value = amountText,
-          onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
-          label = { Text(stringResource(R.string.finance_approved_amount_label)) },
-          isError = error != null,
-          supportingText = { FieldValidationText(error) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.finance_approve_advance),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
           shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth().testTag("approve_advance_amount_input"),
-        )
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          modifier = Modifier.toggleable(value = fromCurrentMonth, role = Role.Switch, onValueChange = { fromCurrentMonth = it }),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
         ) {
-          Text(stringResource(R.string.finance_allow_current_month), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-          Switch(checked = fromCurrentMonth, onCheckedChange = null)
+          Text(stringResource(R.string.finance_cancel))
         }
-        // Approval keeps the request's recovery mode and caps the installment at the approved amount (finding B10).
-        val startMonth = monthLabel(if (fromCurrentMonth) currentMonthKey() else nextMonthKey(currentMonthKey()))
-        val granted = amount?.takeIf { it > 0.0 }
-        val plan = when {
-          granted == null -> null
-          advance.recoveryMode == RecoveryMode.MANUAL.name ->
-            stringResource(R.string.finance_plan_manual)
-          advance.recoveryMode == RecoveryMode.FULL_NEXT_PAYROLL.name || advance.installmentAmount <= 0.0 ||
-            advance.installmentAmount >= granted ->
-            stringResource(R.string.finance_plan_full, formatInr(granted), startMonth)
-          else ->
-            stringResource(R.string.finance_plan_installment, formatInr(advance.installmentAmount), startMonth, formatInr(granted))
-        }
-        plan?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("approve_advance_plan")) }
-        Text(
-          stringResource(R.string.finance_approve_adjust_hint),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (!saveError.isNullOrBlank()) {
-          FieldValidationText(errorMessage = saveError, testTagName = "approve_advance_save_error")
-        }
+        Button(
+          onClick = {
+            if (isSubmitting) return@Button
+            val approved = amount ?: return@Button
+            isSubmitting = true
+            saveError = null
+            onConfirm(approved, fromCurrentMonth) { err ->
+              isSubmitting = false
+              if (err != null) saveError = err
+            }
+          },
+          enabled = error == null && !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp)
+            .testTag("confirm_approve_advance_button"),
+        ) { Text(if (isSubmitting) stringResource(R.string.finance_saving) else stringResource(R.string.finance_approve)) }
       }
     },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting) return@Button
-          val approved = amount ?: return@Button
-          isSubmitting = true
-          saveError = null
-          onConfirm(approved, fromCurrentMonth) { err ->
-            isSubmitting = false
-            if (err != null) saveError = err
-          }
-        },
-        enabled = error == null && !isSubmitting,
-        shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.testTag("confirm_approve_advance_button"),
-      ) { Text(if (isSubmitting) stringResource(R.string.finance_saving) else stringResource(R.string.finance_approve)) }
-    },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.finance_cancel)) } },
-  )
+  ) {
+    Text(stringResource(R.string.finance_employee_requested, advance.employeeName, formatInr(requested)), style = MaterialTheme.typography.bodyMedium)
+    OutlinedTextField(
+      value = amountText,
+      onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
+      label = { Text(stringResource(R.string.finance_approved_amount_label)) },
+      isError = error != null,
+      supportingText = { FieldValidationText(error) },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Decimal,
+        imeAction = ImeAction.Done,
+      ),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth().testTag("approve_advance_amount_input"),
+    )
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 48.dp)
+        .toggleable(value = fromCurrentMonth, role = Role.Switch, onValueChange = { fromCurrentMonth = it }),
+    ) {
+      Text(stringResource(R.string.finance_allow_current_month), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+      Switch(checked = fromCurrentMonth, onCheckedChange = null)
+    }
+    // Approval keeps the request's recovery mode and caps the installment at the approved amount (finding B10).
+    val startMonth = monthLabel(if (fromCurrentMonth) currentMonthKey() else nextMonthKey(currentMonthKey()))
+    val granted = amount?.takeIf { it > 0.0 }
+    val plan = when {
+      granted == null -> null
+      advance.recoveryMode == RecoveryMode.MANUAL.name ->
+        stringResource(R.string.finance_plan_manual)
+      advance.recoveryMode == RecoveryMode.FULL_NEXT_PAYROLL.name || advance.installmentAmount <= 0.0 ||
+        advance.installmentAmount >= granted ->
+        stringResource(R.string.finance_plan_full, formatInr(granted), startMonth)
+      else ->
+        stringResource(R.string.finance_plan_installment, formatInr(advance.installmentAmount), startMonth, formatInr(granted))
+    }
+    plan?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("approve_advance_plan")) }
+    Text(
+      stringResource(R.string.finance_approve_adjust_hint),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (!saveError.isNullOrBlank()) {
+      FieldValidationText(errorMessage = saveError, testTagName = "approve_advance_save_error")
+    }
+  }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -1547,65 +1644,91 @@ private fun ManualRepaymentDialog(
   var isSubmitting by remember { mutableStateOf(false) }
   val amountFocus = remember { FocusRequester() }
 
-  AlertDialog(
-    onDismissRequest = { if (!isSubmitting) onDismiss() },
-    title = { Text(stringResource(R.string.finance_record_repayment)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.finance_balance_due, formatInr(advance.remainingBalance)))
-        OutlinedTextField(
-          value = amountText,
-          onValueChange = {
-            val filtered = it.filter { c -> c.isDigit() || c == '.' }
-            amountText = filtered
-            if (hasSubmitted || filtered.isNotEmpty()) {
-              amountError = FormValidators.validateRepaymentAmount(filtered, advance.remainingBalance).errorMessage
+  val focusManager = LocalFocusManager.current
+  BottomSheetDialogFrame(
+    title = stringResource(R.string.finance_record_repayment),
+    dismissible = !isSubmitting,
+    onDismiss = { if (!isSubmitting) onDismiss() },
+    bottomBar = {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        OutlinedButton(
+          onClick = onDismiss,
+          enabled = !isSubmitting,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(stringResource(R.string.finance_cancel))
+        }
+        Button(
+          onClick = {
+            if (isSubmitting) return@Button
+            hasSubmitted = true
+            val v = FormValidators.validateRepaymentAmount(amountText, advance.remainingBalance)
+            amountError = v.errorMessage
+            if (!v.isValid) {
+              runCatching { amountFocus.requestFocus() }
+              return@Button
+            }
+            isSubmitting = true
+            saveError = null
+            onConfirm(amountText.toDoubleOrNull() ?: 0.0, note.trim()) { err ->
+              isSubmitting = false
+              if (err != null) saveError = err
             }
           },
-          label = { Text(stringResource(R.string.finance_amount_required_label)) },
-          isError = amountError != null,
-          supportingText = { FieldValidationText(amountError) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-          singleLine = true,
+          enabled = !isSubmitting,
           shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.focusRequester(amountFocus),
-        )
-        OutlinedTextField(
-          value = note,
-          onValueChange = { note = it },
-          label = { Text(stringResource(R.string.finance_note)) },
-          placeholder = { Text(stringResource(R.string.finance_note_placeholder)) },
-          shape = RoundedCornerShape(12.dp),
-        )
-        if (!saveError.isNullOrBlank()) {
-          FieldValidationText(errorMessage = saveError, testTagName = "repayment_save_error")
+          modifier = Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp),
+        ) {
+          Text(if (isSubmitting) stringResource(R.string.finance_saving) else stringResource(R.string.finance_save))
         }
       }
     },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (isSubmitting) return@Button
-          hasSubmitted = true
-          val v = FormValidators.validateRepaymentAmount(amountText, advance.remainingBalance)
-          amountError = v.errorMessage
-          if (!v.isValid) {
-            runCatching { amountFocus.requestFocus() }
-            return@Button
-          }
-          isSubmitting = true
-          saveError = null
-          onConfirm(amountText.toDoubleOrNull() ?: 0.0, note.trim()) { err ->
-            isSubmitting = false
-            if (err != null) saveError = err
-          }
-        },
-        enabled = !isSubmitting,
-      ) {
-        Text(if (isSubmitting) stringResource(R.string.finance_saving) else stringResource(R.string.finance_save))
-      }
-    },
-    dismissButton = { TextButton(onClick = onDismiss, enabled = !isSubmitting) { Text(stringResource(R.string.finance_cancel)) } },
-  )
+  ) {
+    Text(stringResource(R.string.finance_balance_due, formatInr(advance.remainingBalance)))
+    OutlinedTextField(
+      value = amountText,
+      onValueChange = {
+        val filtered = it.filter { c -> c.isDigit() || c == '.' }
+        amountText = filtered
+        if (hasSubmitted || filtered.isNotEmpty()) {
+          amountError = FormValidators.validateRepaymentAmount(filtered, advance.remainingBalance).errorMessage
+        }
+      },
+      label = { Text(stringResource(R.string.finance_amount_required_label)) },
+      isError = amountError != null,
+      supportingText = { FieldValidationText(amountError) },
+      keyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Decimal,
+        imeAction = ImeAction.Next,
+      ),
+      keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+      singleLine = true,
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier
+        .fillMaxWidth()
+        .focusRequester(amountFocus),
+    )
+    OutlinedTextField(
+      value = note,
+      onValueChange = { note = it },
+      label = { Text(stringResource(R.string.finance_note)) },
+      placeholder = { Text(stringResource(R.string.finance_note_placeholder)) },
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+      keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+      shape = RoundedCornerShape(12.dp),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    if (!saveError.isNullOrBlank()) {
+      FieldValidationText(errorMessage = saveError, testTagName = "repayment_save_error")
+    }
+  }
 }
 

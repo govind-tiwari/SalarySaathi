@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,13 +17,14 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,8 +47,11 @@ import com.example.R
 import com.example.utils.ActionableError
 
 /**
- * Reusable accessible confirmation dialog for destructive or session-ending actions
+ * Reusable accessible confirmation bottom sheet for destructive or session-ending actions
  * (Sign-Out, Delete, Reset Settings, Reverse Payroll, etc.) with double-execution prevention.
+ *
+ * For destructive actions, the danger button is deliberately separated above the safe Cancel
+ * button so the bottom thumb-edge target is never the irreversible action.
  */
 @Composable
 fun ConfirmActionDialog(
@@ -67,108 +72,145 @@ fun ConfirmActionDialog(
   var locallySubmitted by remember(title, message, affectedItemLabel, errorMessage) { mutableStateOf(false) }
   val busy = isProcessing || locallySubmitted
 
-  AlertDialog(
-    onDismissRequest = { if (!busy) onDismiss() },
-    icon = {
+  BottomSheetDialogFrame(
+    title = title,
+    titleTestTag = "confirm_dialog_title",
+    dismissible = !busy,
+    onDismiss = { if (!busy) onDismiss() },
+    leadingIcon = {
       Icon(
         imageVector = Icons.Outlined.WarningAmber,
         contentDescription = null,
         tint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
       )
     },
-    title = {
-      Text(
-        text = title,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.testTag("confirm_dialog_title"),
-      )
-    },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (!affectedItemLabel.isNullOrBlank()) {
-          Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Text(
-              text = affectedItemLabel,
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.onSurface,
-              fontWeight = FontWeight.SemiBold,
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-          }
-        }
-        Text(
-          text = message,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.testTag("confirm_dialog_message"),
-        )
-        if (!errorMessage.isNullOrBlank()) {
-          Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.errorContainer,
-            modifier = Modifier
-              .fillMaxWidth()
-              .semantics { liveRegion = LiveRegionMode.Polite },
-          ) {
-            Text(
-              text = errorMessage,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onErrorContainer,
-              modifier = Modifier.padding(10.dp),
-            )
-          }
-        }
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = {
-          if (!busy) {
-            locallySubmitted = true
-            onConfirm()
-          }
-        },
-        enabled = !busy,
-        colors = if (isDestructive) {
-          ButtonDefaults.buttonColors(
+    bottomBar = {
+      if (isDestructive) {
+        // Keep destructive action away from the bottom thumb edge and separated from Cancel.
+        Button(
+          onClick = {
+            if (!busy) {
+              locallySubmitted = true
+              onConfirm()
+            }
+          },
+          enabled = !busy,
+          colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.error,
             contentColor = MaterialTheme.colorScheme.onError,
-          )
-        } else {
-          ButtonDefaults.buttonColors()
-        },
-        shape = RoundedCornerShape(10.dp),
-        modifier = Modifier
-          .heightIn(min = 48.dp)
-          .testTag(confirmTestTag),
-      ) {
-        if (busy) {
-          CircularProgressIndicator(
-            modifier = Modifier.size(16.dp),
-            strokeWidth = 2.dp,
-            color = if (isDestructive) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
-          )
-          Spacer(Modifier.width(8.dp))
+          ),
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag(confirmTestTag),
+        ) {
+          if (busy) {
+            CircularProgressIndicator(
+              modifier = Modifier.size(16.dp),
+              strokeWidth = 2.dp,
+              color = MaterialTheme.colorScheme.onError,
+            )
+            Spacer(Modifier.width(8.dp))
+          }
+          Text(confirmLabel)
         }
-        Text(confirmLabel)
+        Spacer(Modifier.height(6.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        Spacer(Modifier.height(2.dp))
+        OutlinedButton(
+          onClick = { if (!busy) onDismiss() },
+          enabled = !busy,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag(cancelTestTag),
+        ) {
+          Text(cancelLabel)
+        }
+      } else {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          OutlinedButton(
+            onClick = { if (!busy) onDismiss() },
+            enabled = !busy,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+              .weight(1f)
+              .heightIn(min = 48.dp)
+              .testTag(cancelTestTag),
+          ) {
+            Text(cancelLabel)
+          }
+          Button(
+            onClick = {
+              if (!busy) {
+                locallySubmitted = true
+                onConfirm()
+              }
+            },
+            enabled = !busy,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+              .weight(1f)
+              .heightIn(min = 48.dp)
+              .testTag(confirmTestTag),
+          ) {
+            if (busy) {
+              CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary,
+              )
+              Spacer(Modifier.width(8.dp))
+            }
+            Text(confirmLabel)
+          }
+        }
       }
     },
-    dismissButton = {
-      TextButton(
-        onClick = { if (!busy) onDismiss() },
-        enabled = !busy,
-        modifier = Modifier
-          .heightIn(min = 48.dp)
-          .testTag(cancelTestTag),
+  ) {
+    if (!affectedItemLabel.isNullOrBlank()) {
+      Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
       ) {
-        Text(cancelLabel)
+        Text(
+          text = affectedItemLabel,
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurface,
+          fontWeight = FontWeight.SemiBold,
+          modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
       }
-    },
-  )
+    }
+    Text(
+      text = message,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.testTag("confirm_dialog_message"),
+    )
+    if (!errorMessage.isNullOrBlank()) {
+      Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier
+          .fillMaxWidth()
+          .semantics { liveRegion = LiveRegionMode.Polite },
+      ) {
+        Text(
+          text = errorMessage,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onErrorContainer,
+          modifier = Modifier.padding(10.dp),
+        )
+      }
+    }
+  }
 }
 
 /**
@@ -181,11 +223,14 @@ fun ActionableErrorBanner(
   onRetry: (() -> Unit)? = null,
   onDismiss: (() -> Unit)? = null,
 ) {
+  var shown by remember(error.title, error.message) { mutableStateOf(false) }
+  androidx.compose.runtime.LaunchedEffect(error.title, error.message) { shown = true }
+  ExpandingPillAlert(visible = shown, modifier = modifier) {
   Surface(
     shape = RoundedCornerShape(14.dp),
     color = MaterialTheme.colorScheme.errorContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
-    modifier = modifier
+    modifier = Modifier
       .fillMaxWidth()
       .semantics { liveRegion = LiveRegionMode.Polite }
       .testTag("actionable_error_banner"),
@@ -254,6 +299,7 @@ fun ActionableErrorBanner(
         }
       }
     }
+  }
   }
 }
 
